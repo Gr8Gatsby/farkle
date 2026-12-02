@@ -41,7 +41,9 @@ struct WalnutButtonStyle: ButtonStyle {
         switch size { case .large: return 28; case .regular: return 22; case .compact: return 16 }
     }
     private var cornerRadius: CGFloat {
-        switch size { case .large: return 14; case .regular: return 12; case .compact: return 10 }
+        let base: CGFloat
+        switch size { case .large: base = 14; case .regular: base = 12; case .compact: base = 10 }
+        return base * ThemeStore.shared.theme.cornerScale
     }
     private var fontSize: CGFloat {
         switch size { case .large: return 17; case .regular: return 15; case .compact: return 13 }
@@ -66,9 +68,9 @@ struct ChipButtonStyle: ButtonStyle {
                     if accent { Color.walnut } else { Color.paperSurface }
                 }
             )
-            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 11 * ThemeStore.shared.theme.cornerScale, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                RoundedRectangle(cornerRadius: 11 * ThemeStore.shared.theme.cornerScale, style: .continuous)
                     .stroke(accent ? Color.clear : Color.walnut.opacity(0.20), lineWidth: 1)
             )
             .shadow(color: accent ? Color.walnutShadow : Color.black.opacity(0.04), radius: 0, x: 0, y: accent ? 2 : 1)
@@ -85,9 +87,9 @@ struct PaperCard<Content: View>: View {
         content
             .padding(padding)
             .background(Color.paperSurface)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 16 * ThemeStore.shared.theme.cornerScale, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: 16 * ThemeStore.shared.theme.cornerScale, style: .continuous)
                     .stroke(Color.walnut.opacity(0.10), lineWidth: 0.5)
             )
             .shadow(color: Color.ink.opacity(0.08), radius: 18, x: 0, y: 6)
