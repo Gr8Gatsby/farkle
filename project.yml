@@ -64,3 +64,12 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kevin.farkle.tests
+
+schemes:
+  Farkle:
+    build:
+      targets:
+        Farkle: all
+        FarkleTests: [test]
+    testTargets:
+      - FarkleTests
