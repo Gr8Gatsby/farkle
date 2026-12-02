@@ -355,6 +355,9 @@ struct FinalRoundView: View {
                             .font(.ui(10, weight: .bold))
                             .tracking(0.6)
                             .opacity(0.9)
+                    } else if let blockedReason {
+                        Text(blockedReason)
+                            .font(.display(15, italic: true))
                     } else {
                         Text("Add some points first")
                             .font(.display(15, italic: true))
@@ -396,42 +399,48 @@ struct FinalRoundView: View {
     }
 
     private var inviteButton: some View {
-        Button {
+        let watching = session.connectedPeerCount > 0
+        return Button {
             showInvite = true
         } label: {
             HStack(spacing: 5) {
-                if session.connectedPeerCount > 0 {
+                if watching {
                     Image(systemName: "person.fill")
                         .font(.system(size: 10, weight: .semibold))
                     Text("\(session.connectedPeerCount)")
                         .font(.mono(12, weight: .bold))
                 } else {
                     Image(systemName: "dot.radiowaves.left.and.right")
-                        .font(.system(size: 11, weight: .semibold))
-                    if !session.roomCode.isEmpty {
-                        Text(session.roomCode)
-                            .font(.mono(12, weight: .bold))
-                            .tracking(0.6)
-                    }
+                        .font(.system(size: 12, weight: .semibold))
                 }
             }
-            .lineLimit(1)
-            .fixedSize(horizontal: true, vertical: false)
-            .padding(.horizontal, 10)
-            .frame(height: 36)
-            .background(session.connectedPeerCount > 0
-                        ? Color.gold.opacity(0.85)
-                        : Color.white.opacity(0.10))
-            .foregroundStyle(session.connectedPeerCount > 0 ? Color.walnut : Color.paper)
+            .frame(width: watching ? nil : 36, height: 36)
+            .padding(.horizontal, watching ? 12 : 0)
+            .background(watching ? Color.gold.opacity(0.85) : Color.white.opacity(0.10))
+            .foregroundStyle(watching ? Color.walnut : Color.paper)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Room code \(session.roomCode). \(session.connectedPeerCount) viewers.")
+        .accessibilityLabel(watching
+                            ? "\(session.connectedPeerCount) viewers. Manage viewers."
+                            : "Invite viewers")
     }
 
+    /// Mirrors `GameEngine.bank`'s guards exactly — the engine silently refuses
+    /// a bank below the opening minimum, so the button must not look available.
     private var canBank: Bool {
-        guard game.pendingTurnScore > 0 else { return false }
+        guard game.pendingTurnScore > 0, let player = game.activePlayer else { return false }
+        if let mustOpen = game.rules.mustOpenWith, player.bankedScore == 0,
+           game.pendingTurnScore < mustOpen {
+            return false
+        }
         return true
+    }
+
+    private var blockedReason: String? {
+        guard let mustOpen = game.rules.mustOpenWith, let player = game.activePlayer,
+              player.bankedScore == 0, game.pendingTurnScore > 0 else { return nil }
+        return "\((mustOpen - game.pendingTurnScore).formatted()) more to open"
     }
 
     private func hint(newTotal: Int) -> String {

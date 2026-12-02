@@ -30,14 +30,18 @@ struct StatsView: View {
             PaperBackground()
             ScrollView {
                 VStack(spacing: 0) {
-                    profile
-                    if primaryName.isEmpty {
-                        ChoosePlayerPrompt(allNames: allPlayerNames) { primaryName = $0 }
-                            .padding(.horizontal, 16)
-                            .padding(.top, 24)
+                    if completedGames.isEmpty {
+                        emptyState
                     } else {
-                        statGrid
-                        sparkline
+                        profile
+                        if primaryName.isEmpty {
+                            ChoosePlayerPrompt(allNames: allPlayerNames) { primaryName = $0 }
+                                .padding(.horizontal, 16)
+                                .padding(.top, 24)
+                        } else {
+                            statGrid
+                            sparkline
+                        }
                     }
                     Color.clear.frame(height: 100)
                 }
@@ -53,6 +57,25 @@ struct StatsView: View {
             }
             Button("Cancel", role: .cancel) {}
         }
+    }
+
+    /// Nothing to show until a game is finished — say so in one line rather
+    /// than asking for a "primary player" that doesn't exist yet.
+    private var emptyState: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "die.face.5")
+                .font(.system(size: 40, weight: .regular))
+                .foregroundStyle(Color.walnut.opacity(0.5))
+            Text("No games finished yet")
+                .font(.display(30))
+                .foregroundStyle(Color.ink)
+            Text("Play one game to the end and per-player stats will show up here.")
+                .font(.ui(14))
+                .foregroundStyle(Color.ink2)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+        }
+        .padding(.top, 48)
     }
 
     private var profile: some View {

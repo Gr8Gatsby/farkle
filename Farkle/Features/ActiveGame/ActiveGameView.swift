@@ -10,11 +10,19 @@ struct ActiveGameView: View {
     @State private var showBankConfirm = false
     @State private var showBustConfirm = false
     @State private var showScoreHelper = false
+    @State private var showKeypad = false
     @State private var showExitConfirm = false
     @State private var showInvite = false
     @State private var showEditPlayers = false
     @State private var markHotDice = false
-    @State private var isReorderingStandings = false
+    /// Shown briefly after an ordinary bank so it can be undone in one tap.
+    @State private var toast: BankToast?
+
+    private struct BankToast: Equatable {
+        let playerID: UUID
+        let amount: Int
+    }
+
     @State private var netSession = FarkleNetSession()
 
     private var engine: GameEngine { GameEngine(game: game, context: context) }
@@ -35,64 +43,46 @@ struct ActiveGameView: View {
         if game.endedAt != nil {
             GameOverView(game: game,
                          onUndo: {
-                engine.undoLast()  // undoes endGame entry; rebuild restores game
-            },
+                             engine.undoLast()  // undoes endGame entry; rebuild restores game
+                         },
                          onExit: { onExit(nil) },
                          onRematch: rematch,
                          session: netSession)
         } else if game.isInFinalRound {
             FinalRoundView(game: game, onExit: { onExit(nil) }, session: netSession)
         } else {
-            ZStack {
+            ZStack(alignment: .bottom) {
                 PaperBackground()
                 VStack(spacing: 0) {
                     topBar
                     ScrollView {
-                        VStack(spacing: 14) {
+                        VStack(spacing: 12) {
+                            turnCard
                             StandingsLadder(game: game,
                                             session: netSession,
-                                            onEdit: { showEditPlayers = true },
-                                            onReorder: { engine.reorderPlayers(by: $0) },
-                                            isReordering: $isReorderingStandings)
+                                            onEdit: { showEditPlayers = true })
                             Color.clear.frame(height: 8)
                         }
                         .padding(.horizontal, 14)
                         .padding(.top, 8)
                     }
                     .scrollIndicators(.hidden)
-
-                    PendingTurnCard(
-                        game: game,
-                        onQuickAdd: { engine.addToPending($0) },
-                        onClear: { engine.clearPending() },
-                        onFarkle: { showBustConfirm = true }
-                    )
-                    .padding(.horizontal, 14)
-                    .padding(.top, 8)
-
-                    bottomBar
                     scoreHelperLink
                 }
-            }
-            // While a Standings card is lifted, a tap ANYWHERE on the screen
-            // (off the card) cancels the reorder. Transparent, so the lifted
-            // card and board stay visible; only present mid-reorder so it never
-            // blocks normal taps.
-            .overlay {
-                if isReorderingStandings {
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .ignoresSafeArea()
-                        .onTapGesture { isReorderingStandings = false }
+                if let toast {
+                    bankToast(toast)
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 60)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
+            .animation(.spring(response: 0.35, dampingFraction: 0.8), value: toast)
             .sheet(isPresented: $showBankConfirm) {
                 BankConfirmSheet(
                     game: game,
                     hotDice: markHotDice,
                     onConfirm: {
-                        engine.bank(hotDice: markHotDice)
-                        markHotDice = false
+                        performBank()
                         showBankConfirm = false
                     },
                     session: netSession
@@ -126,6 +116,14 @@ struct ActiveGameView: View {
                 .presentationDragIndicator(.visible)
                 .presentationBackground(Color.paper)
             }
+            .sheet(isPresented: $showKeypad) {
+                KeypadSheet(initial: 0,
+                            onAdd: { engine.addToPending($0); showKeypad = false },
+                            onCancel: { showKeypad = false })
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+                    .presentationBackground(Color.paper)
+            }
             .sheet(isPresented: $showInvite) {
                 InviteViewersSheet(session: netSession) {
                     showInvite = false
@@ -149,112 +147,154 @@ struct ActiveGameView: View {
             } message: {
                 Text("Your game is saved. You can resume it from Home.")
             }
+            .task(id: toast) {
+                guard toast != nil else { return }
+                try? await Task.sleep(for: .seconds(5))
+                withAnimation { toast = nil }
+            }
         }
     }
 
+    // MARK: - Top bar
+
     private var topBar: some View {
-        HStack(spacing: 8) {
-            Button {
-                showExitConfirm = true
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 13, weight: .semibold))
-                    .frame(width: 36, height: 36)
+        ZStack {
+            HStack(spacing: 8) {
+                Button {
+                    showExitConfirm = true
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 13, weight: .semibold))
+                        .frame(width: 36, height: 36)
+                        .background(Color.walnut.opacity(0.08))
+                        .foregroundStyle(Color.ink)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Leave game")
+
+                viewersButton
+
+                Spacer()
+
+                Button {
+                    engine.undoLast()
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.uturn.backward")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text("Undo")
+                            .font(.ui(12, weight: .semibold))
+                    }
+                    .padding(.horizontal, 12)
+                    .frame(height: 36)
                     .background(Color.walnut.opacity(0.08))
                     .foregroundStyle(Color.ink)
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .disabled(game.actions.isEmpty)
+                .opacity(game.actions.isEmpty ? 0.4 : 1)
             }
-            .buttonStyle(.plain)
-            inviteButton(dark: false)
-            Spacer()
-            VStack(spacing: 0) {
-                if game.isInFinalRound {
-                    Text("FINAL ROUND · \(game.finalRoundTurnsRemaining) LEFT")
-                        .font(.mono(10, weight: .bold))
-                        .tracking(1.4)
-                        .foregroundStyle(Color.crimson)
-                } else {
-                    Text("R\(game.currentRound) · TO \(game.targetScore.formatted())")
+
+            // Whose turn it is — the question everyone at the table is asking.
+            if let player = game.activePlayer {
+                VStack(spacing: 1) {
+                    Text("\(player.name)'s turn")
+                        .font(.display(20, italic: true))
+                        .foregroundStyle(Color.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text("ROUND \(game.currentRound) · TO \(game.targetScore.formatted())")
                         .font(.mono(10, weight: .semibold))
-                        .tracking(1.4)
+                        .tracking(1.2)
                         .foregroundStyle(Color.ink3)
                 }
+                .padding(.horizontal, 56)
+                .allowsHitTesting(false)
             }
-            Spacer()
-            Button {
-                engine.undoLast()
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "arrow.uturn.backward")
-                        .font(.system(size: 11, weight: .semibold))
-                    Text("Undo")
-                        .font(.ui(12, weight: .semibold))
-                }
-                .padding(.horizontal, 12)
-                .frame(height: 36)
-                .background(Color.walnut.opacity(0.08))
-                .foregroundStyle(Color.ink)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            }
-            .buttonStyle(.plain)
-            .disabled(game.actions.isEmpty)
-            .opacity(game.actions.isEmpty ? 0.4 : 1)
         }
         .padding(.horizontal, 14)
         .padding(.top, 8)
         .padding(.bottom, 6)
     }
 
-    private var bottomBar: some View {
-        Button {
-            if canBank { showBankConfirm = true }
-        } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("REVIEW & BANK")
-                        .font(.ui(9, weight: .bold))
-                        .tracking(1.4)
-                        .opacity(0.75)
-                    if canBank, let player = game.activePlayer {
-                        let newTotal = player.bankedScore + game.pendingTurnScore
-                        Text("+\(game.pendingTurnScore) → \(newTotal.formatted())")
-                            .font(.display(20, italic: true))
-                            .contentTransition(.numericText(value: Double(game.pendingTurnScore)))
-                            .animation(.easeOut(duration: 0.35), value: game.pendingTurnScore)
-                        if let bar = game.scoreToBeat {
-                            Text(finalRoundHint(newTotal: newTotal, bar: bar))
-                                .font(.ui(10, weight: .semibold))
-                                .tracking(0.6)
-                                .opacity(0.85)
-                        }
-                    } else if !canBank, let mustOpen = game.rules.mustOpenWith,
-                              let player = game.activePlayer, player.bankedScore == 0 {
-                        Text("Must open with \(mustOpen)")
-                            .font(.display(15, italic: true))
-                    } else {
-                        Text("Add some points first")
-                            .font(.display(15, italic: true))
-                    }
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .bold))
-            }
-            .foregroundStyle(Color.walnutInk)
-            .padding(.horizontal, 18)
-            .frame(height: 60)
-            .frame(maxWidth: .infinity)
-            .background(Color.walnut)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .shadow(color: Color.walnutShadow, radius: 0, x: 0, y: 3)
-            .shadow(color: Color.black.opacity(0.25), radius: 12, x: 0, y: 6)
-        }
-        .buttonStyle(.plain)
-        .opacity(canBank ? 1 : 0.55)
-        .padding(.horizontal, 14)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
+    // MARK: - Turn
+
+    private var turnCard: some View {
+        PendingTurnCard(
+            game: game,
+            onQuickAdd: { engine.addToPending($0) },
+            onClear: { engine.clearPending() },
+            onFarkle: { showBustConfirm = true },
+            onOther: { showKeypad = true },
+            bankState: bankState,
+            onBank: { requestBank() }
+        )
     }
+
+    private var bankState: BankButtonState {
+        guard let player = game.activePlayer else { return .empty }
+        let pending = game.pendingTurnScore
+        guard pending > 0 else { return .empty }
+        if let mustOpen = game.rules.mustOpenWith, player.bankedScore == 0, pending < mustOpen {
+            return .needsOpen(mustOpen - pending)
+        }
+        let total = player.bankedScore + pending
+        let note: String? = total >= game.targetScore ? "HITS TARGET" : nil
+        return .ready(amount: pending, totalAfter: total, note: note)
+    }
+
+    /// Ordinary banks go straight through (undoable via the toast). Only a bank
+    /// that crosses the target — which starts the final round — asks first.
+    private func requestBank() {
+        if case .ready(_, let total, _) = bankState, total >= game.targetScore {
+            showBankConfirm = true
+        } else {
+            performBank()
+        }
+    }
+
+    private func performBank() {
+        guard let player = game.activePlayer, game.pendingTurnScore > 0 else { return }
+        let amount = game.pendingTurnScore
+        engine.bank(hotDice: markHotDice)
+        markHotDice = false
+        withAnimation { toast = BankToast(playerID: player.id, amount: amount) }
+    }
+
+    private func bankToast(_ toast: BankToast) -> some View {
+        let name = game.players.first(where: { $0.id == toast.playerID })?.name ?? "Player"
+        return HStack(spacing: 10) {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(Color.felt)
+            Text("\(name) banked \(toast.amount.formatted())")
+                .font(.ui(13, weight: .semibold))
+                .foregroundStyle(Color.ink)
+            Spacer()
+            Button {
+                engine.undoLast()
+                withAnimation { self.toast = nil }
+            } label: {
+                Text("Undo")
+                    .font(.ui(13, weight: .bold))
+                    .foregroundStyle(Color.walnut)
+            }
+            .accessibilityLabel("Undo bank")
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(Color.paperSurface)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(Color.walnut.opacity(0.12), lineWidth: 0.5)
+        )
+        .shadow(color: Color.ink.opacity(0.14), radius: 14, x: 0, y: 6)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - Secondary
 
     private var scoreHelperLink: some View {
         Button {
@@ -263,49 +303,46 @@ struct ActiveGameView: View {
             HStack(spacing: 6) {
                 Image(systemName: "die.face.5")
                     .font(.system(size: 13, weight: .semibold))
-                Text("Score helper")
+                Text("What's this worth?")
                     .font(.ui(13, weight: .semibold))
             }
             .foregroundStyle(Color.walnut)
         }
+        .padding(.top, 8)
         .padding(.bottom, 20)
+        .accessibilityLabel("Open score helper")
     }
 
+    /// Spectator broadcast. Shows a viewer count once someone is watching;
+    /// otherwise just an unobtrusive icon so the room code doesn't compete
+    /// with the turn for attention.
     @ViewBuilder
-    private func inviteButton(dark: Bool) -> some View {
+    private var viewersButton: some View {
+        let watching = netSession.connectedPeerCount > 0
         Button {
             showInvite = true
         } label: {
             HStack(spacing: 5) {
-                if netSession.connectedPeerCount > 0 {
+                if watching {
                     Image(systemName: "person.fill")
                         .font(.system(size: 10, weight: .semibold))
                     Text("\(netSession.connectedPeerCount)")
                         .font(.mono(12, weight: .bold))
                 } else {
                     Image(systemName: "dot.radiowaves.left.and.right")
-                        .font(.system(size: 11, weight: .semibold))
-                    if !netSession.roomCode.isEmpty {
-                        Text(netSession.roomCode)
-                            .font(.mono(12, weight: .bold))
-                            .tracking(0.6)
-                    }
+                        .font(.system(size: 12, weight: .semibold))
                 }
             }
-            .lineLimit(1)
-            .fixedSize(horizontal: true, vertical: false)
-            .padding(.horizontal, 10)
-            .frame(height: 36)
-            .background(netSession.connectedPeerCount > 0
-                        ? Color.felt.opacity(0.85)
-                        : (dark ? Color.white.opacity(0.10) : Color.walnut.opacity(0.08)))
-            .foregroundStyle(netSession.connectedPeerCount > 0
-                             ? Color.paper
-                             : (dark ? Color.paper : Color.ink))
+            .frame(width: watching ? nil : 36, height: 36)
+            .padding(.horizontal, watching ? 12 : 0)
+            .background(watching ? Color.felt.opacity(0.85) : Color.walnut.opacity(0.08))
+            .foregroundStyle(watching ? Color.paper : Color.ink)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Room code \(netSession.roomCode). \(netSession.connectedPeerCount) viewers.")
+        .accessibilityLabel(watching
+                            ? "\(netSession.connectedPeerCount) viewers. Manage viewers."
+                            : "Invite viewers")
     }
 
     private func startHostingIfNeeded() {
@@ -317,20 +354,6 @@ struct ActiveGameView: View {
             hostName: UIDevice.current.name
         )
         netSession.startHosting(initialSnapshot: snapshot)
-    }
-
-    private func finalRoundHint(newTotal: Int, bar: Int) -> String {
-        if newTotal > bar { return "WINS! ▸" }
-        if newTotal == bar { return "TIE — TRIGGER WINS" }
-        return "SHORT BY \((bar - newTotal).formatted())"
-    }
-
-    private var canBank: Bool {
-        guard game.pendingTurnScore > 0, let player = game.activePlayer else { return false }
-        if let mustOpen = game.rules.mustOpenWith, player.bankedScore == 0, game.pendingTurnScore < mustOpen {
-            return false
-        }
-        return true
     }
 
     private func rematch() {

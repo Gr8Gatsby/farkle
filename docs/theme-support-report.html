@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farkle — Theme Support: progress report</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 48px 20px; background: #f3ede0; color: #2a2520;
+         font-family: ui-serif, Georgia, serif; line-height: 1.55; }
+  main { max-width: 860px; margin: 0 auto; background: #fbf7eb; border: 1px solid rgba(91,58,31,.15);
+         border-radius: 16px; padding: 40px 44px; box-shadow: 0 12px 32px rgba(42,37,32,.10); }
+  h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 4px; letter-spacing: -.01em; }
+  h2 { font-size: 1.15rem; text-transform: uppercase; letter-spacing: .14em; color: #5b3a1f;
+       border-bottom: 1px solid rgba(91,58,31,.2); padding-bottom: 6px; margin: 32px 0 12px; }
+  h3 { font-size: 1rem; margin: 18px 0 6px; }
+  p { margin: 10px 0; }
+  code, pre { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: .85em; }
+  pre { background: #2a2520; color: #f3ede0; padding: 14px 16px; border-radius: 10px;
+        overflow-x: auto; font-size: .8rem; line-height: 1.5; }
+  ul { padding-left: 22px; margin: 8px 0; }
+  li { margin: 4px 0; }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .72rem;
+         font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-right: 6px; }
+  .done { background: #2d5a47; color: #f7efde; }
+  .wip  { background: #b88a3e; color: #2a2520; }
+  .todo { background: #8a8071; color: #f7efde; }
+  .note { background: #f3ede0; border-left: 4px solid #b88a3e; padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 14px 0; }
+  .meta { color: #8a8071; font-size: .85rem; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .9rem; }
+  th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid rgba(91,58,31,.15); vertical-align: top; }
+  th { color: #5b3a1f; text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; }
+</style>
+</head>
+<body>
+<main>
+  <p class="meta">Farkle · design system · 2026-12-02</p>
+  <h1>Theme support — progress report</h1>
+  <p>Goal: keep the default look pixel-identical, and add runtime theme support (colors, fonts, spacing, corners) to both platforms.</p>
+
+  <h2>Done</h2>
+  <ul>
+    <li><span class="tag done">done</span> <strong>Build fix.</strong> <code>project.yml</code> had no <code>schemes:</code> section, so xcodegen produced a project with no scheme and the build failed. Added a <code>Farkle</code> scheme (app + test target). Commit <code>b82995c</code>.</li>
+    <li><span class="tag done">done</span> <strong>iOS runtime theme.</strong> New <code>FarkleTheme</code> (hex-string palette + corner/spacing/font scales) and <code>ThemeStore</code> (<code>@Observable</code>, persisted to UserDefaults). Existing <code>Color.walnut</code> / <code>Color.ink</code> / … tokens now resolve from the live theme, so the default look is unchanged and every existing call site re-renders. Commit <code>f030d0d</code>.</li>
+    <li><span class="tag done">done</span> <strong>Fonts.</strong> <code>.display()</code> / <code>.ui()</code> / <code>.mono()</code> apply the theme's font scale.</li>
+    <li><span class="tag done">done</span> <strong>Buttons.</strong> Walnut/Chip buttons and <code>PaperCard</code> apply the theme's corner-radius scale.</li>
+    <li><span class="tag done">done</span> <strong>Environment wiring.</strong> <code>ThemeStore.shared</code> injected into the environment in <code>FarkleApp</code>.</li>
+    <li><span class="tag done">done</span> <strong>Build verified.</strong> <code>xcodebuild … -quiet build</code> succeeds (iPhone 17 simulator).</li>
+  </ul>
+
+  <h2>In progress</h2>
+  <ul>
+    <li><span class="tag wip">wip</span> <strong>Spacing scale</strong> is defined on the model but not yet applied to layout call sites (~200 <code>padding</code> / <code>spacing</code> usages).</li>
+  </ul>
+
+  <h2>Not done yet</h2>
+  <ul>
+    <li><span class="tag todo">todo</span> <strong>Settings UI.</strong> No Theme section in <code>SettingsView</code> yet — needs preset picker (Classic / Midnight Felt / Sunset / Forest), per-token color pickers, corner/spacing/font-scale sliders, and reset.</li>
+    <li><span class="tag todo">todo</span> <strong>Spacing scale application</strong> to layout call sites.</li>
+    <li><span class="tag todo">todo</span> <strong>Android parity.</strong> Same model in <code>ui/theme</code> + <code>AppSettings</code> persistence + <code>compositionLocal</code> injection + mechanical rewrite of ~400 call sites + Settings section. <strong>Not compilable here</strong> — no JVM/Gradle toolchain available on this machine; needs a device/emulator or CI build to verify.</li>
+    <li><span class="tag todo">todo</span> <strong>Tests.</strong> Unit tests for <code>FarkleTheme</code> encode/decode and scale application; existing <code>FarkleTests</code> not re-run after the theme change.</li>
+  </ul>
+
+  <h2>Notes</h2>
+  <div class="note">
+    The working tree already contained uncommitted changes to <code>ActiveGameView.swift</code>, <code>FinalRoundView.swift</code>, <code>PendingTurnCard.swift</code>, <code>StandingsLadder.swift</code>, <code>HomeView.swift</code>, <code>OnboardingView.swift</code>, <code>StatsView.swift</code>, <code>Info.plist</code> (and an untracked <code>package-lock.json</code>) before this work started. Those are left untouched and uncommitted.
+  </div>
+  <div class="note">
+    <code>ThemeStore</code> is deliberately not <code>@MainActor</code>: the <code>Color</code> / <code>Font</code> static accessors are nonisolated and would not compile otherwise. All reads/writes still happen on the main actor in practice.
+  </div>
+
+  <h2>Commands</h2>
+  <pre>git log --oneline -3
+# f030d0d Theme: runtime-switchable palette + scales via ThemeStore
+# b82995c project.yml: add missing Farkle scheme so xcodegen generates one
+# 9b7687c Declare exempt encryption in Info.plist
+
+xcodebuild -project Farkle.xcodeproj -scheme Farkle \
+  -destination 'platform=iOS Simulator,name=iPhone 17' -quiet build
+# → BUILD SUCCEEDED (no errors)</pre>
+</main>
+</body>
+</html>

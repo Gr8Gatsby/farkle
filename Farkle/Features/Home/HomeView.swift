@@ -23,8 +23,8 @@ struct HomeView: View {
                         resumeCard(game: game).padding(.horizontal, 16).padding(.top, 24)
                     }
                     newGameButton.padding(.horizontal, 16).padding(.top, 12)
-                    joinGameButton.padding(.horizontal, 16).padding(.top, 10)
                     recentGames.padding(.top, 24)
+                    joinGameLink.padding(.horizontal, 24).padding(.top, 20)
                     Color.clear.frame(height: 100)
                 }
             }
@@ -154,38 +154,21 @@ struct HomeView: View {
         .buttonStyle(.plain)
     }
 
-    private var joinGameButton: some View {
+    /// Spectator mode is secondary for a first-time player — a quiet row under
+    /// recent games rather than a third card competing with "Start".
+    private var joinGameLink: some View {
         Button { onJoinGame() } label: {
-            HStack(spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color.felt)
-                    Image(systemName: "dot.radiowaves.left.and.right")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(Color.paper)
-                }
-                .frame(width: 44, height: 44)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Join a game")
-                        .font(.display(22, italic: true))
-                        .foregroundStyle(Color.ink)
-                    Text("Watch a friend's live scoreboard nearby.")
-                        .font(.ui(12))
-                        .foregroundStyle(Color.ink3)
-                }
+            HStack(spacing: 8) {
+                Image(systemName: "dot.radiowaves.left.and.right")
+                    .font(.system(size: 12, weight: .semibold))
+                Text("Join a nearby game as a spectator")
+                    .font(.ui(13, weight: .medium))
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Color.ink3)
+                    .font(.system(size: 11, weight: .semibold))
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.paperSurface)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(Color.walnut.opacity(0.10), lineWidth: 0.5)
-            )
+            .foregroundStyle(Color.ink2)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

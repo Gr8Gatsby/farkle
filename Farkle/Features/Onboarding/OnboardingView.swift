@@ -31,13 +31,21 @@ struct OnboardingView: View {
                     .font(.display(56, italic: true))
                     .foregroundStyle(Color.walnut)
 
-                Text("The Farkle scorer for game-night purists. No ads, no fuss — just dice, friends, and a little bit of luck.")
-                    .font(.ui(16))
-                    .foregroundStyle(Color.ink2)
+                VStack(alignment: .leading, spacing: 14) {
+                    step(1, "Roll six dice.", "1s score 100, 5s score 50. Triples and longer combos score more.")
+                    step(2, "Set aside what scored.", "Tap those points into this turn, then roll the rest.")
+                    step(3, "Bank before you Farkle.", "Banking keeps the points. Roll with nothing scoring — a Farkle — and the turn is lost.")
+                }
+                .padding(.horizontal, 32)
+                .padding(.top, 28)
+                .padding(.bottom, 8)
+
+                Text("By default your first bank needs 500 points, and the first to 10,000 wins — everyone else gets one last turn to catch up.")
+                    .font(.ui(12))
+                    .foregroundStyle(Color.ink3)
                     .multilineTextAlignment(.center)
-                    .lineSpacing(4)
                     .padding(.horizontal, 32)
-                    .padding(.top, 18)
+                    .padding(.top, 4)
 
                 Spacer()
 
@@ -50,6 +58,30 @@ struct OnboardingView: View {
             }
             .multilineTextAlignment(.center)
         }
+    }
+
+    private func step(_ n: Int, _ title: String, _ detail: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text("\(n)")
+                .font(.mono(13, weight: .bold))
+                .foregroundStyle(Color.walnut)
+                .frame(width: 20, height: 20)
+                .background(Color.walnut.opacity(0.10))
+                .clipShape(Circle())
+                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.ui(15, weight: .semibold))
+                    .foregroundStyle(Color.ink)
+                Text(detail)
+                    .font(.ui(13))
+                    .foregroundStyle(Color.ink2)
+                    .lineSpacing(2)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
