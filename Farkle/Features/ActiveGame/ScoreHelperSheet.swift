@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ScoreHelperSheet: View {
+    @InterfaceLayout private var layout
+
     let rules: HouseRules
     var onAdd: (Int, Bool) -> Void   // (total, usesAllDice for Hot Dice marking)
     var onCancel: () -> Void
@@ -43,16 +45,16 @@ struct ScoreHelperSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { onCancel() }
-                        .font(.ui(14))
+                        .font(.ui(layout.text(14)))
                         .foregroundStyle(Color.ink2)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showLesson = true } label: { Image(systemName: "book") }
+                    Button { showLesson = true } label: { Image(systemName: "book").font(.system(size: layout.icon(17))).frame(width: 44, height: 44) }
                         .accessibilityLabel("How to play")
                 }
                 ToolbarItem(placement: .principal) {
                     Text("SCORING DICE")
-                        .font(.ui(11, weight: .semibold))
+                        .font(.ui(layout.text(11), weight: .semibold))
                         .tracking(1.4)
                         .foregroundStyle(Color.ink3)
                 }
@@ -60,7 +62,10 @@ struct ScoreHelperSheet: View {
             .sheet(isPresented: $showLesson) {
                 NavigationStack {
                     RulesView().toolbar {
-                        ToolbarItem(placement: .confirmationAction) { Button("Done") { showLesson = false } }
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { showLesson = false }
+                                .font(.ui(layout.text(14), weight: .semibold))
+                        }
                     }
                 }
             }
@@ -75,7 +80,7 @@ struct ScoreHelperSheet: View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 if picks.isEmpty {
-                    Text("Select scoring dice").font(.ui(13)).foregroundStyle(Color.ink3)
+                    Text("Select scoring dice").font(.ui(layout.text(13))).foregroundStyle(Color.ink3)
                 }
                 ForEach(Array(picks.enumerated()), id: \.offset) { index, entry in
                     Button {
@@ -83,12 +88,12 @@ struct ScoreHelperSheet: View {
                         diceUsed = min(6, picks.reduce(0) { $0 + $1.count })
                     } label: {
                         Text("\(entry.points.formatted()) ×")
-                            .font(.mono(13)).padding(8)
+                            .font(.mono(layout.text(13))).padding(8).frame(minHeight: 44)
                             .background(Color.walnut.opacity(0.08)).clipShape(Capsule())
                     }
                     .accessibilityLabel("Remove \(entry.label), \(entry.points) points")
                 }
-                if usesAllDice { Label("Hot dice", systemImage: "flame").font(.ui(12)).foregroundStyle(Color.walnut) }
+                if usesAllDice { Label("Hot dice", systemImage: "flame").font(.ui(layout.text(12))).foregroundStyle(Color.walnut) }
             }
         }.scrollIndicators(.hidden).frame(minHeight: 44)
     }
@@ -120,18 +125,18 @@ struct ScoreHelperSheet: View {
         return Button { pick(entry) } label: {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 5) {
-                    ScoringDice(groups: entry.groups)
+                    ScoringDice(groups: entry.groups, size: layout.value(22, 36))
                     if let caption = entry.visualCaption {
-                        Text(caption).font(.ui(11)).foregroundStyle(Color.ink3)
+                        Text(caption).font(.ui(layout.text(11))).foregroundStyle(Color.ink3)
                     }
                 }
                 Spacer(minLength: 4)
-                MonoScoreText(value: entry.points, size: 15, weight: .bold, color: .walnut)
+                MonoScoreText(value: entry.points, size: layout.value(15, 24), weight: .bold, color: .walnut)
                 if count > 0 {
-                    Text("\(count)").font(.mono(12, weight: .bold))
+                    Text("\(count)").font(.mono(layout.text(12), weight: .bold))
                         .padding(6).background(Color.felt.opacity(0.15)).clipShape(Circle())
                 } else {
-                    Image(systemName: "plus").font(.system(size: 15))
+                    Image(systemName: "plus").font(.system(size: layout.icon(15)))
                 }
             }
             .padding(.horizontal, 12).padding(.vertical, 12)
@@ -153,7 +158,7 @@ struct ScoreHelperSheet: View {
                 } label: {
                     Text("Clear")
                         .frame(maxWidth: .infinity)
-                        .frame(height: 50)
+                        .frame(height: layout.value(50, 56))
                         .foregroundStyle(Color.ink)
                         .background(Color.clear)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -161,7 +166,7 @@ struct ScoreHelperSheet: View {
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .stroke(Color.walnut.opacity(0.25), lineWidth: 1.5)
                         )
-                        .font(.ui(14, weight: .semibold))
+                        .font(.ui(layout.text(14), weight: .semibold))
                 }
                 .buttonStyle(.plain)
                 .opacity(picks.isEmpty ? 0.4 : 1)
@@ -173,7 +178,7 @@ struct ScoreHelperSheet: View {
                     HStack(spacing: 6) {
                         Text("Add")
                         Text("+\(total.formatted())")
-                            .font(.mono(15, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
+                            .font(.mono(layout.text(15), weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
                     }
                 }
                 .buttonStyle(WalnutButtonStyle(size: .regular, fullWidth: true))

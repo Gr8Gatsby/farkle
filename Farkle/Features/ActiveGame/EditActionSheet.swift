@@ -80,7 +80,7 @@ struct EditActionSheet: View {
             HStack(spacing: 10) {
                 Button("Cancel") { onCancel() }
                     .frame(maxWidth: .infinity)
-                    .frame(height: spacious ? 56 : 48)
+                    .frame(height: spacious ? 64 : 48)
                     .foregroundStyle(Color.ink)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(
@@ -97,7 +97,7 @@ struct EditActionSheet: View {
                         Text("Undo")
                     }
                     .frame(maxWidth: .infinity)
-                    .frame(height: spacious ? 56 : 48)
+                    .frame(height: spacious ? 64 : 48)
                     .background(Color.crimson.opacity(0.10))
                     .foregroundStyle(Color.crimson)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))

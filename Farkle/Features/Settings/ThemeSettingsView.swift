@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Theme picker + token controls. Live-updates via the shared ThemeStore.
 struct ThemeSettingsView: View {
+    @InterfaceLayout private var layout
+
     @Environment(\.farkleTheme) private var store
 
     var body: some View {
@@ -25,7 +27,7 @@ struct ThemeSettingsView: View {
     private var presetRow: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Presets")
-                .font(.ui(11, weight: .semibold))
+                .font(.ui(layout.text(11), weight: .semibold))
                 .tracking(1.4)
                 .foregroundStyle(Color.ink3)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -39,11 +41,11 @@ struct ThemeSettingsView: View {
                                     .fill(Color(hex: preset.theme.walnut))
                                     .frame(width: 14, height: 14)
                                 Text(preset.name)
-                                    .font(.ui(12, weight: .semibold))
+                                    .font(.ui(layout.text(12), weight: .semibold))
                             }
                             .foregroundStyle(isActive(preset.theme) ? Color.walnutInk : Color.ink)
                             .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
+                            .padding(.vertical, layout.value(8, 12))
                             .background(isActive(preset.theme) ? Color.walnut : Color.paperSurface)
                             .clipShape(RoundedRectangle(cornerRadius: 10 * store.theme.cornerScale, style: .continuous))
                             .overlay(
@@ -68,17 +70,17 @@ struct ThemeSettingsView: View {
     private func colorRow(_ label: String, keyPath: WritableKeyPath<FarkleTheme, String>) -> some View {
         HStack(spacing: 12) {
             Text(label)
-                .font(.ui(14))
+                .font(.ui(layout.text(14)))
                 .foregroundStyle(Color.ink)
-                .frame(width: 96, alignment: .leading)
+                .frame(width: layout.value(96, 130), alignment: .leading)
             ColorPicker("", selection: Binding(
                 get: { Color(hex: store.theme[keyPath: keyPath]) },
                 set: { store.theme[keyPath: keyPath] = hexString(from: $0) }
             ))
             .labelsHidden()
-            .frame(width: 44, height: 32)
+            .frame(width: 44, height: 44)
             Text(store.theme[keyPath: keyPath].uppercased())
-                .font(.mono(12))
+                .font(.mono(layout.text(12)))
                 .foregroundStyle(Color.ink3)
             Spacer()
         }
@@ -97,11 +99,11 @@ struct ThemeSettingsView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(label)
-                    .font(.ui(14))
+                    .font(.ui(layout.text(14)))
                     .foregroundStyle(Color.ink)
                 Spacer()
                 Text(String(format: format, store.theme[keyPath: keyPath]))
-                    .font(.mono(13))
+                    .font(.mono(layout.text(13)))
                     .foregroundStyle(Color.ink3)
             }
             Slider(
@@ -123,7 +125,7 @@ struct ThemeSettingsView: View {
             store.reset()
         } label: {
             Text("Reset theme")
-                .font(.ui(13, weight: .semibold))
+                .font(.ui(layout.text(13), weight: .semibold))
                 .foregroundStyle(Color.crimson)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
