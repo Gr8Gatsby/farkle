@@ -341,6 +341,10 @@ struct FinalRoundView: View {
     private var inviteButton: some View {
         let watching = session.connectedPeerCount > 0
         return Button {
+            if session.role == .idle {
+                session.startHosting(initialSnapshot: GameSnapshot(game: game, seq: 0,
+                    roomCode: RoomCode.generate(), hostName: UIDevice.current.name))
+            }
             showInvite = true
         } label: {
             HStack(spacing: 5) {

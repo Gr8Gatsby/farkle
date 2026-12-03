@@ -267,6 +267,7 @@ struct ActiveGameView: View {
     private var viewersButton: some View {
         let watching = netSession.connectedPeerCount > 0
         Button {
+            startHostingIfNeeded()
             showInvite = true
         } label: {
             HStack(spacing: 5) {
