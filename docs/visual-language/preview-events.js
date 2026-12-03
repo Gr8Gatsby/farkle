@@ -31,6 +31,7 @@ function renderAll(focus){
 }
 function fitNumbers(){
  document.querySelectorAll('[data-fit]').forEach(n=>{
+  if(!n.clientWidth)return;
   n.style.fontSize='';let size=parseFloat(getComputedStyle(n).fontSize),floor=n.closest('.score-key')?14:18;
   while(n.scrollWidth>n.clientWidth+1&&size>floor){size-=.5;n.style.fontSize=size+'px';}
  });
@@ -91,5 +92,19 @@ document.getElementById('custom-form').addEventListener('submit',event=>{
  if(target)demo.target=Math.floor(value/500)*500;else demo.pending+=value;
  document.getElementById('custom-dialog').close();renderAll();
 });
+document.addEventListener('farkle-preview-reveal',event=>{
+ const tab=event.detail?.tab;
+ if(typeof tab==='string'&&Object.prototype.hasOwnProperty.call(surfaceNotes,tab))setSurface(tab);
+});
 window.addEventListener('resize',fitNumbers);
-renderAll();
+try {
+ demo.width=Number(document.getElementById('preview-width').value);
+ demo.large=document.getElementById('large-type').checked;
+ demo.captions=document.getElementById('show-captions').checked;
+ renderAll();
+ document.getElementById('preview-controls').disabled=false;
+ document.getElementById('preview-loading').hidden=true;
+} catch(error) {
+ console.error('Interactive preview failed to initialize:',error);
+ document.getElementById('preview-loading').textContent='The static comparisons are available below; interactive controls could not start.';
+}

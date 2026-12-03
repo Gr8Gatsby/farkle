@@ -44,7 +44,7 @@ function standings(current,players=demo.players) {
  const rows=players.map((p,i)=>`<div class="player ${i===shownActive?'active':''}">${avatar(p,i)}<div class="col"><span class="player-name">${safe(p.name)}</span>${demo.surface==='finish'?'<span class="rank number">'+(i+1)+'</span>':i===shownActive&&!current?'<span class="tiny muted secondary-caption">'+icon('tray')+' banked</span>':''}</div><span class="player-score number" data-fit>${fmt(p.score)}</span></div>`).join('');
  return current?`<div class="source-card standings">${rows}</div>`:`<div class="standings">${rows}</div>`;
 }
-function top(title,back='home',trailing='undo',meta='') {
+function renderTopBar(title,back='home',trailing='undo',meta='') {
  return `<div class="screen-top">${iconButton('back','Back',back)}<div class="titleblock"><div class="screen-title">${title}</div>${meta?`<div class="meta">${meta}</div>`:''}</div>${iconButton(trailing,trailing==='undo'?'Undo last turn':'Close',trailing==='undo'?'undo':'play')}</div>`;
 }
 const surfaceNotes = {

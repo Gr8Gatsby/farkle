@@ -4,6 +4,8 @@ from pathlib import Path
 import base64
 import html
 import re
+import json
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'docs/visual-language'
@@ -38,21 +40,41 @@ if not proof and existing.exists():
     if previous:
         proof = re.findall(r'<figure>.*?</figure>', previous.group(1), re.S)
 
+prerender = json.loads(subprocess.run(
+    ['node', str(ROOT / 'tools/prerender-visual-proposal.cjs')],
+    check=True, capture_output=True, text=True,
+).stdout)
+
 replacements = {
+    'INITIAL_CURRENT': prerender['initialCurrent'],
+    'INITIAL_REFINED': prerender['initialRefined'],
+    'INITIAL_NOTES': prerender['initialNotes'],
+    'STATIC_COMPARISONS': prerender['staticComparisons'],
     'FONTS': '\n'.join(font_faces),
     'CSS': '\n'.join((SOURCE / name).read_text() for name in ['proposal.css', 'preview-layout.css', 'preview-surfaces.css', 'review.css']),
     'STORY': (SOURCE / 'turn-story.svg').read_text(),
     'MOBILE_STORY': (SOURCE / 'turn-story-mobile.svg').read_text(),
-    'SCRIPT': '\n'.join((SOURCE / name).read_text() for name in
-                        ['preview-core.js', 'preview-screens.js', 'preview-events.js']),
+    'SCRIPT': '(function () {\n\"use strict\";\n' + '\n'.join((SOURCE / name).read_text() for name in
+                        ['preview-core.js', 'preview-screens.js', 'preview-events.js']) + '\n})();',
     'NATIVE_PROOF': ''.join(proof),
     'FONT_LICENSES': html.escape('\n\n'.join((FONTS / name).read_text() for name in
                                             ['OFL-InstrumentSerif.txt', 'OFL-IBMPlexSans.txt'])),
-    'VERIFICATION': '41 existing iOS tests passed; the native capture check passed. offline prototype checks passed for all 15 combos, all pad actions, the opening guard, saved-point preservation, final-round ties, and seven paired surfaces',
+    'VERIFICATION': '41 existing iOS tests and the native capture check passed. Full DOM startup and view/scoring controls passed; both initial screens and all seven comparisons were also checked with JavaScript disabled. Offline logic checks cover the 15 combos, 350, opening guard, undo, and final-round ties. Pipeup integration checks cover stable targets, view restoration, and identity preservation; its CDN SDK was not executed in these checks',
 }
 output = (SOURCE / 'proposal.html').read_text()
 for key, value in replacements.items():
     output = output.replace('__' + key + '__', value)
+# Existing identities and optional integrations must survive regeneration unchanged.
+if existing.exists():
+    previous_html = re.search(r'<html\b[^>]*>', existing.read_text()).group(0)
+    for attribute in ['data-pipeup-doc', 'data-pipeup-share', 'data-pipeup-addons', 'data-pipeup-agents']:
+        match = re.search(r'\b' + attribute + r'="([^"]*)"', previous_html)
+        if match:
+            opening = re.search(r'<html\b[^>]*>', output).group(0)
+            opening = re.sub(r'\s' + attribute + r'="[^"]*"', '', opening)
+            updated = opening[:-1] + ' ' + attribute + '="' + match.group(1) + '">'
+            output = re.sub(r'<html\b[^>]*>', lambda _: updated, output, count=1)
+
 destination = ROOT / 'docs/visual-language-v2.html'
 destination.write_text(output)
 print(destination)
