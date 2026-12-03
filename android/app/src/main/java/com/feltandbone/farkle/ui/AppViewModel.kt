@@ -28,6 +28,9 @@ sealed interface Screen {
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val store = GameStore(app)
+    private val redoHistory = com.feltandbone.farkle.engine.TurnRedoHistory()
+    var canRedo by mutableStateOf(false)
+        private set
 
     var settings by mutableStateOf(store.loadSettings())
         private set
@@ -142,6 +145,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun startNewGame(names: List<String>, targetScore: Int, rules: HouseRules) {
+        redoHistory.clear(); canRedo = false
         val players = names.mapIndexed { idx, n ->
             Player(name = n.trim().take(20), avatarIndex = idx, orderIndex = idx)
         }
@@ -186,10 +190,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // --- Engine mutations (auto-save + archive on end) ---
-    private fun apply(transform: (Game) -> Game) {
+    private fun apply(discardRedo: Boolean = true, transform: (Game) -> Game) {
         val current = activeGame ?: return
         val wasEnded = current.endedAt != null
         val next = transform(current)
+        if (discardRedo && next != current) redoHistory.clear()
+        canRedo = redoHistory.canRedo(next.id)
         activeGame = next
         store.saveActiveGame(next)
         host?.broadcast(next)
@@ -215,13 +221,28 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun bust() { pendingHotDice = false; apply { GameEngine.bust(it) } }
     fun undoLast() {
-        pendingHotDice = activeGame?.orderedActions?.lastOrNull { it.kind == com.feltandbone.farkle.model.ActionKind.BANK || it.kind == com.feltandbone.farkle.model.ActionKind.BUST }?.hotDice ?: false
-        apply { GameEngine.undoLast(it) }
+        val before = activeGame ?: return
+        val next = GameEngine.undoLast(before)
+        redoHistory.record(before, next, pendingHotDice)
+        pendingHotDice = before.orderedActions.lastOrNull { it.kind == com.feltandbone.farkle.model.ActionKind.BANK || it.kind == com.feltandbone.farkle.model.ActionKind.BUST }?.hotDice ?: false
+        apply(discardRedo = false) { next }
     }
-    fun undo(actionId: String) = apply { GameEngine.undo(it, actionId) }
+    fun undo(actionId: String) {
+        val before = activeGame ?: return
+        val next = GameEngine.undo(before, actionId)
+        redoHistory.record(before, next, pendingHotDice)
+        pendingHotDice = false
+        apply(discardRedo = false) { next }
+    }
+    fun redoLast() {
+        val current = activeGame ?: return
+        val checkpoint = redoHistory.restore(current) ?: return
+        pendingHotDice = checkpoint.hotDice
+        apply(discardRedo = false) { checkpoint.game }
+    }
     fun setActionAmount(actionId: String, amount: Int) = apply { GameEngine.setActionAmount(it, actionId, amount) }
     fun reorderPlayers(ids: List<String>) = apply { GameEngine.reorderPlayers(it, ids) }
     fun addPlayer(name: String) = apply { GameEngine.addPlayer(it, name) }
     fun renamePlayer(playerId: String, name: String) = apply { GameEngine.renamePlayer(it, playerId, name) }
-    fun markFinalRoundAnnouncementShown() = apply { GameEngine.markFinalRoundAnnouncementShown(it) }
+    fun markFinalRoundAnnouncementShown() = apply(discardRedo = false) { GameEngine.markFinalRoundAnnouncementShown(it) }
 }

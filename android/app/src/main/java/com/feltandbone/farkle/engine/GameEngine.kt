@@ -126,7 +126,10 @@ object GameEngine {
     private fun undoThrough(game: Game, orderIndex: Int): Game {
         val remaining = game.actions.filter { it.orderIndex < orderIndex }
         if (remaining.size == game.actions.size) return game
-        return rebuildDerivedState(game.copy(actions = remaining))
+        val rebuilt = rebuildDerivedState(game.copy(actions = remaining))
+        return if (rebuilt.finalRoundTriggeredByPlayerId == game.finalRoundTriggeredByPlayerId) {
+            rebuilt.copy(finalRoundAnnouncementShown = game.finalRoundAnnouncementShown)
+        } else rebuilt
     }
 
     /** Replace the amount on a past bank action. The action keeps its slot; totals are replayed. */
