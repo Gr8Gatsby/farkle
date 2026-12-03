@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct ActiveGameView: View {
+    @InterfaceLayout private var layout
     @Bindable var game: Game
     /// nil = leave to Home; non-nil = switch to that game id (rematch).
     var onExit: (PersistentIdentifier?) -> Void
@@ -100,7 +101,7 @@ struct ActiveGameView: View {
                     },
                     session: netSession
                 )
-                .presentationDetents([.medium])
+                .presentationDetents(layout.isTablet ? [.height(480), .large] : [.medium])
                 .presentationBackground(Color.paper)
             }
             .sheet(isPresented: $showBustConfirm) {
@@ -112,7 +113,7 @@ struct ActiveGameView: View {
                         showBustConfirm = false
                     }
                 )
-                .presentationDetents([.height(280)])
+                .presentationDetents([.height(layout.value(280, 340))])
                 .presentationBackground(Color.paper)
             }
             .sheet(isPresented: $showScoreHelper) {

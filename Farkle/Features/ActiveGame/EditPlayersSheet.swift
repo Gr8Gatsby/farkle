@@ -4,6 +4,8 @@ import SwiftData
 /// Mid-game player roster editor: drag to reorder, plus an "Add player" row when
 /// the first round hasn't completed yet.
 struct EditPlayersSheet: View {
+    @InterfaceLayout private var layout
+
     @Bindable var game: Game
     var onDone: () -> Void
     var session: FarkleNetSession? = nil
@@ -33,12 +35,12 @@ struct EditPlayersSheet: View {
                     }
                 } header: {
                     Text("ROLL ORDER")
-                        .font(.ui(11, weight: .semibold))
+                        .font(.ui(layout.text(11), weight: .semibold))
                         .tracking(1.4)
                         .foregroundStyle(Color.ink3)
                 } footer: {
                     Text("Drag to change who rolls next. The current player stays active.")
-                        .font(.ui(11))
+                        .font(.ui(layout.text(11)))
                         .foregroundStyle(Color.ink3)
                 }
 
@@ -55,14 +57,14 @@ struct EditPlayersSheet: View {
                                 }
                             } label: {
                                 Label("Add player", systemImage: "person.crop.circle.fill.badge.plus")
-                                    .font(.ui(15, weight: .semibold))
+                                    .font(.ui(layout.text(15), weight: .semibold))
                                     .foregroundStyle(Color.walnut)
                             }
                             .listRowBackground(Color.paperSurface)
                         }
                     } footer: {
                         Text("You can add players while the first round is in progress.")
-                            .font(.ui(11))
+                            .font(.ui(layout.text(11)))
                             .foregroundStyle(Color.ink3)
                     }
                 } else if game.endedAt == nil {
@@ -71,7 +73,7 @@ struct EditPlayersSheet: View {
                             Image(systemName: "info.circle")
                                 .foregroundStyle(Color.ink3)
                             Text("New players can only join during the first round.")
-                                .font(.ui(12))
+                                .font(.ui(layout.text(12)))
                                 .foregroundStyle(Color.ink3)
                         }
                         .listRowBackground(Color.paperSurface)
@@ -84,9 +86,12 @@ struct EditPlayersSheet: View {
             .navigationTitle("Players")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Players").font(.ui(layout.text(16), weight: .semibold))
+                }
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { onDone() }
-                        .font(.ui(14))
+                        .font(.ui(layout.text(14)))
                         .foregroundStyle(Color.ink2)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -94,7 +99,7 @@ struct EditPlayersSheet: View {
                         engine.reorderPlayers(by: orderedIDs)
                         onDone()
                     }
-                    .font(.ui(14, weight: .semibold))
+                    .font(.ui(layout.text(14), weight: .semibold))
                     .foregroundStyle(Color.walnut)
                 }
             }
@@ -110,20 +115,20 @@ struct EditPlayersSheet: View {
         HStack(spacing: 12) {
             AvatarView(name: player.name,
                        colorIndex: player.avatarIndex,
-                       size: 36,
+                       size: layout.value(36, 44),
                        photoData: session?.photoData(for: player.id))
             VStack(alignment: .leading, spacing: 1) {
                 Text(player.name)
-                    .font(.ui(15, weight: .semibold))
+                    .font(.ui(layout.text(15), weight: .semibold))
                     .foregroundStyle(Color.ink)
                 Text("\(player.bankedScore.formatted()) banked")
-                    .font(.mono(11))
+                    .font(.mono(layout.text(11)))
                     .foregroundStyle(Color.ink3)
             }
             Spacer()
             if player.id == game.activePlayer?.id {
                 Text("ROLLING")
-                    .font(.mono(8, weight: .bold))
+                    .font(.mono(layout.text(8), weight: .bold))
                     .tracking(0.6)
                     .padding(.horizontal, 5)
                     .padding(.vertical, 2)
@@ -139,17 +144,17 @@ struct EditPlayersSheet: View {
         HStack(spacing: 10) {
             Image(systemName: "person.fill")
                 .foregroundStyle(Color.walnut)
-                .frame(width: 36, height: 36)
+                .frame(width: layout.value(36, 44), height: layout.value(36, 44))
                 .background(Color.walnut.opacity(0.10))
                 .clipShape(Circle())
             TextField("Player name", text: $newName)
-                .font(.ui(15))
+                .font(.ui(layout.text(15)))
                 .focused($nameFocused)
                 .submitLabel(.done)
                 .textInputAutocapitalization(.words)
                 .onSubmit { addPlayer() }
             Button("Add") { addPlayer() }
-                .font(.ui(14, weight: .semibold))
+                .font(.ui(layout.text(14), weight: .semibold))
                 .foregroundStyle(newName.trimmingCharacters(in: .whitespaces).isEmpty
                                  ? Color.ink3 : Color.walnut)
                 .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)

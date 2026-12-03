@@ -2,6 +2,8 @@ import SwiftUI
 import SwiftData
 
 struct HomeView: View {
+    @InterfaceLayout private var layout
+
     var onResume: (Game) -> Void
     var onStartNew: (Game) -> Void
     var onJoinGame: () -> Void
@@ -43,15 +45,15 @@ struct HomeView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(weekdayLine.uppercased())
-                .font(.ui(13, weight: .semibold))
+                .font(.ui(layout.text(13), weight: .semibold))
                 .tracking(1)
                 .foregroundStyle(Color.ink3)
             (
                 Text("A good day\nfor ")
-                    .font(.display(44))
+                    .font(.display(layout.text(44)))
                     .foregroundStyle(Color.ink) +
                 Text("Farkle.")
-                    .font(.display(44, italic: true))
+                    .font(.display(layout.text(44), italic: true))
                     .foregroundStyle(Color.walnut)
             )
         }
@@ -73,17 +75,17 @@ struct HomeView: View {
             VStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(game.name.uppercased())
-                        .font(.ui(11, weight: .semibold))
+                        .font(.ui(layout.text(11), weight: .semibold))
                         .tracking(1.2)
                         .foregroundStyle(Color.paper.opacity(0.7))
                     HStack(spacing: -8) {
                         ForEach(Array(game.orderedPlayers.prefix(5).enumerated()), id: \.element.id) { _, p in
-                            AvatarView(name: p.name, colorIndex: p.avatarIndex, size: 32)
+                            AvatarView(name: p.name, colorIndex: p.avatarIndex, size: layout.value(32, 44))
                                 .background(Circle().stroke(Color.felt, lineWidth: 2).padding(-1))
                         }
                         if let active = game.activePlayer {
                             Text("Round \(game.currentRound) · \(active.name)")
-                                .font(.mono(12))
+                                .font(.mono(layout.text(12)))
                                 .foregroundStyle(Color.paper.opacity(0.85))
                                 .padding(.leading, 16)
                         }
@@ -95,11 +97,11 @@ struct HomeView: View {
 
                 HStack {
                     Text("Resume")
-                        .font(.ui(13))
+                        .font(.ui(layout.text(13)))
                         .foregroundStyle(Color.ink2)
                     Spacer()
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.system(size: layout.icon(13), weight: .bold))
                         .foregroundStyle(Color.walnutInk)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
@@ -123,7 +125,7 @@ struct HomeView: View {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(Color.walnut)
                     Image(systemName: "plus")
-                        .font(.system(size: 18, weight: .bold))
+                        .font(.system(size: layout.icon(18), weight: .bold))
                         .foregroundStyle(Color.walnutInk)
                 }
                 .frame(width: 44, height: 44)
@@ -131,7 +133,7 @@ struct HomeView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("New game")
-                        .font(.display(22))
+                        .font(.display(layout.text(22)))
                         .foregroundStyle(Color.ink)
                 }
                 Spacer()
@@ -154,14 +156,15 @@ struct HomeView: View {
         Button { onJoinGame() } label: {
             HStack(spacing: 8) {
                 Image(systemName: "dot.radiowaves.left.and.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: layout.icon(12), weight: .semibold))
                 Text("Watch nearby")
-                    .font(.ui(13, weight: .medium))
+                    .font(.ui(layout.text(13), weight: .medium))
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: layout.icon(11), weight: .semibold))
             }
             .foregroundStyle(Color.ink2)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -188,19 +191,19 @@ struct HomeView: View {
             HStack(spacing: 12) {
                 HStack(spacing: -8) {
                     ForEach(Array(game.orderedPlayers.prefix(3).enumerated()), id: \.element.id) { _, p in
-                        AvatarView(name: p.name, colorIndex: p.avatarIndex, size: 28)
+                        AvatarView(name: p.name, colorIndex: p.avatarIndex, size: layout.value(28, 36))
                     }
                 }
                 VStack(alignment: .leading, spacing: 1) {
                     Text("\(winner?.name ?? "Someone") won")
-                        .font(.ui(14, weight: .semibold))
+                        .font(.ui(layout.text(14), weight: .semibold))
                         .foregroundStyle(Color.ink)
                     Text("\(game.orderedPlayers.count) players · \(relativeDate(game.createdAt))")
-                        .font(.ui(12))
+                        .font(.ui(layout.text(12)))
                         .foregroundStyle(Color.ink3)
                 }
                 Spacer()
-                MonoScoreText(value: winner?.bankedScore ?? 0, size: 13, weight: .semibold, color: .ink2)
+                MonoScoreText(value: winner?.bankedScore ?? 0, size: layout.text(13), weight: .semibold, color: .ink2)
             }
         }
     }

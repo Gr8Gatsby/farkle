@@ -4,6 +4,8 @@ import PhotosUI
 /// Lets a joiner attach a photo to their chosen player slot. Uses
 /// SwiftUI's PhotosPicker so no permission prompt is required.
 struct PlayerPhotoPickerSheet: View {
+    @InterfaceLayout private var layout
+
     let player: PlayerSnapshot
     var currentPhotoData: Data?
     var onSave: (Data?) -> Void
@@ -22,13 +24,13 @@ struct PlayerPhotoPickerSheet: View {
                     VStack(spacing: 24) {
                         VStack(spacing: 6) {
                             Text("YOUR PHOTO")
-                                .font(.ui(11, weight: .bold))
+                                .font(.ui(layout.text(11), weight: .bold))
                                 .tracking(2)
                                 .foregroundStyle(Color.gold)
                             (
-                                Text("Show up as ").font(.display(28))
+                                Text("Show up as ").font(.display(layout.text(28)))
                                     .foregroundStyle(Color.ink) +
-                                Text("yourself").font(.display(28, italic: true))
+                                Text("yourself").font(.display(layout.text(28), italic: true))
                                     .foregroundStyle(Color.walnut)
                             )
                             .multilineTextAlignment(.center)
@@ -43,12 +45,12 @@ struct PlayerPhotoPickerSheet: View {
                             .padding(.top, 4)
 
                         Text(player.name)
-                            .font(.display(22, italic: true))
+                            .font(.display(layout.text(22), italic: true))
                             .foregroundStyle(Color.ink)
 
                         if let error {
                             Text(error)
-                                .font(.ui(12, weight: .semibold))
+                                .font(.ui(layout.text(12), weight: .semibold))
                                 .foregroundStyle(Color.crimson)
                                 .padding(.horizontal, 24)
                                 .multilineTextAlignment(.center)
@@ -60,13 +62,13 @@ struct PlayerPhotoPickerSheet: View {
                             } label: {
                                 HStack(spacing: 10) {
                                     Image(systemName: "person.crop.circle")
-                                        .font(.system(size: 15, weight: .semibold))
+                                        .font(.system(size: layout.icon(15), weight: .semibold))
                                     Text("Pick from Contacts")
-                                        .font(.ui(14, weight: .semibold))
+                                        .font(.ui(layout.text(14), weight: .semibold))
                                 }
                                 .foregroundStyle(Color.walnut)
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 50)
+                                .frame(height: layout.value(50, 56))
                                 .background(Color.paperSurface)
                                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 .overlay(
@@ -79,15 +81,15 @@ struct PlayerPhotoPickerSheet: View {
                             PhotosPicker(selection: $selection, matching: .images, photoLibrary: .shared()) {
                                 HStack(spacing: 10) {
                                     Image(systemName: "photo.fill")
-                                        .font(.system(size: 14, weight: .semibold))
+                                        .font(.system(size: layout.icon(14), weight: .semibold))
                                     Text(preview == nil && currentPhotoData == nil
                                          ? "Pick a photo"
                                          : "Choose a different photo")
-                                        .font(.ui(14, weight: .semibold))
+                                        .font(.ui(layout.text(14), weight: .semibold))
                                 }
                                 .foregroundStyle(Color.walnutInk)
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 50)
+                                .frame(height: layout.value(50, 56))
                                 .background(Color.walnut)
                                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 .shadow(color: Color.walnutShadow, radius: 0, x: 0, y: 3)
@@ -101,8 +103,9 @@ struct PlayerPhotoPickerSheet: View {
                                 onSave(nil)
                             } label: {
                                 Text("Remove photo")
-                                    .font(.ui(13, weight: .semibold))
+                                    .font(.ui(layout.text(13), weight: .semibold))
                                     .foregroundStyle(Color.crimson)
+                                    .frame(minHeight: 44)
                             }
                         }
 
@@ -120,10 +123,10 @@ struct PlayerPhotoPickerSheet: View {
                         onSave(nil)
                     } label: {
                         Text("Skip")
-                            .font(.ui(14, weight: .semibold))
+                            .font(.ui(layout.text(14), weight: .semibold))
                             .foregroundStyle(Color.ink2)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 50)
+                            .frame(height: layout.value(50, 56))
                             .contentShape(Rectangle())
                             .overlay(
                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -146,12 +149,12 @@ struct PlayerPhotoPickerSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { onCancel() }
-                        .font(.ui(14, weight: .semibold))
+                        .font(.ui(layout.text(14), weight: .semibold))
                         .foregroundStyle(Color.ink2)
                 }
                 ToolbarItem(placement: .principal) {
                     Text("PHOTO")
-                        .font(.ui(11, weight: .semibold))
+                        .font(.ui(layout.text(11), weight: .semibold))
                         .tracking(1.4)
                         .foregroundStyle(Color.ink3)
                 }

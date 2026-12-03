@@ -5,6 +5,7 @@ import SwiftData
 /// target has been crossed. Felt-green theme, prominent score-to-beat coaching,
 /// and the same bank / bust / score-helper controls as the regular game.
 struct FinalRoundView: View {
+    @InterfaceLayout private var layout
     @Bindable var game: Game
     var onExit: () -> Void
     @Bindable var session: FarkleNetSession
@@ -74,7 +75,7 @@ struct FinalRoundView: View {
                 },
                 session: session
             )
-            .presentationDetents([.medium])
+            .presentationDetents(layout.isTablet ? [.height(480), .large] : [.medium])
             .presentationBackground(Color.paper)
         }
         .sheet(isPresented: $showBustConfirm) {
@@ -86,7 +87,7 @@ struct FinalRoundView: View {
                     showBustConfirm = false
                 }
             )
-            .presentationDetents([.height(280)])
+            .presentationDetents([.height(layout.value(280, 340))])
             .presentationBackground(Color.paper)
         }
         .sheet(isPresented: $showKeypad) {

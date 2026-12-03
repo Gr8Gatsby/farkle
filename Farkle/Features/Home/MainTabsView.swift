@@ -30,6 +30,8 @@ struct MainTabsView: View {
 }
 
 struct FarkleTabBar: View {
+    @InterfaceLayout private var layout
+
     @Binding var selected: MainTab
 
     var body: some View {
@@ -65,9 +67,9 @@ struct FarkleTabBar: View {
         } label: {
             VStack(spacing: 2) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 20, weight: .medium))
+                    .font(.system(size: layout.value(20, 26), weight: .medium))
                 Text(label)
-                    .font(.ui(10, weight: .semibold))
+                    .font(.ui(layout.text(10), weight: .semibold))
                     .tracking(0.2)
             }
             .foregroundStyle(selected == tab ? Color.walnut : Color.ink3)

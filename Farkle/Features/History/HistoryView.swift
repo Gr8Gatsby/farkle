@@ -9,6 +9,8 @@ enum HistoryFilter: String, CaseIterable, Identifiable {
 }
 
 struct HistoryView: View {
+    @InterfaceLayout private var layout
+
     @Query(sort: \Game.createdAt, order: .reverse) private var games: [Game]
     @State private var filter: HistoryFilter = .all
 
@@ -42,12 +44,12 @@ struct HistoryView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             (
-                Text("The ").font(.display(38)).foregroundStyle(Color.ink) +
-                Text("ledger").font(.display(38, italic: true)).foregroundStyle(Color.walnut)
+                Text("The ").font(.display(layout.text(38))).foregroundStyle(Color.ink) +
+                Text("ledger").font(.display(layout.text(38), italic: true)).foregroundStyle(Color.walnut)
             )
             let total = games.filter { !$0.isInProgress }.count
             Text("\(total) game\(total == 1 ? "" : "s")")
-                .font(.ui(13))
+                .font(.ui(layout.text(13)))
                 .foregroundStyle(Color.ink3)
         }
         .padding(.horizontal, 24)
@@ -64,9 +66,9 @@ struct HistoryView: View {
                         filter = f
                     } label: {
                         Text(f.rawValue)
-                            .font(.ui(12, weight: .semibold))
+                            .font(.ui(layout.text(12), weight: .semibold))
                             .padding(.horizontal, 14)
-                            .padding(.vertical, 7)
+                            .padding(.vertical, layout.value(7, 12))
                             .background(selected ? Color.walnut : Color.paperSurface)
                             .foregroundStyle(selected ? Color.walnutInk : Color.ink2)
                             .clipShape(Capsule())
@@ -100,13 +102,13 @@ struct HistoryView: View {
     private var emptyState: some View {
         VStack(spacing: 8) {
             Image(systemName: "die.face.5")
-                .font(.system(size: 36))
+                .font(.system(size: layout.icon(36)))
                 .foregroundStyle(Color.walnut.opacity(0.5))
             Text("No games yet")
-                .font(.display(20, italic: true))
+                .font(.display(layout.text(20), italic: true))
                 .foregroundStyle(Color.ink)
             Text("Played games will show up here.")
-                .font(.ui(13))
+                .font(.ui(layout.text(13)))
                 .foregroundStyle(Color.ink3)
         }
         .frame(maxWidth: .infinity)
@@ -119,28 +121,28 @@ struct HistoryView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(game.name)
-                        .font(.display(19, italic: true))
+                        .font(.display(layout.text(19), italic: true))
                         .foregroundStyle(Color.ink)
                     Spacer()
                     Text(dateLabel(game.createdAt))
-                        .font(.mono(11))
+                        .font(.mono(layout.text(11)))
                         .foregroundStyle(Color.ink3)
                 }
                 HStack {
                     HStack(spacing: -8) {
                         ForEach(Array(game.orderedPlayers.prefix(4).enumerated()), id: \.element.id) { _, p in
-                            AvatarView(name: p.name, colorIndex: p.avatarIndex, size: 24)
+                            AvatarView(name: p.name, colorIndex: p.avatarIndex, size: layout.value(24, 36))
                         }
                         if game.orderedPlayers.count > 4 {
                             Text("+\(game.orderedPlayers.count - 4)")
-                                .font(.mono(11))
+                                .font(.mono(layout.text(11)))
                                 .foregroundStyle(Color.ink3)
                                 .padding(.leading, 4)
                         }
                     }
                     Spacer()
                     Text("\(roundsPlayed(game)) rounds · \(duration(game))")
-                        .font(.ui(12))
+                        .font(.ui(layout.text(12)))
                         .foregroundStyle(Color.ink3)
                 }
                 .padding(.top, 8)
@@ -148,11 +150,11 @@ struct HistoryView: View {
                 HStack {
                     Circle().fill(Color.gold).frame(width: 6, height: 6)
                     Text("\(winner?.name ?? "—") won with")
-                        .font(.ui(13))
+                        .font(.ui(layout.text(13)))
                         .foregroundStyle(Color.ink2)
                     Spacer()
                     Text((winner?.bankedScore ?? 0).formatted())
-                        .font(.mono(14, weight: .bold))
+                        .font(.mono(layout.text(14), weight: .bold))
                         .foregroundStyle(Color.ink)
                 }
                 .padding(.top, 10)

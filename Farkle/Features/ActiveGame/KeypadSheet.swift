@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct KeypadSheet: View {
+    @InterfaceLayout private var layout
+
     var initial: Int
     var onAdd: (Int) -> Void
     var onCancel: () -> Void
@@ -15,8 +17,8 @@ struct KeypadSheet: View {
                 .padding(.top, 8)
             HStack {
                 (
-                    Text("Custom ").font(.display(28)).foregroundStyle(Color.ink) +
-                    Text("amount").font(.display(28, italic: true)).foregroundStyle(Color.walnut)
+                    Text("Custom ").font(.display(layout.text(28))).foregroundStyle(Color.ink) +
+                    Text("amount").font(.display(layout.text(28), italic: true)).foregroundStyle(Color.walnut)
                 )
                 Spacer()
             }
@@ -25,10 +27,10 @@ struct KeypadSheet: View {
 
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text("+")
-                    .font(.display(40))
+                    .font(.display(layout.text(40)))
                     .foregroundStyle(Color.ink3)
                 Text(value == 0 ? "0" : value.formatted())
-                    .font(.display(64))
+                    .font(.display(layout.text(64)))
                     .foregroundStyle(Color.ink)
             }
             .frame(maxWidth: .infinity)
@@ -46,7 +48,7 @@ struct KeypadSheet: View {
             HStack(spacing: 10) {
                 Button("Cancel") { onCancel() }
                     .frame(maxWidth: .infinity)
-                    .frame(height: 48)
+                    .frame(height: layout.value(48, 56))
                     .background(Color.clear)
                     .foregroundStyle(Color.ink)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -54,7 +56,7 @@ struct KeypadSheet: View {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .stroke(Color.walnut.opacity(0.25), lineWidth: 1.5)
                     )
-                    .font(.ui(14, weight: .semibold))
+                    .font(.ui(layout.text(14), weight: .semibold))
                 Button {
                     onAdd(value)
                 } label: { Text("Add to turn") }
@@ -83,10 +85,10 @@ struct KeypadSheet: View {
             }
         } label: {
             Text(key)
-                .font(.mono(24, weight: .semibold))
+                .font(.mono(layout.text(24), weight: .semibold))
                 .foregroundStyle(Color.ink)
                 .frame(maxWidth: .infinity)
-                .frame(height: 52)
+                .frame(height: layout.value(52, 56))
                 .background(Color.paperSurface)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(

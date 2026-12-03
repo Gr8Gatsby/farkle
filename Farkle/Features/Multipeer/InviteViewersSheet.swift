@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct InviteViewersSheet: View {
+    @InterfaceLayout private var layout
+
     @Bindable var session: FarkleNetSession
     var onDone: () -> Void
 
@@ -30,12 +32,12 @@ struct InviteViewersSheet: View {
                         session.stopHosting()
                         onDone()
                     }
-                    .font(.ui(14, weight: .semibold))
+                    .font(.ui(layout.text(14), weight: .semibold))
                     .foregroundStyle(Color.crimson)
                 }
                 ToolbarItem(placement: .principal) {
                     Text("INVITE VIEWERS")
-                        .font(.ui(11, weight: .semibold))
+                        .font(.ui(layout.text(11), weight: .semibold))
                         .tracking(1.4)
                         .foregroundStyle(Color.ink3)
                 }
@@ -48,11 +50,11 @@ struct InviteViewersSheet: View {
     private var roomCodeCard: some View {
         VStack(spacing: 8) {
             Text("ROOM CODE")
-                .font(.ui(11, weight: .semibold))
+                .font(.ui(layout.text(11), weight: .semibold))
                 .tracking(1.6)
                 .foregroundStyle(Color.ink3)
             Text(session.roomCode)
-                .font(.mono(52, weight: .bold)).foregroundStyle(Color.ink)
+                .font(.mono(layout.text(52), weight: .bold)).foregroundStyle(Color.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .accessibilityLabel("Room code \(session.roomCode.map(String.init).joined(separator: " "))")
         }
@@ -83,10 +85,10 @@ struct InviteViewersSheet: View {
 
     private func viewerStep(_ number: String, symbol: String, title: String) -> some View {
         VStack(spacing: 12) {
-            Text("Farkle").font(.display(24))
-            Image(systemName: symbol).font(.system(size: 28)).foregroundStyle(Color.walnut)
-            Text(title).font(.ui(13, weight: .semibold))
-            Text(number == "1" ? "On the other device" : "or enter its code").font(.ui(11)).foregroundStyle(Color.ink3)
+            Text("Farkle").font(.display(layout.text(24)))
+            Image(systemName: symbol).font(.system(size: layout.icon(28))).foregroundStyle(Color.walnut)
+            Text(title).font(.ui(layout.text(13), weight: .semibold))
+            Text(number == "1" ? "On the other device" : "or enter its code").font(.ui(layout.text(11))).foregroundStyle(Color.ink3)
         }
         .padding(16).background(Color.paperSurface)
         .clipShape(RoundedRectangle(cornerRadius: 16))
@@ -111,10 +113,10 @@ struct InviteViewersSheet: View {
                 Text(connected
                      ? "\(session.connectedPeerCount) viewer\(session.connectedPeerCount == 1 ? "" : "s") connected"
                      : "Waiting for viewers…")
-                    .font(.ui(14, weight: .semibold))
+                    .font(.ui(layout.text(14), weight: .semibold))
                     .foregroundStyle(Color.ink)
                 Text("Keep this app open during the game.")
-                    .font(.ui(11))
+                    .font(.ui(layout.text(11)))
                     .foregroundStyle(Color.ink3)
             }
             Spacer()

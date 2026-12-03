@@ -2,6 +2,8 @@ import SwiftUI
 import UIKit
 
 struct BankConfirmSheet: View {
+    @InterfaceLayout private var layout
+
     let game: Game
     let hotDice: Bool
     var onConfirm: () -> Void
@@ -31,7 +33,7 @@ struct BankConfirmSheet: View {
                 Capsule().fill(Color.walnut.opacity(0.25)).frame(width: 40, height: 4)
                     .padding(.top, 8)
                 Text("CONFIRM TURN")
-                    .font(.ui(10, weight: .bold))
+                    .font(.ui(layout.text(10), weight: .bold))
                     .tracking(1.4)
                     .foregroundStyle(Color.ink3)
                     .padding(.top, 12)
@@ -45,7 +47,7 @@ struct BankConfirmSheet: View {
                     .padding(.top, 16)
 
                 Text("You can undo this from the Recent actions list.")
-                    .font(.ui(11))
+                    .font(.ui(layout.text(11)))
                     .foregroundStyle(Color.ink3)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
@@ -70,7 +72,7 @@ struct BankConfirmSheet: View {
                 Text(paused
                      ? "Paused — tap the dial to resume"
                      : "Auto-banks when the dial runs out · tap it to pause")
-                    .font(.ui(10))
+                    .font(.ui(layout.text(10)))
                     .foregroundStyle(paused ? Color.walnut : Color.ink3)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
@@ -105,11 +107,11 @@ struct BankConfirmSheet: View {
                     .animation(.linear(duration: tick), value: progress)
                 if paused {
                     Image(systemName: "play.fill")
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.system(size: layout.icon(15), weight: .bold))
                         .foregroundStyle(Color.walnut)
                 } else {
                     Text("\(secondsLeft)")
-                        .font(.mono(17, weight: .bold))
+                        .font(.mono(layout.text(17), weight: .bold))
                         .foregroundStyle(Color.ink)
                         .contentTransition(.numericText(value: Double(secondsLeft)))
                 }
@@ -127,21 +129,21 @@ struct BankConfirmSheet: View {
         let amount = "+\(game.pendingTurnScore.formatted())"
         let composed: Text
         if willWinNow {
-            composed = Text("\(player.name) ").font(.display(24)).foregroundStyle(Color.ink) +
-                Text("wins").font(.display(24, italic: true)).foregroundStyle(Color.walnut) +
-                Text(" with \(amount)?").font(.display(24)).foregroundStyle(Color.ink)
+            composed = Text("\(player.name) ").font(.display(layout.text(24))).foregroundStyle(Color.ink) +
+                Text("wins").font(.display(layout.text(24), italic: true)).foregroundStyle(Color.walnut) +
+                Text(" with \(amount)?").font(.display(layout.text(24))).foregroundStyle(Color.ink)
         } else if willEndGame {
-            composed = Text("Bank ").font(.display(24)).foregroundStyle(Color.ink) +
-                Text(amount).font(.display(24, italic: true)).foregroundStyle(Color.walnut) +
-                Text(" to end the game?").font(.display(24)).foregroundStyle(Color.ink)
+            composed = Text("Bank ").font(.display(layout.text(24))).foregroundStyle(Color.ink) +
+                Text(amount).font(.display(layout.text(24), italic: true)).foregroundStyle(Color.walnut) +
+                Text(" to end the game?").font(.display(layout.text(24))).foregroundStyle(Color.ink)
         } else if willTriggerFinal {
-            composed = Text("\(player.name) ").font(.display(24)).foregroundStyle(Color.ink) +
-                Text("hits the target").font(.display(24, italic: true)).foregroundStyle(Color.walnut) +
-                Text(".").font(.display(24)).foregroundStyle(Color.ink)
+            composed = Text("\(player.name) ").font(.display(layout.text(24))).foregroundStyle(Color.ink) +
+                Text("hits the target").font(.display(layout.text(24), italic: true)).foregroundStyle(Color.walnut) +
+                Text(".").font(.display(layout.text(24))).foregroundStyle(Color.ink)
         } else {
-            composed = Text("Bank ").font(.display(24)).foregroundStyle(Color.ink) +
-                Text(amount).font(.display(24, italic: true)).foregroundStyle(Color.walnut) +
-                Text(" for \(player.name)?").font(.display(24)).foregroundStyle(Color.ink)
+            composed = Text("Bank ").font(.display(layout.text(24))).foregroundStyle(Color.ink) +
+                Text(amount).font(.display(layout.text(24), italic: true)).foregroundStyle(Color.walnut) +
+                Text(" for \(player.name)?").font(.display(layout.text(24))).foregroundStyle(Color.ink)
         }
         return composed.multilineTextAlignment(.center)
     }
@@ -164,25 +166,26 @@ struct BankConfirmSheet: View {
                            photoData: session?.photoData(for: player.id))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(player.name)
-                        .font(.ui(13, weight: .semibold))
+                        .font(.ui(layout.text(13), weight: .semibold))
                         .foregroundStyle(Color.ink)
                     Text("was \(was.formatted())")
-                        .font(.mono(10))
+                        .font(.mono(layout.text(10)))
                         .foregroundStyle(Color.ink3)
                 }
                 Spacer()
                 HStack(spacing: 6) {
                     Text(was.formatted())
-                        .font(.mono(14))
+                        .font(.mono(layout.text(14)))
                         .foregroundStyle(Color.ink3)
                         .strikethrough()
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 11))
+                        .font(.system(size: layout.icon(11)))
                         .foregroundStyle(Color.ink3)
                     Text(now.formatted())
-                        .font(.mono(18, weight: .bold))
+                        .font(.mono(layout.text(18), weight: .bold))
                         .foregroundStyle(Color.walnut)
                 }
+                .lineLimit(1).minimumScaleFactor(0.7)
             }
 
             // Progress bar
@@ -201,9 +204,9 @@ struct BankConfirmSheet: View {
             .frame(height: 6)
 
             HStack {
-                Text("0").font(.mono(10)).foregroundStyle(Color.ink3)
+                Text("0").font(.mono(layout.text(10))).foregroundStyle(Color.ink3)
                 Spacer()
-                Text(game.targetScore.formatted()).font(.mono(10)).foregroundStyle(Color.ink3)
+                Text(game.targetScore.formatted()).font(.mono(layout.text(10))).foregroundStyle(Color.ink3)
             }
         }
         .padding(14)
