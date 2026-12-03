@@ -263,6 +263,19 @@ gap:8px;
 margin-bottom:10px}
 .turn-header .plain-btn{
 min-height:30px}
+.compact-turn{
+min-height:44px;
+margin-bottom:8px}
+.compact-turn .score{
+font-size:calc(32px*var(--ui-scale));
+line-height:1;
+min-width:0;
+white-space:nowrap}
+.turn-tools{
+flex-shrink:0;
+gap:4px}
+.compact-turn .plain-btn{
+min-height:44px}
 .key-grid{
 display:grid;
 grid-template-columns:repeat(4,minmax(0,1fr));
