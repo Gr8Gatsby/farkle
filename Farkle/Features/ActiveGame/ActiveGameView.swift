@@ -57,7 +57,6 @@ struct ActiveGameView: View {
                     topBar
                     ScrollView {
                         VStack(spacing: 12) {
-                            turnCard
                             StandingsLadder(game: game,
                                             session: netSession,
                                             onEdit: { showEditPlayers = true })
@@ -67,13 +66,18 @@ struct ActiveGameView: View {
                         .padding(.top, 8)
                     }
                     .scrollIndicators(.hidden)
+                    .overlay(alignment: .bottom) {
+                        if let toast {
+                            bankToast(toast)
+                                .padding(.horizontal, 24)
+                                .padding(.bottom, 12)
+                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                        }
+                    }
+                    turnCard
+                        .padding(.horizontal, 14)
+                        .padding(.top, 8)
                     scoreHelperLink
-                }
-                if let toast {
-                    bankToast(toast)
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, 60)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.8), value: toast)

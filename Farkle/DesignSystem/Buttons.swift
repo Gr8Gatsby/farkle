@@ -60,7 +60,9 @@ struct ChipButtonStyle: ButtonStyle {
         configuration.label
             .font(.mono(fontSize, weight: .semibold))
             .foregroundStyle(accent ? Color.walnutInk : Color.ink)
-            .padding(.horizontal, 14)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, fullWidth ? 6 : 14)
             .frame(minWidth: fullWidth ? nil : 64, maxWidth: fullWidth ? .infinity : nil)
             .frame(height: size)
             .background(
