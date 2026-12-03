@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -70,7 +71,7 @@ fun FinalRoundScreen(vm: AppViewModel) {
         )
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             TopBar(
-                centerLabel = "FINAL ROUND · ${game.remainingFinalRoundPlayers.size} LEFT",
+                centerLabel = "Final round\n${game.remainingFinalRoundPlayers.size} left",
                 roomCode = vm.roomCode,
                 viewerCount = vm.viewerCount,
                 undoEnabled = game.actions.isNotEmpty(),
@@ -78,6 +79,7 @@ fun FinalRoundScreen(vm: AppViewModel) {
                 centerColor = Gold,
                 onBack = { confirmLeave = true },
                 onUndo = { vm.undoLast() },
+                onViewers = { vm.startHostingIfNeeded(); sheet = ActiveSheet.Viewers },
             )
 
             Column(
@@ -178,30 +180,18 @@ fun FinalRoundScreen(vm: AppViewModel) {
                 onQuickAdd = { vm.addToPending(it) },
                 onClear = { vm.clearPending() },
                 onFarkle = { sheet = ActiveSheet.Farkle },
-                modifier = Modifier.padding(horizontal = 14.dp).padding(top = 8.dp),
+                onGuide = { sheet = ActiveSheet.Helper },
+                onBank = { sheet = ActiveSheet.BankConfirm },
+                modifier = Modifier.navigationBarsPadding(),
             )
 
-            ReviewAndBankBar(
-                label = "BANK",
-                enabled = pending > 0,
-                active = active,
-                pending = pending,
-                scoreToBeat = scoreToBeat,
-                mustOpen = null,
-                finalRoundHint = { newTotal, bar ->
-                    when {
-                        newTotal > bar -> "WINS!"
-                        newTotal == bar -> "TIE — TRIGGER WINS"
-                        else -> "SHORT BY ${(bar - newTotal).grouped()}"
-                    }
-                },
-            ) { sheet = ActiveSheet.BankConfirm }
-
-            ScoreHelperLink(color = Bone.copy(alpha = 0.85f)) { sheet = ActiveSheet.Helper }
         }
     }
 
     when (sheet) {
+        ActiveSheet.Viewers -> Sheet(onDismiss = { sheet = null }) {
+            InviteViewersSheet(vm.roomCode ?: "", vm.viewerCount, onDone = { sheet = null }, onStop = { vm.stopHosting(); sheet = null })
+        }
         ActiveSheet.Helper -> Sheet(onDismiss = { sheet = null }) {
             ScoreHelperSheet(rules = game.rules) { total, hot ->
                 vm.addToPending(total); if (hot) vm.markPendingHotDice(); sheet = null

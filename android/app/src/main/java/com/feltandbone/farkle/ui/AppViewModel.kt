@@ -214,7 +214,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         pendingHotDice = false
     }
     fun bust() { pendingHotDice = false; apply { GameEngine.bust(it) } }
-    fun undoLast() = apply { GameEngine.undoLast(it) }
+    fun undoLast() {
+        pendingHotDice = activeGame?.orderedActions?.lastOrNull { it.kind == com.feltandbone.farkle.model.ActionKind.BANK || it.kind == com.feltandbone.farkle.model.ActionKind.BUST }?.hotDice ?: false
+        apply { GameEngine.undoLast(it) }
+    }
     fun undo(actionId: String) = apply { GameEngine.undo(it, actionId) }
     fun setActionAmount(actionId: String, amount: Int) = apply { GameEngine.setActionAmount(it, actionId, amount) }
     fun reorderPlayers(ids: List<String>) = apply { GameEngine.reorderPlayers(it, ids) }

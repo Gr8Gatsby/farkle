@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -34,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,7 +48,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import android.widget.Toast
 import com.feltandbone.farkle.ui.AppViewModel
 import com.feltandbone.farkle.ui.WinCard
 import com.feltandbone.farkle.ui.components.Avatar
@@ -75,8 +76,9 @@ import kotlin.math.abs
 @Composable
 fun GameOverScreen(vm: AppViewModel) {
     val game = vm.activeGame ?: return
+    var showShare by remember { mutableStateOf(false) }
+    val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 650
     val winner = game.winner
-    val context = LocalContext.current
 
     // Count-up score animation.
     var shown by remember { mutableFloatStateOf(0f) }
@@ -93,119 +95,93 @@ fun GameOverScreen(vm: AppViewModel) {
     Box(Modifier.fillMaxSize().background(Paper)) {
         Confetti(Modifier.fillMaxSize())
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val synced = false
-                Pill(
-                    if (synced) "SYNCED" else "SAVED LOCALLY",
-                    background = if (synced) Felt else Paper2,
-                    foreground = if (synced) Paper else Walnut,
-                )
-                Spacer(Modifier.weight(1f))
-                Icon(
-                    Icons.Filled.Close,
-                    contentDescription = "Close",
-                    tint = Ink3,
-                    modifier = Modifier.size(40.dp).clip(CircleShape).clickableNoRipple { vm.finishGameOver() }.padding(8.dp),
-                )
-            }
-
-            Spacer(Modifier.height(20.dp))
-            // Trophy crest
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
-                Box(Modifier.size(170.dp).clip(CircleShape).background(Gold.copy(alpha = 0.18f)))
-                if (winner != null) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Filled.EmojiEvents, contentDescription = null, tint = Gold, modifier = Modifier.size(56.dp))
-                        Avatar(winner, size = 72.dp, highlighted = true)
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(18.dp))
-            Eyebrow(game.name, modifier = Modifier.fillMaxWidth(), color = Walnut)
-            Spacer(Modifier.height(6.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement_Center) {
-                Text(
-                    firstName(winner?.name ?: ""),
-                    color = Walnut,
-                    fontFamily = InstrumentSerif,
-                    fontStyle = FontStyle.Italic,
-                    fontSize = 44.sp,
-                )
-                Text(
-                    " wins.",
-                    color = Ink,
-                    fontFamily = InstrumentSerif,
-                    fontSize = 44.sp,
-                )
-            }
-            Text(
-                shown.toInt().grouped(),
-                color = Ink,
-                fontFamily = JetBrainsMono,
-                fontWeight = FontWeight.Bold,
-                fontSize = 56.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Spacer(Modifier.height(20.dp))
-            // standings card
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(PaperSurface)
-                    .padding(16.dp),
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp),
             ) {
-                val ranked = game.orderedPlayers.sortedByDescending { it.bankedScore }
-                ranked.forEachIndexed { idx, p ->
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp)) {
-                        if (idx == 0) {
-                            Pill("1ST PLACE", background = Gold, foreground = Ink)
-                        } else {
-                            Text("${idx + 1}", color = Ink3, fontFamily = JetBrainsMono, modifier = Modifier.width(40.dp))
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Avatar(p, size = 32.dp)
-                        Spacer(Modifier.width(10.dp))
-                        Text(p.name, color = Ink, fontFamily = PlexSans, fontWeight = if (idx == 0) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f))
-                        Text(p.bankedScore.grouped(), color = Ink, fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold)
-                    }
-                    if (idx == 0) Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val synced = false
+                    Pill(
+                        if (synced) "SYNCED" else "SAVED LOCALLY",
+                        background = if (synced) Felt else Paper2,
+                        foreground = if (synced) Paper else Walnut,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Icon(
+                        Icons.Filled.Close,
+                        contentDescription = "Close",
+                        tint = Ink3,
+                        modifier = Modifier.size(40.dp).clip(CircleShape).clickableNoRipple { vm.finishGameOver() }.padding(8.dp),
+                    )
                 }
-            }
 
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "Wait — that's wrong",
-                color = Crimson,
-                fontFamily = PlexSans,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().clickableNoRipple { vm.undoLast() }.padding(8.dp),
-            )
+                Spacer(Modifier.height(20.dp))
+                // Trophy crest
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
+                    Box(Modifier.size(if (compact) 88.dp else 170.dp).clip(CircleShape).background(Gold.copy(alpha = 0.18f)))
+                    if (winner != null) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Icons.Filled.EmojiEvents, contentDescription = null, tint = Gold, modifier = Modifier.size(if (compact) 30.dp else 56.dp))
+                            Avatar(winner, size = if (compact) 40.dp else 72.dp, highlighted = true)
+                        }
+                    }
+                }
 
-            Spacer(Modifier.height(12.dp))
-            PrimaryButton("Share the win") { WinCard.share(context, game) }
-            Spacer(Modifier.height(8.dp))
-            SecondaryButton("Save image") {
-                val ok = WinCard.save(context, game)
-                Toast.makeText(context, if (ok) "Saved to Photos" else "Couldn't save", Toast.LENGTH_SHORT).show()
+                Spacer(Modifier.height(18.dp))
+                Eyebrow(game.name, modifier = Modifier.fillMaxWidth(), color = Walnut)
+                Spacer(Modifier.height(6.dp))
+                Text("${firstName(winner?.name ?: "")} wins.", color = Walnut, fontFamily = InstrumentSerif,
+                    fontStyle = FontStyle.Italic, fontSize = 44.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                com.feltandbone.farkle.ui.components.FittingScoreText(shown.toInt().grouped(), 48.sp, Ink,
+                    Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+
+                Spacer(Modifier.height(20.dp))
+                // standings card
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(PaperSurface)
+                        .padding(16.dp),
+                ) {
+                    val ranked = game.orderedPlayers.sortedByDescending { it.bankedScore }
+                    ranked.forEachIndexed { idx, p ->
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp)) {
+                            if (idx == 0) {
+                                Pill("1ST PLACE", background = Gold, foreground = Ink)
+                            } else {
+                                Text("${idx + 1}", color = Ink3, fontFamily = JetBrainsMono, modifier = Modifier.width(40.dp))
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Avatar(p, size = 32.dp)
+                            Spacer(Modifier.width(10.dp))
+                            Text(p.name, color = Ink, fontFamily = PlexSans, fontWeight = if (idx == 0) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f))
+                            Text(p.bankedScore.grouped(), color = Ink, fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold)
+                        }
+                        if (idx == 0) Spacer(Modifier.height(4.dp))
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    "Wait — that's wrong",
+                    color = Crimson,
+                    fontFamily = PlexSans,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().clickableNoRipple { vm.undoLast() }.padding(8.dp),
+                )
+
             }
-            Spacer(Modifier.height(8.dp))
-            SecondaryButton("Rematch", color = Felt) { vm.rematch() }
-            Spacer(Modifier.height(8.dp))
-            SecondaryButton("Done") { vm.finishGameOver() }
-            Spacer(Modifier.height(24.dp))
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                PrimaryButton("Share the win") { showShare = true }
+                SecondaryButton("Rematch", color = Felt) { vm.rematch() }
+            }
         }
     }
+    if (showShare) Sheet(onDismiss = { showShare = false }) { ShareWinSheet(game) { showShare = false } }
 }
 
 private val Arrangement_Center = androidx.compose.foundation.layout.Arrangement.Center

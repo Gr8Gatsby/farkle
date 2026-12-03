@@ -1,6 +1,7 @@
 package com.feltandbone.farkle.ui.components
 
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -23,10 +24,12 @@ fun FittingScoreText(
     fontFamily: FontFamily = JetBrainsMono,
     fontWeight: FontWeight = FontWeight.Bold,
     letterSpacing: TextUnit = TextUnit.Unspecified,
+    textAlign: androidx.compose.ui.text.style.TextAlign = androidx.compose.ui.text.style.TextAlign.Start,
 ) {
     val measurer = rememberTextMeasurer()
     val style = TextStyle(
         color = color,
+        textAlign = textAlign,
         fontFamily = fontFamily,
         fontWeight = fontWeight,
         fontSize = fontSize,
@@ -39,6 +42,7 @@ fun FittingScoreText(
         } else 1f
         Text(
             text = text,
+            modifier = Modifier.fillMaxWidth(),
             style = style.copy(fontSize = (fontSize.value * fit).sp),
             maxLines = 1,
             softWrap = false,

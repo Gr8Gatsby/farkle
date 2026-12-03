@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -67,6 +68,13 @@ import com.feltandbone.farkle.ui.theme.Walnut
 @Composable
 fun FarkleApp() {
     val vm: AppViewModel = viewModel()
+    Box(Modifier.fillMaxSize().background(if (vm.activeGame?.isInFinalRound == true && vm.screen == Screen.ActiveGame) com.feltandbone.farkle.ui.theme.Felt else Paper), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.widthIn(max = 840.dp).fillMaxSize()) { FarkleContent(vm) }
+    }
+}
+
+@Composable
+private fun FarkleContent(vm: AppViewModel) {
     val context = LocalContext.current
 
     if (vm.showOnboarding) {

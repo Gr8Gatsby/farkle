@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -79,95 +83,93 @@ fun NewGameScreen(
     val validNames = seats.map { it.name.trim() }.filter { it.isNotEmpty() }
     val canStart = validNames.size >= 2
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            DisplayTitle("New game", size = 32, modifier = Modifier.weight(1f))
-            Text(
-                "Cancel",
-                color = Ink3,
-                fontFamily = PlexSans,
-                modifier = Modifier.clickable { onCancel() }.padding(8.dp),
-            )
-        }
-        Spacer(Modifier.height(16.dp))
-
-        Eyebrow("Players")
-        Spacer(Modifier.height(8.dp))
-        seats.forEachIndexed { idx, seat ->
-            PlayerRow(
-                seat = seat,
-                showDelete = seats.size > 1,
-                onName = { seats[idx] = seat.copy(name = it.take(20)) },
-                onDelete = { if (seats.size > 1) seats.removeAt(idx) },
-            )
-            Spacer(Modifier.height(8.dp))
-        }
-        if (seats.size < 8) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Paper2)
-                    .clickable { seats.add(Seat("", seats.size)) }
-                    .padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = "Add player", tint = Walnut)
-                Spacer(Modifier.width(8.dp))
-                Text("Add player", color = Walnut, fontFamily = PlexSans, fontWeight = FontWeight.Medium)
+    Column(modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                DisplayTitle("New game", size = 32, modifier = Modifier.weight(1f))
+                Text(
+                    "Cancel",
+                    color = Ink3,
+                    fontFamily = PlexSans,
+                    modifier = Modifier.clickable { onCancel() }.padding(8.dp),
+                )
             }
-        }
+            Spacer(Modifier.height(16.dp))
 
-        Spacer(Modifier.height(24.dp))
-        Eyebrow("Target score")
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(5000, 10000, 15000).forEach { v ->
-                TargetChip(v.grouped(), selected = target == v, modifier = Modifier.weight(1f)) {
-                    target = v; customTarget = ""
+            Eyebrow("Players")
+            Spacer(Modifier.height(8.dp))
+            seats.forEachIndexed { idx, seat ->
+                PlayerRow(
+                    seat = seat,
+                    showDelete = seats.size > 1,
+                    onName = { seats[idx] = seat.copy(name = it.take(20)) },
+                    onDelete = { if (seats.size > 1) seats.removeAt(idx) },
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+            if (seats.size < 8) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Paper2)
+                        .clickable { seats.add(Seat("", seats.size)) }
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = "Add player", tint = Walnut)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Add player", color = Walnut, fontFamily = PlexSans, fontWeight = FontWeight.Medium)
                 }
             }
-        }
-        Spacer(Modifier.height(8.dp))
-        OutlinedTextField(
-            value = customTarget,
-            onValueChange = { s ->
-                customTarget = s.filter { it.isDigit() }.take(5)
-                customTarget.toIntOrNull()?.let { if (it in 1000..50000) target = it }
-            },
-            label = { Text("Custom (1,000–50,000)") },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            modifier = Modifier.fillMaxWidth(),
-        )
 
-        Spacer(Modifier.height(24.dp))
-        Eyebrow("House rules")
-        Spacer(Modifier.height(8.dp))
-        RuleSwitch("Three pairs = 1,500", rules.threePair) { rules = rules.copy(threePair = it) }
-        RuleSwitch("Straight 1–6 = 1,500", rules.straight) { rules = rules.copy(straight = it) }
-        RuleSwitch("Two triplets = 2,500", rules.twoTriples) { rules = rules.copy(twoTriples = it) }
-        RuleSwitch("4 of a kind w/ pair = 1,500", rules.fourOfAKindWithPair) {
-            rules = rules.copy(fourOfAKindWithPair = it)
-        }
-        RuleSwitch("Must open with 500", rules.mustOpenWith != null) {
-            rules = rules.copy(mustOpenWith = if (it) 500 else null)
-        }
+            Spacer(Modifier.height(24.dp))
+            Eyebrow("Target")
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(5000, 10000, 15000).forEach { v ->
+                    TargetChip(v.grouped(), selected = target == v, modifier = Modifier.weight(1f)) {
+                        target = v; customTarget = ""
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = customTarget,
+                onValueChange = { s ->
+                    customTarget = s.filter { it.isDigit() }.take(5)
+                    customTarget.toIntOrNull()?.let { if (it in 1000..50000) target = it }
+                },
+                label = { Text("Custom (1,000–50,000)") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                modifier = Modifier.fillMaxWidth(),
+            )
 
-        Spacer(Modifier.height(24.dp))
-        PrimaryButton(
-            label = "Pass the dice →",
-            enabled = canStart,
-            subtext = if (canStart) null else "Add at least 2 player names",
-        ) {
-            onStart(validNames, target, rules)
+            Spacer(Modifier.height(24.dp))
+            Eyebrow("House rules")
+            Spacer(Modifier.height(8.dp))
+            RuleSwitch("Three pairs", rules.threePair, listOf(listOf(2,2),listOf(4,4),listOf(6,6)), 1500) { rules = rules.copy(threePair = it) }
+            RuleSwitch("Straight 1–6", rules.straight, listOf((1..6).toList()), 1500) { rules = rules.copy(straight = it) }
+            RuleSwitch("Two triplets", rules.twoTriples, listOf(listOf(3,3,3),listOf(5,5,5)), 2500) { rules = rules.copy(twoTriples = it) }
+            RuleSwitch("Four and a pair", rules.fourOfAKindWithPair, listOf(listOf(4,4,4,4),listOf(6,6)), 1500) {
+                rules = rules.copy(fourOfAKindWithPair = it)
+            }
+            RuleSwitch("First bank", rules.mustOpenWith != null, emptyList(), 500) {
+                rules = rules.copy(mustOpenWith = if (it) 500 else null)
+            }
+
+            Spacer(Modifier.height(24.dp))
         }
-        Spacer(Modifier.height(24.dp))
+        Column(Modifier.fillMaxWidth().background(PaperSurface).navigationBarsPadding().padding(16.dp)) {
+            PrimaryButton(
+                label = "Start game",
+                enabled = canStart,
+                subtext = if (canStart) null else "Add at least 2 player names",
+            ) {
+                onStart(validNames, target, rules)
+            }
+        }
     }
 }
 
@@ -228,7 +230,7 @@ private fun TargetChip(label: String, selected: Boolean, modifier: Modifier = Mo
 }
 
 @Composable
-private fun RuleSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun RuleSwitch(label: String, checked: Boolean, groups: List<List<Int>>, points: Int, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -237,8 +239,13 @@ private fun RuleSwitch(label: String, checked: Boolean, onChange: (Boolean) -> U
             .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, color = Ink, fontFamily = PlexSans, modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            if (groups.isNotEmpty()) com.feltandbone.farkle.ui.components.ScoringDice(groups, 19.dp)
+            Text(label, color = Ink, fontFamily = PlexSans, fontSize = 11.sp)
+        }
+        com.feltandbone.farkle.ui.components.FittingScoreText(points.grouped(), 13.sp, Walnut, Modifier.width(58.dp))
         Switch(
+            modifier = Modifier.semantics { contentDescription = "$label, $points points" },
             checked = checked,
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(checkedThumbColor = WalnutInk, checkedTrackColor = Felt),

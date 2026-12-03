@@ -100,13 +100,14 @@ private fun NormalActiveGame(vm: AppViewModel, game: Game) {
             .statusBarsPadding(),
     ) {
         TopBar(
-            centerLabel = "R${game.currentRound} · TO ${game.targetScore.grouped()}",
+            centerLabel = "${active?.name ?: "Farkle"}\nR${game.currentRound} · ${game.targetScore.grouped()}",
             roomCode = vm.roomCode,
             viewerCount = vm.viewerCount,
             undoEnabled = game.actions.isNotEmpty(),
             dark = false,
             onBack = { confirmLeave = true },
             onUndo = { vm.undoLast() },
+            onViewers = { vm.startHostingIfNeeded(); sheet = ActiveSheet.Viewers },
         )
 
         Column(
@@ -121,23 +122,17 @@ private fun NormalActiveGame(vm: AppViewModel, game: Game) {
             onQuickAdd = { vm.addToPending(it) },
             onClear = { vm.clearPending() },
             onFarkle = { sheet = ActiveSheet.Farkle },
-            modifier = Modifier.padding(horizontal = 14.dp).padding(top = 8.dp),
+            onGuide = { sheet = ActiveSheet.Helper },
+            onBank = { if ((active?.bankedScore ?: 0) + pending >= game.targetScore) sheet = ActiveSheet.BankConfirm else vm.bank() },
+            modifier = Modifier.navigationBarsPadding(),
         )
-
-        ReviewAndBankBar(
-            label = "REVIEW & BANK",
-            enabled = canBank,
-            active = active,
-            pending = pending,
-            scoreToBeat = game.scoreToBeat,
-            mustOpen = if (blockedByMustOpen) mustOpen else null,
-        ) { sheet = ActiveSheet.BankConfirm }
-
-        ScoreHelperLink(color = Walnut) { sheet = ActiveSheet.Helper }
     }
 
     // --- Sheets ---
     when (sheet) {
+        ActiveSheet.Viewers -> Sheet(onDismiss = { sheet = null }) {
+            InviteViewersSheet(vm.roomCode ?: "", vm.viewerCount, onDone = { sheet = null }, onStop = { vm.stopHosting(); sheet = null })
+        }
         ActiveSheet.Helper -> Sheet(onDismiss = { sheet = null }) {
             ScoreHelperSheet(rules = game.rules) { total, hot ->
                 vm.addToPending(total)
@@ -178,132 +173,9 @@ private fun NormalActiveGame(vm: AppViewModel, game: Game) {
     }
 }
 
-enum class ActiveSheet { Helper, BankConfirm, Farkle, EditPlayers }
+enum class ActiveSheet { Helper, BankConfirm, Farkle, EditPlayers, Viewers }
 
 // MARK: - Shared chrome
-
-/** Top bar used by both the regular and final-round screens. `dark` flips colors for the felt theme. */
-@Composable
-fun TopBar(
-    centerLabel: String,
-    roomCode: String?,
-    viewerCount: Int,
-    undoEnabled: Boolean,
-    dark: Boolean,
-    centerColor: Color = if (dark) WalnutInk else Ink3,
-    onBack: () -> Unit,
-    onUndo: () -> Unit,
-) {
-    val chipBg = if (dark) Color.White.copy(alpha = 0.10f) else Walnut.copy(alpha = 0.08f)
-    val chipFg = if (dark) Paper else Ink
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(top = 8.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(chipBg).clickable { onBack() },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Leave game", tint = chipFg, modifier = Modifier.size(16.dp))
-        }
-        if (roomCode != null) {
-            Spacer(Modifier.width(8.dp))
-            Row(
-                modifier = Modifier.height(36.dp).clip(RoundedCornerShape(10.dp)).background(chipBg).padding(horizontal = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (viewerCount > 0) {
-                    Icon(Icons.Filled.Group, "Viewers", tint = chipFg, modifier = Modifier.size(13.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("$viewerCount", color = chipFg, fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                } else {
-                    Icon(Icons.Filled.Sensors, "Room", tint = chipFg, modifier = Modifier.size(14.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(roomCode, color = chipFg, fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 0.6.sp)
-                }
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        Text(centerLabel, color = centerColor, fontFamily = JetBrainsMono, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, letterSpacing = 1.4.sp)
-        Spacer(Modifier.weight(1f))
-        Row(
-            modifier = Modifier
-                .height(36.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(chipBg)
-                .then(if (undoEnabled) Modifier.clickable { onUndo() } else Modifier)
-                .padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val undoColor = chipFg.copy(alpha = if (undoEnabled) 1f else 0.4f)
-            Icon(Icons.AutoMirrored.Filled.Undo, "Undo", tint = undoColor, modifier = Modifier.size(13.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("Undo", color = undoColor, fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-        }
-    }
-}
-
-/** Full-width walnut bottom CTA showing the projected total + a contextual hint. */
-@Composable
-fun ReviewAndBankBar(
-    label: String,
-    enabled: Boolean,
-    active: Player?,
-    pending: Int,
-    scoreToBeat: Int?,
-    mustOpen: Int?,
-    finalRoundHint: ((newTotal: Int, bar: Int) -> String)? = null,
-    onClick: () -> Unit,
-) {
-    Box(Modifier.padding(horizontal = 14.dp).padding(top = 12.dp, bottom = 8.dp)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(Walnut.copy(alpha = if (enabled) 1f else 0.55f))
-                .then(if (enabled) Modifier.clickable { onClick() } else Modifier)
-                .padding(horizontal = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(label, color = WalnutInk.copy(alpha = 0.75f), fontFamily = PlexSans, fontWeight = FontWeight.Bold, fontSize = 9.sp, letterSpacing = 1.4.sp)
-                if (enabled && active != null) {
-                    val newTotal = active.bankedScore + pending
-                    Text(
-                        "+${pending.grouped()} → ${newTotal.grouped()}",
-                        color = WalnutInk,
-                        fontFamily = InstrumentSerif,
-                        fontStyle = FontStyle.Italic,
-                        fontSize = 20.sp,
-                    )
-                    val bar = scoreToBeat
-                    if (bar != null && finalRoundHint != null) {
-                        Text(finalRoundHint(newTotal, bar), color = WalnutInk.copy(alpha = 0.85f), fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, letterSpacing = 0.6.sp)
-                    }
-                } else if (mustOpen != null) {
-                    Text("Must open with ${mustOpen.grouped()}", color = WalnutInk, fontFamily = InstrumentSerif, fontStyle = FontStyle.Italic, fontSize = 15.sp)
-                } else {
-                    Text("Add some points first", color = WalnutInk, fontFamily = InstrumentSerif, fontStyle = FontStyle.Italic, fontSize = 15.sp)
-                }
-            }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = WalnutInk, modifier = Modifier.size(20.dp))
-        }
-    }
-}
-
-@Composable
-fun ScoreHelperLink(color: Color, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable { onClick() }.navigationBarsPadding().padding(bottom = 14.dp, top = 2.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Filled.Casino, null, tint = color, modifier = Modifier.size(15.dp))
-        Spacer(Modifier.width(6.dp))
-        Text("Score helper", color = color, fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -320,14 +192,14 @@ fun Sheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
 private fun StandingsLadder(game: Game, onEdit: () -> Unit) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
-            Text("STANDINGS", color = Ink3, fontFamily = JetBrainsMono, fontWeight = FontWeight.Medium, fontSize = 12.sp, letterSpacing = 2.sp, modifier = Modifier.weight(1f))
+            Text("AT THE TABLE", color = Ink3, fontFamily = JetBrainsMono, fontWeight = FontWeight.Medium, fontSize = 12.sp, letterSpacing = 2.sp, modifier = Modifier.weight(1f))
             Row(
                 modifier = Modifier.clickable { onEdit() }.padding(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Filled.Group, "Edit players", tint = Ink3, modifier = Modifier.size(13.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Edit", color = Ink3, fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 0.6.sp)
+                Text("Players", color = Ink3, fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 0.6.sp)
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -382,21 +254,16 @@ private fun PlayerRow(game: Game, player: Player, rank: Int) {
                 fontWeight = if (isActive) FontWeight.Normal else FontWeight.Medium,
                 fontSize = if (isActive) 26.sp else 15.sp,
                 maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.weight(1f))
-            // mini progress capsule
-            Box(Modifier.width(50.dp).height(3.dp).clip(RoundedCornerShape(50)).background(Walnut.copy(alpha = 0.12f))) {
-                Box(Modifier.fillMaxWidth(pct).height(3.dp).clip(RoundedCornerShape(50)).background(if (isActive) Gold else Walnut))
-            }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(8.dp))
             CountingNumber(
                 value = player.bankedScore,
                 fontSize = if (isActive) 24.sp else 15.sp,
                 color = scoreColor,
-                modifier = Modifier.widthIn(min = 40.dp),
+                modifier = Modifier.width(88.dp),
             )
-            Spacer(Modifier.width(8.dp))
-            RankBadge(rank, isActive)
         }
         if (isActive) {
             val barPct by animateFloatAsState(pct, tween(450), label = "bar")

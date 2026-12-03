@@ -62,22 +62,11 @@ fun PrimaryButton(
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = label,
-                color = foreground,
-                fontFamily = PlexSans,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 18.sp,
-                textAlign = TextAlign.Center,
-            )
+            FittingScoreText(label, 18.sp, foreground, Modifier.fillMaxWidth(), fontFamily = PlexSans,
+                fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
             if (subtext != null) {
-                Text(
-                    text = subtext,
-                    color = foreground.copy(alpha = 0.8f),
-                    fontFamily = PlexSans,
-                    fontSize = 12.sp,
-                    textAlign = TextAlign.Center,
-                )
+                FittingScoreText(subtext, 12.sp, foreground.copy(alpha = 0.8f), Modifier.fillMaxWidth(),
+                    fontFamily = PlexSans, fontWeight = FontWeight.Normal, textAlign = TextAlign.Center)
             }
         }
     }
@@ -136,7 +125,7 @@ fun ValueChip(
             .padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        FittingScoreText(label, color = fg, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        FittingScoreText(label, color = fg, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, textAlign = TextAlign.Center)
     }
 }
 
@@ -172,6 +161,7 @@ fun CountingNumber(
         fontWeight = fontWeight,
         fontSize = fontSize,
         letterSpacing = letterSpacing,
+        textAlign = TextAlign.End,
     )
 }
 

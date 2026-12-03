@@ -1,0 +1,39 @@
+package com.feltandbone.farkle.ui.screens
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.feltandbone.farkle.ui.theme.*
+
+@Composable
+fun TopBar(centerLabel: String, roomCode: String?, viewerCount: Int, undoEnabled: Boolean, dark: Boolean,
+           centerColor: Color = if (dark) WalnutInk else Ink3, onBack: () -> Unit, onUndo: () -> Unit, onViewers: (() -> Unit)? = null) {
+    val foreground = if (dark) Paper else Ink
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Leave game", tint = foreground) }
+        Column(Modifier.weight(1f)) {
+            Text(centerLabel.substringBefore('\n'), color = foreground, fontFamily = InstrumentSerif, fontSize = 24.sp,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (centerLabel.contains('\n')) com.feltandbone.farkle.ui.components.FittingScoreText(centerLabel.substringAfter('\n'), 10.sp, centerColor, fontWeight = androidx.compose.ui.text.font.FontWeight.Normal)
+        }
+        if (onViewers != null) {
+            IconButton(onClick = onViewers) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Visibility, "Invite viewers", tint = foreground, modifier = Modifier.size(20.dp))
+                    if (viewerCount > 0) Text("$viewerCount", color = foreground, fontSize = 11.sp)
+                }
+            }
+        }
+        IconButton(onClick = onUndo, enabled = undoEnabled) { Icon(Icons.AutoMirrored.Filled.Undo, "Undo last turn", tint = foreground.copy(alpha = if (undoEnabled) 1f else 0.4f)) }
+    }
+}
