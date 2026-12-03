@@ -23,6 +23,11 @@ struct RootView: View {
         return .paper
     }
 
+    private var contentWidth: CGFloat {
+        if activeGameID != nil, allGames.contains(where: { $0.persistentModelID == activeGameID && $0.isInProgress }) { return 1280 }
+        return 840
+    }
+
     var body: some View {
         Group {
             if !hasSeenOnboarding {
@@ -46,7 +51,7 @@ struct RootView: View {
                 )
             }
         }
-        .frame(maxWidth: 840)
+        .frame(maxWidth: contentWidth)
         .frame(maxWidth: .infinity)
         .background(canvasColor.ignoresSafeArea())
         .animation(.easeInOut(duration: 0.25), value: hasSeenOnboarding)

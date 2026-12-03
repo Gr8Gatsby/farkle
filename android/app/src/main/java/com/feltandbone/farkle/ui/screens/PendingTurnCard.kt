@@ -30,7 +30,7 @@ fun PendingTurnCard(
     val blocked = required != null && game.activePlayer?.bankedScore == 0 && pending < required
     Column(modifier.fillMaxWidth().background(PaperSurface).padding(horizontal = 16.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            FittingScoreText(pending.grouped(), 32.sp, Ink, Modifier.weight(1f).semantics { contentDescription = "$pending points this turn" }, fontFamily = InstrumentSerif)
+            CountingNumber(pending, 32.sp, Ink, Modifier.weight(1f).semantics { contentDescription = "$pending points this turn" }, fontFamily = InstrumentSerif, textAlign = androidx.compose.ui.text.style.TextAlign.Start)
             TextButton(onClick = onClear, enabled = pending > 0) { Text("Clear", color = Ink3) }
             onGuide?.let { IconButton(onClick = it) { Icon(Icons.AutoMirrored.Filled.MenuBook, "Scoring guide", tint = Walnut) } }
         }

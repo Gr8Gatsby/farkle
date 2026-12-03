@@ -145,6 +145,7 @@ fun CountingNumber(
     letterSpacing: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified,
     durationMillis: Int = 600,
     countFromZeroOnAppear: Boolean = false,
+    textAlign: TextAlign = TextAlign.End,
 ) {
     var target by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(if (countFromZeroOnAppear) 0 else value) }
     androidx.compose.runtime.LaunchedEffect(value) { target = value }
@@ -161,7 +162,7 @@ fun CountingNumber(
         fontWeight = fontWeight,
         fontSize = fontSize,
         letterSpacing = letterSpacing,
-        textAlign = TextAlign.End,
+        textAlign = textAlign,
     )
 }
 

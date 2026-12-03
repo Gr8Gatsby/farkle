@@ -79,6 +79,7 @@ fun FinalRoundScreen(vm: AppViewModel) {
                 centerColor = Gold,
                 onBack = { confirmLeave = true },
                 onUndo = { vm.undoLast() },
+                canRedo = vm.canRedo, onRedo = { vm.redoLast() },
                 onViewers = { vm.startHostingIfNeeded(); sheet = ActiveSheet.Viewers },
             )
 

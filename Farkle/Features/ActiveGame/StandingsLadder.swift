@@ -50,7 +50,9 @@ struct StandingsLadder: View {
         let ranks = scoreRanks(players: game.orderedPlayers)
         return VStack(spacing: 0) {
             ForEach(Array(game.orderedPlayers.enumerated()), id: \.element.id) { idx, player in
-                playerRow(player: player, rank: ranks[player.id] ?? (idx + 1))
+                AnimatedScoreValue(value: player.bankedScore) { presented in
+                    playerRow(player: player, rank: ranks[player.id] ?? (idx + 1), presented: presented)
+                }
                 if idx < game.orderedPlayers.count - 1 {
                     Rectangle().fill(Color.walnut.opacity(0.08)).frame(height: 0.5)
                         .padding(.leading, 54)
@@ -65,7 +67,7 @@ struct StandingsLadder: View {
         )
     }
 
-    private func playerRow(player: Player, rank: Int) -> some View {
+    private func playerRow(player: Player, rank: Int, presented: Double) -> some View {
         let active = isActive(player.id)
 
         return HStack(spacing: 12) {
@@ -81,10 +83,9 @@ struct StandingsLadder: View {
 
             Spacer(minLength: 8)
 
-            MonoScoreText(value: player.bankedScore,
-                          size: active ? 17 : 15,
-                          weight: .bold,
-                          color: active ? .walnut : .ink)
+            Text(Int(presented.rounded()), format: .number)
+                .font(.mono(active ? 17 : 15, weight: .bold)).foregroundStyle(active ? Color.walnut : Color.ink)
+                .lineLimit(1).minimumScaleFactor(0.5).monospacedDigit()
                 .frame(minWidth: 44, alignment: .trailing)
 
         }
@@ -95,7 +96,7 @@ struct StandingsLadder: View {
             if active {
                 GeometryReader { proxy in
                     Rectangle().fill(Color.felt.opacity(0.5))
-                        .frame(width: proxy.size.width * min(1, Double(player.bankedScore) / Double(max(1, game.targetScore))))
+                        .frame(width: proxy.size.width * min(1, presented / Double(max(1, game.targetScore))))
                 }.frame(height: 2)
             }
         }

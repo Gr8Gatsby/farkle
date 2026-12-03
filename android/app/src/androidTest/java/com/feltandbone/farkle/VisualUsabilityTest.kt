@@ -56,8 +56,17 @@ class VisualUsabilityTest {
         compose.runOnIdle { assertEquals(700, vm.activeGame!!.pendingTurnScore) }
         compose.onNodeWithText("Bank 700").performClick()
         compose.runOnIdle { assertEquals("Jules", vm.activeGame!!.activePlayer!!.name) }
+        compose.onNodeWithContentDescription("Redo last undo").assertDoesNotExist()
         compose.onNodeWithContentDescription("Undo last turn").performClick()
         compose.runOnIdle { assertEquals(700, vm.activeGame!!.pendingTurnScore) }
+        compose.onNodeWithContentDescription("Redo last undo").performClick()
+        compose.runOnIdle { assertEquals("Jules", vm.activeGame!!.activePlayer!!.name) }
+        compose.onNodeWithContentDescription("Redo last undo").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Undo last turn").performClick()
+        compose.onNodeWithContentDescription("Redo last undo").assertIsDisplayed()
+        compose.onNode(hasText("50") and hasClickAction()).performClick()
+        compose.onNodeWithContentDescription("Redo last undo").assertDoesNotExist()
+        compose.runOnIdle { vm.setPending(700) }
         compose.onNodeWithText("Farkle").performClick()
         compose.onNodeWithText("Farkle →").performClick()
         compose.runOnIdle { assertEquals(0, vm.activeGame!!.pendingTurnScore); assertEquals(4500, vm.activeGame!!.players[0].bankedScore) }
@@ -68,6 +77,7 @@ class VisualUsabilityTest {
         capture("guide-selected")
         compose.onNodeWithText("Add +350").performClick()
         compose.runOnIdle { assertEquals(1050, vm.activeGame!!.pendingTurnScore) }
+        compose.onNodeWithContentDescription("Redo last undo").assertDoesNotExist()
         compose.onNodeWithText("Other").performClick()
         compose.onNodeWithText("Points").performTextInput("125")
         compose.onNodeWithText("Add").performClick()

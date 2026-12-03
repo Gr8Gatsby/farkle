@@ -1,23 +1,34 @@
 import SwiftUI
 
+private struct RecentTurn: Identifiable {
+    let id: UUID
+    let playerID: UUID
+    let kind: ActionKind
+    let amount: Int
+    let hotDice: Bool
+    let timestamp: Date
+    init(_ entry: ActionLogEntry) {
+        id = entry.id; playerID = entry.playerID; kind = entry.kind
+        amount = entry.amount; hotDice = entry.hotDice; timestamp = entry.timestamp
+    }
+}
+
 struct RecentActionsLog: View {
     let game: Game
     var onTap: (ActionLogEntry) -> Void
     var session: FarkleNetSession? = nil
+    var spacious = false
 
     var body: some View {
-        let recent = Array(game.orderedActions.reversed().prefix(5))
+        let recent = game.orderedActions.reversed().prefix(5).map(RecentTurn.init)
         if recent.isEmpty {
             EmptyView()
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    SectionLabel(text: "Recent actions")
+                    Text("Recent turns").font(.ui(spacious ? 16 : 12, weight: .semibold)).foregroundStyle(Color.ink3)
                     Spacer()
-                    Text("Tap to edit / undo")
-                        .font(.ui(10, weight: .semibold))
-                        .tracking(1.2)
-                        .foregroundStyle(Color.ink3.opacity(0.7))
+
                 }
                 .padding(.horizontal, 4)
 
@@ -30,27 +41,27 @@ struct RecentActionsLog: View {
         }
     }
 
-    private func row(entry: ActionLogEntry) -> some View {
+    private func row(entry: RecentTurn) -> some View {
         let player = game.players.first(where: { $0.id == entry.playerID })
         return Button {
-            onTap(entry)
+            if let action = game.actions.first(where: { $0.id == entry.id }) { onTap(action) }
         } label: {
             HStack(spacing: 10) {
                 AvatarView(name: player?.name ?? "?",
                            colorIndex: player?.avatarIndex ?? 0,
-                           size: 20,
+                           size: spacious ? 30 : 20,
                            photoData: player.flatMap { session?.photoData(for: $0.id) })
                 HStack(spacing: 4) {
                     Text(player?.name ?? "—")
-                        .font(.ui(12, weight: .semibold))
+                        .font(.ui(spacious ? 17 : 12, weight: .semibold))
                         .foregroundStyle(Color.ink)
                     Group {
                         switch entry.kind {
                         case .bank:
                             HStack(spacing: 4) {
-                                Text("banked")
+                                Text(spacious ? "" : "banked")
                                 Text("+\(entry.amount.formatted())")
-                                    .font(.mono(12, weight: .bold))
+                                    .font(.mono(spacious ? 19 : 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
                                     .foregroundStyle(Color.walnut)
                                 if entry.hotDice {
                                     Image(systemName: "flame.fill")
@@ -69,29 +80,30 @@ struct RecentActionsLog: View {
                             Text("won the game").foregroundStyle(Color.gold)
                         }
                     }
-                    .font(.ui(12))
+                    .font(.ui(spacious ? 16 : 12))
                     .foregroundStyle(Color.ink2)
                 }
                 Spacer()
                 Text(timeAgo(entry.timestamp))
                     .font(.mono(10))
                     .foregroundStyle(Color.ink3.opacity(0.7))
-                Image(systemName: "pencil")
-                    .font(.system(size: 11))
-                    .foregroundStyle(Color.ink3.opacity(0.6))
+                Image(systemName: "square.and.pencil")
+                    .font(.system(size: spacious ? 26 : 20, weight: .medium))
+                    .frame(width: 44, height: 44)
+                    .foregroundStyle(Color.walnut)
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(Color.paperSurface)
+            .padding(.vertical, spacious ? 12 : 8)
+            .background(spacious ? Color.clear : Color.paperSurface)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(Color.walnut.opacity(0.08), lineWidth: 0.5)
+                    .stroke(Color.walnut.opacity(spacious ? 0 : 0.08), lineWidth: 0.5)
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(player?.name ?? "Player") \(entry.kind == .bust ? "busted" : "banked \(entry.amount)")")
-        .accessibilityAction(named: "Edit or undo this action") { onTap(entry) }
+        .accessibilityLabel("Edit scoring entry: \(player?.name ?? "Player") \(entry.kind == .bust ? "busted" : "banked \(entry.amount)")")
+        .accessibilityAction(named: "Edit or undo this action") { if let action = game.actions.first(where: { $0.id == entry.id }) { onTap(action) } }
     }
 
     private func timeAgo(_ date: Date) -> String {

@@ -7,6 +7,10 @@ struct ActiveGameView: View {
     var onExit: (PersistentIdentifier?) -> Void
 
     @Environment(\.modelContext) private var context
+    @State private var redoHistory = TurnRedoHistory()
+    @State private var scoringDiceVisible = true
+    @State private var editedAction: ActionLogEntry?
+    @State private var actionToUndo: UUID?
     @State private var showBankConfirm = false
     @State private var showBustConfirm = false
     @State private var showScoreHelper = false
@@ -25,12 +29,14 @@ struct ActiveGameView: View {
 
     @State private var netSession = FarkleNetSession()
 
-    private var engine: GameEngine { GameEngine(game: game, context: context) }
+    private var engine: GameEngine { GameEngine(game: game, context: context, redoHistory: redoHistory) }
 
     var body: some View {
         bodyContent
             .hostBroadcaster(game: game, session: netSession)
             .onAppear { startHostingIfNeeded() }
+            .onChange(of: game.orderedPlayers.map { "\($0.id):\($0.name):\($0.orderIndex)" }) { _, _ in redoHistory.clear() }
+            .onChange(of: game.id) { _, _ in redoHistory.clear() }
             .onDisappear {
                 // Closing the active-game view also wraps up hosting cleanly,
                 // so joiners on an ended-game scoreboard get a graceful end.
@@ -49,33 +55,39 @@ struct ActiveGameView: View {
                          onRematch: rematch,
                          session: netSession)
         } else if game.isInFinalRound {
-            FinalRoundView(game: game, onExit: { onExit(nil) }, session: netSession)
+            FinalRoundView(game: game, onExit: { onExit(nil) }, session: netSession, redoHistory: redoHistory, scoringDiceVisible: $scoringDiceVisible)
         } else {
             ZStack(alignment: .bottom) {
                 PaperBackground()
-                VStack(spacing: 0) {
-                    topBar
-                    ScrollView {
-                        VStack(spacing: 12) {
-                            StandingsLadder(game: game,
-                                            session: netSession,
-                                            onEdit: { showEditPlayers = true })
-                            Color.clear.frame(height: 8)
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.top, 8)
+                GeometryReader { geometry in
+                    VStack(spacing: 0) {
+                        topBar(spacious: geometry.size.width >= 740, wide: geometry.size.width >= 1000)
+                        workspace(spacious: geometry.size.width >= 740)
+                            .overlay(alignment: .bottom) {
+                                if let toast {
+                                    bankToast(toast)
+                                        .padding(.horizontal, 24)
+                                        .padding(.bottom, 12)
+                                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                                }
+                            }
+                        turnCard(spacious: geometry.size.width >= 740)
                     }
-                    .scrollIndicators(.hidden)
-                    .overlay(alignment: .bottom) {
-                        if let toast {
-                            bankToast(toast)
-                                .padding(.horizontal, 24)
-                                .padding(.bottom, 12)
-                                .transition(.move(edge: .bottom).combined(with: .opacity))
-                        }
-                    }
-                    turnCard
                 }
+            }
+            .sheet(item: $editedAction, onDismiss: {
+                if let id = actionToUndo {
+                    engine.undo(actionID: id, pendingHotDice: markHotDice)
+                    markHotDice = false
+                    actionToUndo = nil
+                }
+            }) { action in
+                EditActionSheet(game: game, action: action,
+                    onSave: { engine.setActionAmount(actionID: action.id, newAmount: $0); editedAction = nil },
+                    onUndo: { actionToUndo = action.id; editedAction = nil },
+                    onCancel: { editedAction = nil }, session: netSession)
+                    .presentationDetents([.large])
+                    .presentationBackground(Color.paper)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.8), value: toast)
             .sheet(isPresented: $showBankConfirm) {
@@ -100,7 +112,7 @@ struct ActiveGameView: View {
                         showBustConfirm = false
                     }
                 )
-                .presentationDetents([.fraction(0.4)])
+                .presentationDetents([.height(280)])
                 .presentationBackground(Color.paper)
             }
             .sheet(isPresented: $showScoreHelper) {
@@ -156,22 +168,53 @@ struct ActiveGameView: View {
         }
     }
 
+    @ViewBuilder
+    private func workspace(spacious: Bool) -> some View {
+        if spacious {
+            TabletGameWorkspace(game: game, session: netSession,
+                scoringDiceVisible: scoringDiceVisible, onToggleScoringDice: { scoringDiceVisible.toggle() },
+                onEditPlayers: { showEditPlayers = true }, onEditAction: { editedAction = $0 },
+                onAdd: { points, hot in engine.addToPending(points); if hot { markHotDice = true } },
+                onGuide: { showScoreHelper = true })
+        } else {
+            ScrollView {
+                VStack(spacing: 12) {
+                    StandingsLadder(game: game, session: netSession, onEdit: { showEditPlayers = true })
+                    RecentActionsLog(game: game, onTap: { editedAction = $0 }, session: netSession)
+                    Color.clear.frame(height: 8)
+                }
+                .padding(.horizontal, 14).padding(.top, 8)
+            }.scrollIndicators(.hidden)
+        }
+    }
+
     // MARK: - Top bar
 
-    private var topBar: some View {
+    private func topBar(spacious: Bool, wide: Bool) -> some View {
         HStack(spacing: 8) {
             Button { showExitConfirm = true } label: {
                 Image(systemName: "chevron.left").frame(width: 44, height: 44)
             }.accessibilityLabel("Leave game")
             VStack(alignment: .leading, spacing: 2) {
                 Text(game.activePlayer?.name ?? "Farkle")
-                    .font(.display(24, italic: true))
+                    .font(.display(spacious ? 30 : 24, italic: true))
                     .lineLimit(1).minimumScaleFactor(0.7)
-                Text("ROUND \(game.currentRound) · TARGET \(game.targetScore.formatted())")
-                    .font(.mono(10)).foregroundStyle(Color.ink3)
+                Text(redoHistory.canRedo(game.id) && !spacious ? "R\(game.currentRound) · \(game.targetScore.formatted())" : "ROUND \(game.currentRound) · TARGET \(game.targetScore.formatted())")
+                    .font(.mono(spacious ? 13 : 10)).foregroundStyle(Color.ink3)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }.frame(maxWidth: .infinity, alignment: .leading)
+            if wide {
+                Button { scoringDiceVisible.toggle() } label: {
+                    Label("Scoring Dice", systemImage: "sidebar.right")
+                        .font(.ui(17, weight: .semibold)).frame(minHeight: 44)
+                }.accessibilityValue(scoringDiceVisible ? "Open" : "Closed")
+            }
             viewersButton
+            if redoHistory.canRedo(game.id) {
+                Button { redoLastTurn() } label: {
+                    Image(systemName: "arrow.uturn.forward").frame(width: 44, height: 44)
+                }.accessibilityLabel("Redo last undo")
+            }
             Button { undoLastTurn() } label: {
                 Image(systemName: "arrow.uturn.backward").frame(width: 44, height: 44)
             }
@@ -184,7 +227,7 @@ struct ActiveGameView: View {
 
     // MARK: - Turn
 
-    private var turnCard: some View {
+    private func turnCard(spacious: Bool) -> some View {
         PendingTurnCard(
             game: game,
             onQuickAdd: { engine.addToPending($0) },
@@ -193,7 +236,8 @@ struct ActiveGameView: View {
             onOther: { showKeypad = true },
             bankState: bankState,
             onBank: { requestBank() },
-            onGuide: { showScoreHelper = true }
+            onGuide: { showScoreHelper = true },
+            spacious: spacious
         )
     }
 
@@ -318,8 +362,14 @@ struct ActiveGameView: View {
     }
     private func undoLastTurn() {
         let turn = game.orderedActions.last { $0.kind == .bank || $0.kind == .bust }
-        engine.undoLast()
+        engine.undoLast(pendingHotDice: markHotDice)
+        toast = nil
         markHotDice = turn?.hotDice ?? false
+    }
+
+    private func redoLastTurn() {
+        if engine.redoLast() { markHotDice = redoHistory.restoredHotDice }
+        toast = nil
     }
 
 }

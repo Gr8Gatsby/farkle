@@ -8,6 +8,8 @@ struct FinalRoundView: View {
     @Bindable var game: Game
     var onExit: () -> Void
     @Bindable var session: FarkleNetSession
+    var redoHistory: TurnRedoHistory
+    @Binding var scoringDiceVisible: Bool
 
     @Environment(\.modelContext) private var context
     @State private var showBankConfirm = false
@@ -18,7 +20,7 @@ struct FinalRoundView: View {
     @State private var showInvite = false
     @State private var markHotDice = false
 
-    private var engine: GameEngine { GameEngine(game: game, context: context) }
+    private var engine: GameEngine { GameEngine(game: game, context: context, redoHistory: redoHistory) }
 
     private var trigger: Player? {
         guard let id = game.finalRoundTriggeredByPlayerID else { return nil }
@@ -35,8 +37,10 @@ struct FinalRoundView: View {
             )
             .ignoresSafeArea()
 
+            GeometryReader { geometry in
             VStack(spacing: 0) {
-                topBar
+                topBar(wide: geometry.size.width >= 1000)
+                HStack(alignment: .top, spacing: 24) {
                 ScrollView {
                     VStack(spacing: 14) {
                         hero
@@ -48,9 +52,15 @@ struct FinalRoundView: View {
                     .padding(.top, 8)
                 }
                 .scrollIndicators(.hidden)
-
-                pendingTurnPanel
-
+                if geometry.size.width >= 1000 && scoringDiceVisible {
+                    TabletScoringReference(rules: game.rules,
+                        onAdd: { points, hot in engine.addToPending(points); if hot { markHotDice = true } },
+                        onGuide: { showScoreHelper = true }, onClose: { scoringDiceVisible = false })
+                        .frame(width: 328).padding(.trailing, 24)
+                }
+                }
+                pendingTurnPanel(spacious: geometry.size.width >= 740)
+            }
             }
         }
         .sheet(isPresented: $showBankConfirm) {
@@ -76,7 +86,7 @@ struct FinalRoundView: View {
                     showBustConfirm = false
                 }
             )
-            .presentationDetents([.fraction(0.4)])
+            .presentationDetents([.height(280)])
             .presentationBackground(Color.paper)
         }
         .sheet(isPresented: $showKeypad) {
@@ -122,7 +132,7 @@ struct FinalRoundView: View {
 
     // MARK: top bar
 
-    private var topBar: some View {
+    private func topBar(wide: Bool) -> some View {
         HStack(spacing: 8) {
             Button {
                 showExitConfirm = true
@@ -136,6 +146,12 @@ struct FinalRoundView: View {
             }
             .buttonStyle(.plain)
             inviteButton
+            if wide {
+                Button { scoringDiceVisible.toggle() } label: {
+                    Label("Scoring Dice", systemImage: "sidebar.right").font(.ui(17, weight: .semibold))
+                }.foregroundStyle(Color.paper).frame(minHeight: 44)
+                    .accessibilityValue(scoringDiceVisible ? "Open" : "Closed")
+            }
             Spacer()
             VStack(spacing: 0) {
                 Text("FINAL ROUND · \(game.finalRoundTurnsRemaining) LEFT")
@@ -144,6 +160,12 @@ struct FinalRoundView: View {
                     .foregroundStyle(Color.gold)
             }
             Spacer()
+            if redoHistory.canRedo(game.id) {
+                Button {
+                    if engine.redoLast() { markHotDice = redoHistory.restoredHotDice }
+                } label: { Image(systemName: "arrow.uturn.forward").frame(width: 44, height: 44) }
+                .foregroundStyle(Color.paper).accessibilityLabel("Redo last undo")
+            }
             Button {
                 undoLastTurn()
             } label: {
@@ -259,7 +281,7 @@ struct FinalRoundView: View {
 
     // MARK: pending turn
 
-    private var pendingTurnPanel: some View {
+    private func pendingTurnPanel(spacious: Bool) -> some View {
         PendingTurnCard(
             game: game,
             onQuickAdd: { engine.addToPending($0) },
@@ -268,7 +290,8 @@ struct FinalRoundView: View {
             onOther: { showKeypad = true },
             bankState: finalBankState,
             onBank: { showBankConfirm = true },
-            onGuide: { showScoreHelper = true }
+            onGuide: { showScoreHelper = true },
+            spacious: spacious
         )
     }
 
@@ -386,7 +409,7 @@ struct FinalRoundView: View {
     }
     private func undoLastTurn() {
         let turn = game.orderedActions.last { $0.kind == .bank || $0.kind == .bust }
-        engine.undoLast()
+        engine.undoLast(pendingHotDice: markHotDice)
         markHotDice = turn?.hotDice ?? false
     }
 

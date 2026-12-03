@@ -107,6 +107,7 @@ private fun NormalActiveGame(vm: AppViewModel, game: Game) {
             dark = false,
             onBack = { confirmLeave = true },
             onUndo = { vm.undoLast() },
+                canRedo = vm.canRedo, onRedo = { vm.redoLast() },
             onViewers = { vm.startHostingIfNeeded(); sheet = ActiveSheet.Viewers },
         )
 
@@ -225,7 +226,9 @@ private fun StandingsLadder(game: Game, onEdit: () -> Unit) {
 @Composable
 private fun PlayerRow(game: Game, player: Player, rank: Int) {
     val isActive = player.id == game.activePlayer?.id
-    val pct = (player.bankedScore.toFloat() / maxOf(1, game.targetScore)).coerceIn(0f, 1f)
+    val presented by androidx.compose.animation.core.animateIntAsState(player.bankedScore,
+        tween(600, easing = androidx.compose.animation.core.EaseOutCubic), label = "score-progress")
+    val pct = (presented.toFloat() / maxOf(1, game.targetScore)).coerceIn(0f, 1f)
 
     val avatarSize by animateDpAsState(if (isActive) 44.dp else 28.dp, tween(450), label = "avatar")
     val vPad by animateDpAsState(if (isActive) 14.dp else 10.dp, tween(450), label = "vpad")
@@ -258,15 +261,16 @@ private fun PlayerRow(game: Game, player: Player, rank: Int) {
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(8.dp))
-            CountingNumber(
-                value = player.bankedScore,
+            com.feltandbone.farkle.ui.components.FittingScoreText(
+                text = presented.grouped(),
                 fontSize = if (isActive) 24.sp else 15.sp,
                 color = scoreColor,
                 modifier = Modifier.width(88.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
             )
         }
         if (isActive) {
-            val barPct by animateFloatAsState(pct, tween(450), label = "bar")
+            val barPct = pct
             Box(Modifier.fillMaxWidth().height(3.dp).background(Walnut.copy(alpha = 0.15f))) {
                 Box(Modifier.fillMaxWidth(barPct).height(3.dp).background(Gold))
             }

@@ -1,41 +1,31 @@
 import SwiftUI
 
-/// Mono number that animates from 0 to `value` once on appear, easing out cubic.
+/// Live interpolation, with optional counting from zero for a celebration.
 struct CountUpScore: View {
     let value: Int
     var duration: Double = 1.4
     var size: CGFloat = 36
     var color: Color = .walnut
+    var animateOnAppear = true
+    var serif = false
+    @State private var layoutValue: Int
 
-    @State private var animated: Double = 0
-
-    var body: some View {
-        AnimatableNumber(value: animated, size: size, color: color)
-            .onAppear {
-                animated = 0
-                withAnimation(.easeOut(duration: duration)) {
-                    animated = Double(value)
-                }
-            }
-    }
-}
-
-private struct AnimatableNumber: View, Animatable {
-    var value: Double
-    var size: CGFloat
-    var color: Color
-
-    nonisolated var animatableData: Double {
-        get { value }
-        set { value = newValue }
+    init(value: Int, duration: Double = 1.4, size: CGFloat = 36, color: Color = .walnut,
+         animateOnAppear: Bool = true, serif: Bool = false) {
+        self.value = value; self.duration = duration; self.size = size; self.color = color
+        self.animateOnAppear = animateOnAppear; self.serif = serif
+        _layoutValue = State(initialValue: value)
     }
 
     var body: some View {
-        Text(Int(value.rounded()), format: .number)
-            .font(.mono(size, weight: .bold))
-            .foregroundStyle(color)
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
-            .monospacedDigit()
+        AnimatedScoreValue(value: value, duration: duration, animateOnAppear: animateOnAppear) { presented in
+            Text(layoutValue, format: .number).hidden()
+                .overlay(alignment: .leading) { Text(Int(presented.rounded()), format: .number) }
+                .font(serif ? .display(size) : .mono(size, weight: .bold))
+                .foregroundStyle(color).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.5).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore).accessibilityLabel(value.formatted())
+        .onChange(of: value) { _, next in layoutValue = max(layoutValue, next) }
     }
 }

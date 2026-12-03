@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -17,7 +18,7 @@ import com.feltandbone.farkle.ui.theme.*
 
 @Composable
 fun TopBar(centerLabel: String, roomCode: String?, viewerCount: Int, undoEnabled: Boolean, dark: Boolean,
-           centerColor: Color = if (dark) WalnutInk else Ink3, onBack: () -> Unit, onUndo: () -> Unit, onViewers: (() -> Unit)? = null) {
+           centerColor: Color = if (dark) WalnutInk else Ink3, onBack: () -> Unit, onUndo: () -> Unit, onViewers: (() -> Unit)? = null, canRedo: Boolean = false, onRedo: () -> Unit = {}) {
     val foreground = if (dark) Paper else Ink
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Leave game", tint = foreground) }
@@ -34,6 +35,7 @@ fun TopBar(centerLabel: String, roomCode: String?, viewerCount: Int, undoEnabled
                 }
             }
         }
+        if (canRedo) IconButton(onClick = onRedo) { Icon(Icons.AutoMirrored.Filled.Redo, "Redo last undo", tint = foreground) }
         IconButton(onClick = onUndo, enabled = undoEnabled) { Icon(Icons.AutoMirrored.Filled.Undo, "Undo last turn", tint = foreground.copy(alpha = if (undoEnabled) 1f else 0.4f)) }
     }
 }
