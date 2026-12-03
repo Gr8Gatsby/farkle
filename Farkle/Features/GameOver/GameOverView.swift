@@ -1,6 +1,5 @@
 import SwiftUI
 import UIKit
-import Photos
 
 struct GameOverView: View {
     @Bindable var game: Game
@@ -11,7 +10,6 @@ struct GameOverView: View {
 
     @State private var shareImage: UIImage?
     @State private var showShareSheet = false
-    @State private var saveToast: SaveToast?
 
     private var winner: Player? {
         game.players.first(where: { $0.id == game.winnerPlayerID })
@@ -42,7 +40,6 @@ struct GameOverView: View {
 
             content
             chrome
-            if let toast = saveToast { saveToastView(toast).transition(.move(edge: .top).combined(with: .opacity)) }
         }
         .sheet(isPresented: $showShareSheet) {
             if let image = shareImage {
@@ -261,33 +258,17 @@ struct GameOverView: View {
             }
             .buttonStyle(.plain)
 
-            HStack(spacing: 8) {
-                Button { saveImage() } label: {
-                    Text("Save image")
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 46)
-                        .background(Color.paperSurface)
-                        .foregroundStyle(Color.ink)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(Color.walnut.opacity(0.15), lineWidth: 0.5)
-                        )
-                        .font(.ui(13, weight: .semibold))
-                }
-                .buttonStyle(.plain)
-                Button { onRematch() } label: {
-                    Text("Rematch")
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 46)
-                        .background(Color.felt)
-                        .foregroundStyle(Color.paper)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .shadow(color: Color.feltDeep, radius: 0, x: 0, y: 2)
-                        .font(.ui(13, weight: .bold))
-                }
-                .buttonStyle(.plain)
+            Button { onRematch() } label: {
+                Text("Rematch")
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 46)
+                    .background(Color.felt)
+                    .foregroundStyle(Color.paper)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .shadow(color: Color.feltDeep, radius: 0, x: 0, y: 2)
+                    .font(.ui(13, weight: .bold))
             }
+            .buttonStyle(.plain)
 
             ReviewInvitation()
                 .padding(.top, 4)
@@ -310,55 +291,5 @@ struct GameOverView: View {
             items.append("\(winner.name) won our Farkle game at \(winner.bankedScore.formatted()).")
         }
         return items
-    }
-
-    @MainActor
-    private func saveImage() {
-        let image: UIImage
-        if let cached = shareImage {
-            image = cached
-        } else if let rendered = WinImageRenderer.image(for: game, session: session) {
-            shareImage = rendered
-            image = rendered
-        } else {
-            return
-        }
-        PHPhotoLibrary.shared().performChanges {
-            PHAssetCreationRequest.creationRequestForAsset(from: image)
-        } completionHandler: { ok, _ in
-            Task { @MainActor in
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
-                    saveToast = ok
-                        ? SaveToast(text: "Saved to Photos", success: true)
-                        : SaveToast(text: "Couldn't save — check Photos permission in Settings.", success: false)
-                }
-                try? await Task.sleep(nanoseconds: 2_400_000_000)
-                withAnimation(.easeOut(duration: 0.3)) { saveToast = nil }
-            }
-        }
-    }
-
-    private func saveToastView(_ toast: SaveToast) -> some View {
-        VStack {
-            HStack(spacing: 8) {
-                Image(systemName: toast.success ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                    .foregroundStyle(toast.success ? Color.felt : Color.crimson)
-                Text(toast.text)
-                    .font(.ui(13, weight: .semibold))
-                    .foregroundStyle(Color.ink)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(Color.paperSurface)
-            .clipShape(Capsule())
-            .shadow(color: Color.ink.opacity(0.15), radius: 12, x: 0, y: 6)
-            .padding(.top, 70)
-            Spacer()
-        }
-    }
-
-    private struct SaveToast: Equatable {
-        let text: String
-        let success: Bool
     }
 }
