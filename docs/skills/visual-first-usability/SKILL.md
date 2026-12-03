@@ -35,7 +35,20 @@ Prefer concrete representations of the task over metaphors. For a dice game, sho
 - Favor neutral objects, numeric quantities, and platform conventions. Avoid flags for languages, idioms, gestures, culturally specific money or banking metaphors, emoji, or decorative mascots as the sole explanation.
 - Use one visual meaning consistently across screens and platforms. Respect each platform's navigation and accessibility conventions.
 - Mirror directional navigation and reading order for RTL where appropriate. Preserve the correct orientation of numbers, real objects, diagrams, and data. Format numbers and dates for the locale.
+- Do not invent visual evidence from a summary value. A score total does not identify which dice were rolled; a count does not establish which objects exist. Keep worked examples clearly separate from live data.
 - Do not imply an absent capability. A camera symbol suggests image capture; a QR code suggests scanning; a drag handle suggests reordering. Use them only when those actions work.
+
+## Build a visual explanation before shortening copy
+
+For a deeper pass, use the logic of assembly instructions: inventory the objects, show their relationships, show the operation, and show its consequence. A set of icons beside shorter sentences is only an initial pass.
+
+- Pick a representative task and carry the same objects, people, quantities, and values through every step. Show cause and effect, not unrelated illustrations.
+- Establish a small visual grammar for objects, groups, selection, movement, stable/saved state, pending state, and loss. Keep shapes, stroke weights, viewpoints, and arrow meanings consistent. Use quantities and group boundaries to explain relationships.
+- Show consequential branches explicitly. For a scoring app, distinguish the banked total from the turn at risk, and show which value changes after banking or busting. Explain exceptions such as thresholds, ties, all-items-used states, and disconnected versus ended.
+- Start with a mostly visual explanation, then restore the shortest necessary labels where the meaning is uncertain. Avoid inventing metaphors the user must learn just to understand the diagram.
+- Preserve a high-end finish through the product's actual typography, a disciplined spacing rhythm, aligned numbers, coherent drawing craft, restrained materials, and clear states. Do not equate luxury with oversized art, tiny labels, excessive empty space, or ornamental chrome.
+- Compare equivalent current/proposed states side by side at a readable scale. Keep removed copy next to the exact graphic or interaction that replaces its meaning. Identify reconstruction, sample data, and implementation status.
+- Critique the complete task, including mistakes and recovery, before calling the design finished. Inspect a meaningful diagram and normal, narrow, and enlarged-text states when tools permit; state any rendering or interaction limits.
 
 ## Reduce text deliberately
 
