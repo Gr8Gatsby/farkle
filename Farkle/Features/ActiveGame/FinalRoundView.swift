@@ -13,6 +13,7 @@ struct FinalRoundView: View {
     @State private var showBankConfirm = false
     @State private var showBustConfirm = false
     @State private var showScoreHelper = false
+    @State private var showKeypad = false
     @State private var showExitConfirm = false
     @State private var showInvite = false
     @State private var markHotDice = false
@@ -49,11 +50,7 @@ struct FinalRoundView: View {
                 .scrollIndicators(.hidden)
 
                 pendingTurnPanel
-                    .padding(.horizontal, 14)
-                    .padding(.top, 8)
 
-                bottomBar
-                scoreHelperLink
             }
         }
         .sheet(isPresented: $showBankConfirm) {
@@ -81,6 +78,10 @@ struct FinalRoundView: View {
             )
             .presentationDetents([.fraction(0.4)])
             .presentationBackground(Color.paper)
+        }
+        .sheet(isPresented: $showKeypad) {
+            KeypadSheet(initial: 0, onAdd: { engine.addToPending($0); showKeypad = false }, onCancel: { showKeypad = false })
+                .presentationDetents([.large])
         }
         .sheet(isPresented: $showScoreHelper) {
             ScoreHelperSheet(
@@ -144,7 +145,7 @@ struct FinalRoundView: View {
             }
             Spacer()
             Button {
-                engine.undoLast()
+                undoLastTurn()
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "arrow.uturn.backward")
@@ -262,8 +263,12 @@ struct FinalRoundView: View {
         PendingTurnCard(
             game: game,
             onQuickAdd: { engine.addToPending($0) },
-            onClear: { engine.clearPending() },
-            onFarkle: { showBustConfirm = true }
+            onClear: { engine.clearPending(); markHotDice = false },
+            onFarkle: { showBustConfirm = true },
+            onOther: { showKeypad = true },
+            bankState: finalBankState,
+            onBank: { showBankConfirm = true },
+            onGuide: { showScoreHelper = true }
         )
     }
 
@@ -333,71 +338,6 @@ struct FinalRoundView: View {
         .padding(.vertical, 6)
     }
 
-    // MARK: bottom bar
-
-    private var bottomBar: some View {
-        Button {
-            if canBank { showBankConfirm = true }
-        } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("BANK")
-                        .font(.ui(9, weight: .bold))
-                        .tracking(1.4)
-                        .opacity(0.75)
-                    if canBank, let player = game.activePlayer {
-                        let newTotal = player.bankedScore + game.pendingTurnScore
-                        Text("+\(game.pendingTurnScore) → \(newTotal.formatted())")
-                            .font(.display(20, italic: true))
-                            .contentTransition(.numericText(value: Double(game.pendingTurnScore)))
-                            .animation(.easeOut(duration: 0.35), value: game.pendingTurnScore)
-                        Text(hint(newTotal: newTotal))
-                            .font(.ui(10, weight: .bold))
-                            .tracking(0.6)
-                            .opacity(0.9)
-                    } else if let blockedReason {
-                        Text(blockedReason)
-                            .font(.display(15, italic: true))
-                    } else {
-                        Text("Add some points first")
-                            .font(.display(15, italic: true))
-                    }
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .bold))
-            }
-            .foregroundStyle(Color.walnutInk)
-            .padding(.horizontal, 18)
-            .frame(height: 60)
-            .frame(maxWidth: .infinity)
-            .background(Color.walnut)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .shadow(color: Color.walnutShadow, radius: 0, x: 0, y: 3)
-            .shadow(color: Color.black.opacity(0.35), radius: 12, x: 0, y: 6)
-        }
-        .buttonStyle(.plain)
-        .opacity(canBank ? 1 : 0.55)
-        .padding(.horizontal, 14)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
-    }
-
-    private var scoreHelperLink: some View {
-        Button {
-            showScoreHelper = true
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "die.face.5")
-                    .font(.system(size: 13, weight: .semibold))
-                Text("Score helper")
-                    .font(.ui(13, weight: .semibold))
-            }
-            .foregroundStyle(Color.paper.opacity(0.7))
-        }
-        .padding(.bottom, 20)
-    }
-
     private var inviteButton: some View {
         let watching = session.connectedPeerCount > 0
         return Button {
@@ -426,21 +366,13 @@ struct FinalRoundView: View {
                             : "Invite viewers")
     }
 
-    /// Mirrors `GameEngine.bank`'s guards exactly — the engine silently refuses
-    /// a bank below the opening minimum, so the button must not look available.
-    private var canBank: Bool {
-        guard game.pendingTurnScore > 0, let player = game.activePlayer else { return false }
-        if let mustOpen = game.rules.mustOpenWith, player.bankedScore == 0,
-           game.pendingTurnScore < mustOpen {
-            return false
+    private var finalBankState: BankButtonState {
+        guard let player = game.activePlayer, game.pendingTurnScore > 0 else { return .empty }
+        if let minimum = game.rules.mustOpenWith, player.bankedScore == 0, game.pendingTurnScore < minimum {
+            return .needsOpen(required: minimum, remaining: minimum - game.pendingTurnScore)
         }
-        return true
-    }
-
-    private var blockedReason: String? {
-        guard let mustOpen = game.rules.mustOpenWith, let player = game.activePlayer,
-              player.bankedScore == 0, game.pendingTurnScore > 0 else { return nil }
-        return "\((mustOpen - game.pendingTurnScore).formatted()) more to open"
+        let total = player.bankedScore + game.pendingTurnScore
+        return .ready(amount: game.pendingTurnScore, totalAfter: total, note: hint(newTotal: total))
     }
 
     private func hint(newTotal: Int) -> String {
@@ -448,4 +380,10 @@ struct FinalRoundView: View {
         if newTotal == scoreToBeat { return "TIE — TRIGGER WINS" }
         return "SHORT BY \((scoreToBeat - newTotal).formatted())"
     }
+    private func undoLastTurn() {
+        let turn = game.orderedActions.last { $0.kind == .bank || $0.kind == .bust }
+        engine.undoLast()
+        markHotDice = turn?.hotDice ?? false
+    }
+
 }

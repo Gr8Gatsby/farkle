@@ -22,14 +22,14 @@ struct StandingsLadder: View {
 
     private var header: some View {
         HStack {
-            SectionLabel(text: "Standings")
+            SectionLabel(text: "At the table")
             Spacer()
             if let onEdit {
                 Button(action: onEdit) {
                     HStack(spacing: 5) {
                         Image(systemName: "person.2.fill")
                             .font(.system(size: 11, weight: .semibold))
-                        Text("Edit players")
+                        Text("Players")
                             .font(.ui(12, weight: .semibold))
                             .tracking(0.3)
                     }
@@ -67,7 +67,6 @@ struct StandingsLadder: View {
 
     private func playerRow(player: Player, rank: Int) -> some View {
         let active = isActive(player.id)
-        let pct = min(1.0, Double(player.bankedScore) / Double(max(1, game.targetScore)))
 
         return HStack(spacing: 12) {
             AvatarView(name: player.name,
@@ -80,18 +79,7 @@ struct StandingsLadder: View {
                 .foregroundStyle(active ? Color.walnut : Color.ink)
                 .lineLimit(1)
 
-            Spacer()
-
-            if active {
-                // Progress toward the target, inline so it reads next to the score.
-                GeometryReader { proxy in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.walnut.opacity(0.12))
-                        Capsule().fill(Color.gold).frame(width: proxy.size.width * pct)
-                    }
-                }
-                .frame(width: 56, height: 4)
-            }
+            Spacer(minLength: 8)
 
             MonoScoreText(value: player.bankedScore,
                           size: active ? 17 : 15,
@@ -99,11 +87,20 @@ struct StandingsLadder: View {
                           color: active ? .walnut : .ink)
                 .frame(minWidth: 44, alignment: .trailing)
 
-            rankBadge(rank, active: active)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
         .background(active ? Color.walnut.opacity(0.07) : Color.clear)
+        .overlay(alignment: .bottom) {
+            if active {
+                GeometryReader { proxy in
+                    Rectangle().fill(Color.felt.opacity(0.5))
+                        .frame(width: proxy.size.width * min(1, Double(player.bankedScore) / Double(max(1, game.targetScore))))
+                }.frame(height: 2)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(player.name), \(player.bankedScore) banked, rank \(rank)\(active ? ", current turn" : "")")
         .contentShape(Rectangle())
         .animation(.easeInOut(duration: 0.3), value: active)
     }
@@ -123,32 +120,4 @@ struct StandingsLadder: View {
         return ranks
     }
 
-    private func rankBadge(_ rank: Int, active: Bool) -> some View {
-        Text(ordinal(rank))
-            .font(.mono(10, weight: .bold))
-            .foregroundStyle(active ? Color.walnut : (rank == 1 ? Color.walnut : Color.ink3))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 3)
-            .background(active
-                        ? Color.walnut.opacity(0.10)
-                        : (rank == 1 ? Color.gold.opacity(0.25) : Color.walnut.opacity(0.08)))
-            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-    }
-
-    private func ordinal(_ n: Int) -> String {
-        let suffix: String
-        let ones = n % 10
-        let tens = (n / 10) % 10
-        if tens == 1 {
-            suffix = "th"
-        } else {
-            switch ones {
-            case 1: suffix = "st"
-            case 2: suffix = "nd"
-            case 3: suffix = "rd"
-            default: suffix = "th"
-            }
-        }
-        return "\(n)\(suffix)"
-    }
 }

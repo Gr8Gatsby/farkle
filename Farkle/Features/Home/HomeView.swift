@@ -47,10 +47,10 @@ struct HomeView: View {
                 .tracking(1)
                 .foregroundStyle(Color.ink3)
             (
-                Text("Fancy a ")
+                Text("A good day\nfor ")
                     .font(.display(44))
                     .foregroundStyle(Color.ink) +
-                Text("roll?")
+                Text("Farkle.")
                     .font(.display(44, italic: true))
                     .foregroundStyle(Color.walnut)
             )
@@ -72,20 +72,17 @@ struct HomeView: View {
         Button { onResume(game) } label: {
             VStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("GAME IN PROGRESS")
+                    Text(game.name.uppercased())
                         .font(.ui(11, weight: .semibold))
                         .tracking(1.2)
                         .foregroundStyle(Color.paper.opacity(0.7))
-                    Text(game.name)
-                        .font(.display(26))
-                        .foregroundStyle(Color.paper)
                     HStack(spacing: -8) {
                         ForEach(Array(game.orderedPlayers.prefix(5).enumerated()), id: \.element.id) { _, p in
                             AvatarView(name: p.name, colorIndex: p.avatarIndex, size: 32)
                                 .background(Circle().stroke(Color.felt, lineWidth: 2).padding(-1))
                         }
                         if let active = game.activePlayer {
-                            Text("Round \(game.currentRound) · \(active.name)'s turn")
+                            Text("Round \(game.currentRound) · \(active.name)")
                                 .font(.mono(12))
                                 .foregroundStyle(Color.paper.opacity(0.85))
                                 .padding(.leading, 16)
@@ -97,7 +94,7 @@ struct HomeView: View {
                 .background(Color.felt)
 
                 HStack {
-                    Text("Tap to resume")
+                    Text("Resume")
                         .font(.ui(13))
                         .foregroundStyle(Color.ink2)
                     Spacer()
@@ -133,12 +130,9 @@ struct HomeView: View {
                 .shadow(color: Color.walnutShadow, radius: 0, x: 0, y: 2)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Start a new game")
+                    Text("New game")
                         .font(.display(22))
                         .foregroundStyle(Color.ink)
-                    Text("Pick players, set rules, and roll.")
-                        .font(.ui(12))
-                        .foregroundStyle(Color.ink3)
                 }
                 Spacer()
             }
@@ -161,7 +155,7 @@ struct HomeView: View {
             HStack(spacing: 8) {
                 Image(systemName: "dot.radiowaves.left.and.right")
                     .font(.system(size: 12, weight: .semibold))
-                Text("Join a nearby game as a spectator")
+                Text("Watch nearby")
                     .font(.ui(13, weight: .medium))
                 Spacer()
                 Image(systemName: "chevron.right")

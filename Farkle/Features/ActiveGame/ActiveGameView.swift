@@ -43,7 +43,7 @@ struct ActiveGameView: View {
         if game.endedAt != nil {
             GameOverView(game: game,
                          onUndo: {
-                             engine.undoLast()  // undoes endGame entry; rebuild restores game
+                             undoLastTurn()  // undoes endGame entry; rebuild restores game
                          },
                          onExit: { onExit(nil) },
                          onRematch: rematch,
@@ -75,9 +75,6 @@ struct ActiveGameView: View {
                         }
                     }
                     turnCard
-                        .padding(.horizontal, 14)
-                        .padding(.top, 8)
-                    scoreHelperLink
                 }
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.8), value: toast)
@@ -162,65 +159,27 @@ struct ActiveGameView: View {
     // MARK: - Top bar
 
     private var topBar: some View {
-        ZStack {
-            HStack(spacing: 8) {
-                Button {
-                    showExitConfirm = true
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 13, weight: .semibold))
-                        .frame(width: 36, height: 36)
-                        .background(Color.walnut.opacity(0.08))
-                        .foregroundStyle(Color.ink)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Leave game")
-
-                viewersButton
-
-                Spacer()
-
-                Button {
-                    engine.undoLast()
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "arrow.uturn.backward")
-                            .font(.system(size: 11, weight: .semibold))
-                        Text("Undo")
-                            .font(.ui(12, weight: .semibold))
-                    }
-                    .padding(.horizontal, 12)
-                    .frame(height: 36)
-                    .background(Color.walnut.opacity(0.08))
-                    .foregroundStyle(Color.ink)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .disabled(game.actions.isEmpty)
-                .opacity(game.actions.isEmpty ? 0.4 : 1)
+        HStack(spacing: 8) {
+            Button { showExitConfirm = true } label: {
+                Image(systemName: "chevron.left").frame(width: 44, height: 44)
+            }.accessibilityLabel("Leave game")
+            VStack(alignment: .leading, spacing: 2) {
+                Text(game.activePlayer?.name ?? "Farkle")
+                    .font(.display(24, italic: true))
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Text("ROUND \(game.currentRound) · TARGET \(game.targetScore.formatted())")
+                    .font(.mono(10)).foregroundStyle(Color.ink3)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }.frame(maxWidth: .infinity, alignment: .leading)
+            viewersButton
+            Button { undoLastTurn() } label: {
+                Image(systemName: "arrow.uturn.backward").frame(width: 44, height: 44)
             }
-
-            // Whose turn it is — the question everyone at the table is asking.
-            if let player = game.activePlayer {
-                VStack(spacing: 1) {
-                    Text("\(player.name)'s turn")
-                        .font(.display(20, italic: true))
-                        .foregroundStyle(Color.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Text("ROUND \(game.currentRound) · TO \(game.targetScore.formatted())")
-                        .font(.mono(10, weight: .semibold))
-                        .tracking(1.2)
-                        .foregroundStyle(Color.ink3)
-                }
-                .padding(.horizontal, 56)
-                .allowsHitTesting(false)
-            }
+            .accessibilityLabel("Undo last turn")
+            .disabled(game.actions.isEmpty)
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 8)
-        .padding(.bottom, 6)
+        .buttonStyle(.plain).foregroundStyle(Color.ink)
+        .padding(.horizontal, 12).padding(.vertical, 6)
     }
 
     // MARK: - Turn
@@ -229,11 +188,12 @@ struct ActiveGameView: View {
         PendingTurnCard(
             game: game,
             onQuickAdd: { engine.addToPending($0) },
-            onClear: { engine.clearPending() },
+            onClear: { engine.clearPending(); markHotDice = false },
             onFarkle: { showBustConfirm = true },
             onOther: { showKeypad = true },
             bankState: bankState,
-            onBank: { requestBank() }
+            onBank: { requestBank() },
+            onGuide: { showScoreHelper = true }
         )
     }
 
@@ -242,7 +202,7 @@ struct ActiveGameView: View {
         let pending = game.pendingTurnScore
         guard pending > 0 else { return .empty }
         if let mustOpen = game.rules.mustOpenWith, player.bankedScore == 0, pending < mustOpen {
-            return .needsOpen(mustOpen - pending)
+            return .needsOpen(required: mustOpen, remaining: mustOpen - pending)
         }
         let total = player.bankedScore + pending
         let note: String? = total >= game.targetScore ? "HITS TARGET" : nil
@@ -277,7 +237,7 @@ struct ActiveGameView: View {
                 .foregroundStyle(Color.ink)
             Spacer()
             Button {
-                engine.undoLast()
+                undoLastTurn()
                 withAnimation { self.toast = nil }
             } label: {
                 Text("Undo")
@@ -300,23 +260,6 @@ struct ActiveGameView: View {
 
     // MARK: - Secondary
 
-    private var scoreHelperLink: some View {
-        Button {
-            showScoreHelper = true
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "die.face.5")
-                    .font(.system(size: 13, weight: .semibold))
-                Text("What's this worth?")
-                    .font(.ui(13, weight: .semibold))
-            }
-            .foregroundStyle(Color.walnut)
-        }
-        .padding(.top, 8)
-        .padding(.bottom, 20)
-        .accessibilityLabel("Open score helper")
-    }
-
     /// Spectator broadcast. Shows a viewer count once someone is watching;
     /// otherwise just an unobtrusive icon so the room code doesn't compete
     /// with the turn for attention.
@@ -333,11 +276,11 @@ struct ActiveGameView: View {
                     Text("\(netSession.connectedPeerCount)")
                         .font(.mono(12, weight: .bold))
                 } else {
-                    Image(systemName: "dot.radiowaves.left.and.right")
+                    Image(systemName: "eye")
                         .font(.system(size: 12, weight: .semibold))
                 }
             }
-            .frame(width: watching ? nil : 36, height: 36)
+            .frame(width: watching ? nil : 44, height: 44)
             .padding(.horizontal, watching ? 12 : 0)
             .background(watching ? Color.felt.opacity(0.85) : Color.walnut.opacity(0.08))
             .foregroundStyle(watching ? Color.paper : Color.ink)
@@ -372,4 +315,10 @@ struct ActiveGameView: View {
         netSession.stopHosting()  // close the old session; new game can re-host on appear
         onExit(next.persistentModelID)
     }
+    private func undoLastTurn() {
+        let turn = game.orderedActions.last { $0.kind == .bank || $0.kind == .bust }
+        engine.undoLast()
+        markHotDice = turn?.hotDice ?? false
+    }
+
 }

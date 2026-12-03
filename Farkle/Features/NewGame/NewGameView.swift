@@ -131,12 +131,6 @@ struct NewGameView: View {
 
     private func playerRow(player: Binding<NewGameDraftPlayer>) -> some View {
         HStack(spacing: 12) {
-            VStack(spacing: 2) {
-                ForEach(0..<3) { _ in
-                    Rectangle().fill(Color.walnut.opacity(0.3))
-                        .frame(width: 16, height: 1)
-                }
-            }
             AvatarView(name: player.wrappedValue.name.isEmpty ? "?" : player.wrappedValue.name,
                        colorIndex: player.wrappedValue.avatarIndex,
                        size: 36)
@@ -171,7 +165,7 @@ struct NewGameView: View {
 
     private var targetSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionLabel(text: "Target score")
+            SectionLabel(text: "Target")
             HStack(spacing: 8) {
                 ForEach([5000, 10000, 15000], id: \.self) { value in
                     targetChip(value: value)
@@ -181,7 +175,7 @@ struct NewGameView: View {
                     showCustomTarget = true
                 } label: {
                     Text(![5000, 10000, 15000].contains(targetScore) ? "\(targetScore.formatted())" : "Custom")
-                        .font(.mono(14, weight: .semibold))
+                        .font(.mono(14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
                         .background(![5000, 10000, 15000].contains(targetScore) ? Color.walnut : Color.paperSurface)
@@ -222,15 +216,15 @@ struct NewGameView: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionLabel(text: "House rules")
             VStack(spacing: 0) {
-                ruleToggle("Three pairs = 1,500", isOn: $rules.threePair)
+                ruleToggle("Three pairs", groups: [[2,2],[4,4],[6,6]], points: 1500, isOn: $rules.threePair)
                 ruleSeparator
-                ruleToggle("Straight 1–6 = 1,500", isOn: $rules.straight)
+                ruleToggle("Straight 1–6", groups: [[1,2,3,4,5,6]], points: 1500, isOn: $rules.straight)
                 ruleSeparator
-                ruleToggle("Two triplets = 2,500", isOn: $rules.twoTriples)
+                ruleToggle("Two triplets", groups: [[3,3,3],[5,5,5]], points: 2500, isOn: $rules.twoTriples)
                 ruleSeparator
-                ruleToggle("4 of a kind w/ pair = 1,500", isOn: $rules.fourOfAKindWithPair)
+                ruleToggle("Four and a pair", groups: [[4,4,4,4],[6,6]], points: 1500, isOn: $rules.fourOfAKindWithPair)
                 ruleSeparator
-                ruleToggle("Must open with 500",
+                ruleToggle("First bank", groups: [], points: 500,
                            isOn: Binding(
                             get: { rules.mustOpenWith == 500 },
                             set: { rules.mustOpenWith = $0 ? 500 : nil }
@@ -245,13 +239,19 @@ struct NewGameView: View {
         }
     }
 
-    private func ruleToggle(_ label: String, isOn: Binding<Bool>) -> some View {
+    private func ruleToggle(_ label: String, groups: [[Int]], points: Int, isOn: Binding<Bool>) -> some View {
         HStack {
-            Text(label)
-                .font(.ui(15))
-                .foregroundStyle(Color.ink)
+            VStack(alignment: .leading, spacing: 5) {
+                if groups.isEmpty { Label("First bank", systemImage: "lock").font(.ui(13)) }
+                else {
+                    ScoringDice(groups: groups, size: 19)
+                    Text(label).font(.ui(11)).foregroundStyle(Color.ink3)
+                }
+            }
             Spacer()
+            MonoScoreText(value: points, size: 13, weight: .bold, color: .walnut)
             Toggle("", isOn: isOn)
+                .accessibilityLabel("\(label), \(points) points")
                 .labelsHidden()
                 .tint(Color.felt)
         }
@@ -268,7 +268,7 @@ struct NewGameView: View {
             Button {
                 startGame()
             } label: {
-                Text("Pass the dice →")
+                Text("Start game")
             }
             .buttonStyle(WalnutButtonStyle(size: .large, fullWidth: true))
             .disabled(!canStart)
