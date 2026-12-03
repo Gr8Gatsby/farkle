@@ -133,10 +133,10 @@ fun ValueChip(
             .then(if (accent) Modifier else Modifier.border(BorderStroke(1.dp, Walnut.copy(alpha = 0.20f)), shape))
             .clickable { onClick() }
             .heightIn(min = 48.dp)
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = fg, fontFamily = JetBrainsMono, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        FittingScoreText(label, color = fg, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
     }
 }
 
@@ -164,8 +164,8 @@ fun CountingNumber(
         animationSpec = androidx.compose.animation.core.tween(durationMillis, easing = androidx.compose.animation.core.EaseOutCubic),
         label = "count",
     )
-    Text(
-        animated.grouped(),
+    FittingScoreText(
+        text = animated.grouped(),
         modifier = modifier,
         color = color,
         fontFamily = fontFamily,

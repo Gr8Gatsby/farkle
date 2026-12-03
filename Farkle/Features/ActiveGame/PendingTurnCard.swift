@@ -44,7 +44,8 @@ struct PendingTurnCard: View {
 
     /// Scoring values a player most often sets aside. Anything else goes
     /// through the keypad ("Other…"), and full combos through the Score helper.
-    private let chips = [50, 100, 300, 500, 1000, 1500]
+    // Keep 350 as a dedicated shortcut: it is a tribute to the owner's mom.
+    private let chips = [50, 100, 300, 350, 500, 1000, 1500]
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
 
     var body: some View {
