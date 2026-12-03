@@ -59,7 +59,7 @@ replacements = {
     'NATIVE_PROOF': ''.join(proof),
     'FONT_LICENSES': html.escape('\n\n'.join((FONTS / name).read_text() for name in
                                             ['OFL-InstrumentSerif.txt', 'OFL-IBMPlexSans.txt'])),
-    'VERIFICATION': '41 existing iOS tests and the native capture check passed. Full DOM startup and view/scoring controls passed; both initial screens and all seven comparisons were also checked with JavaScript disabled. Offline logic checks cover the 15 combos, 350, opening guard, undo, and final-round ties. Pipeup integration checks cover stable targets, view restoration, and identity preservation; its CDN SDK was not executed in these checks',
+    'VERIFICATION': '43 iOS functional tests passed on iPhone and iPad simulators, plus native capture checks. Android: 33 unit tests and the Compose scoring workflow passed across five phone/tablet sizes. The linked native capture gallery distinguishes fixtures from live-device and network verification. Full document DOM startup, scoring controls, and JavaScript-disabled comparisons passed. Pipeup’s CDN SDK was not executed in these checks',
 }
 output = (SOURCE / 'proposal.html.in').read_text()
 for key, value in replacements.items():
