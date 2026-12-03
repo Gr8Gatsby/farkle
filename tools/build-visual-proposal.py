@@ -61,9 +61,12 @@ replacements = {
                                             ['OFL-InstrumentSerif.txt', 'OFL-IBMPlexSans.txt'])),
     'VERIFICATION': '41 existing iOS tests and the native capture check passed. Full DOM startup and view/scoring controls passed; both initial screens and all seven comparisons were also checked with JavaScript disabled. Offline logic checks cover the 15 combos, 350, opening guard, undo, and final-round ties. Pipeup integration checks cover stable targets, view restoration, and identity preservation; its CDN SDK was not executed in these checks',
 }
-output = (SOURCE / 'proposal.html').read_text()
+output = (SOURCE / 'proposal.html.in').read_text()
 for key, value in replacements.items():
     output = output.replace('__' + key + '__', value)
+unfilled = re.findall(r'__[A-Z_]+__', output)
+if unfilled:
+    raise ValueError('Unfilled visual review placeholders: ' + ', '.join(sorted(set(unfilled))))
 # Existing identities and optional integrations must survive regeneration unchanged.
 if existing.exists():
     previous_html = re.search(r'<html\b[^>]*>', existing.read_text()).group(0)
