@@ -53,13 +53,14 @@ struct PendingTurnCard: View {
                     .accessibilityLabel("\(game.pendingTurnScore) points this turn")
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button("Clear", action: onClear)
-                    .font(.ui(spacious ? 16 : 13, weight: .semibold))
+                    .font(.ui(spacious ? 20 : 13, weight: .semibold))
                     .foregroundStyle(Color.ink3)
                     .frame(minWidth: 44, minHeight: 44)
                     .disabled(game.pendingTurnScore == 0)
                 if let onGuide {
                     Button(action: onGuide) {
                         Image(systemName: "book")
+                            .font(.system(size: spacious ? 26 : 17))
                             .frame(width: spacious ? 52 : 44, height: spacious ? 52 : 44)
                             .background(Color.walnut.opacity(0.06))
                             .clipShape(RoundedRectangle(cornerRadius: 10))

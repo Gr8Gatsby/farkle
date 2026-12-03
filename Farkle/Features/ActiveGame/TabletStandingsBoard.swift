@@ -15,10 +15,10 @@ struct TabletStandingsBoard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("At the table").font(.ui(16, weight: .semibold)).foregroundStyle(Color.ink3)
+                Text("At the table").font(.ui(18, weight: .semibold)).foregroundStyle(Color.ink2)
                 Spacer()
                 Button(action: onEdit) { Label("Players", systemImage: "person.2") }
-                    .font(.ui(16, weight: .semibold)).foregroundStyle(Color.walnut)
+                    .font(.ui(20, weight: .semibold)).foregroundStyle(Color.walnut)
                     .frame(minHeight: 44)
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: columnCount), spacing: 14) {

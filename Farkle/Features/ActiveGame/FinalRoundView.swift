@@ -39,13 +39,13 @@ struct FinalRoundView: View {
 
             GeometryReader { geometry in
             VStack(spacing: 0) {
-                topBar(wide: geometry.size.width >= 1000)
+                topBar(spacious: geometry.size.width >= 740, wide: geometry.size.width >= 1000)
                 HStack(alignment: .top, spacing: 24) {
                 ScrollView {
                     VStack(spacing: 14) {
-                        hero
-                        currentPlayerCard
-                        remainingPanel
+                        hero(spacious: geometry.size.width >= 740)
+                        currentPlayerCard(spacious: geometry.size.width >= 740)
+                        remainingPanel(spacious: geometry.size.width >= 740)
                         Color.clear.frame(height: 8)
                     }
                     .padding(.horizontal, 14)
@@ -132,30 +132,30 @@ struct FinalRoundView: View {
 
     // MARK: top bar
 
-    private func topBar(wide: Bool) -> some View {
+    private func topBar(spacious: Bool, wide: Bool) -> some View {
         HStack(spacing: 8) {
             Button {
                 showExitConfirm = true
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 13, weight: .semibold))
-                    .frame(width: 36, height: 36)
+                    .font(.system(size: spacious ? 22 : 13, weight: .semibold))
+                    .frame(width: 44, height: 44)
                     .background(Color.white.opacity(0.10))
                     .foregroundStyle(Color.paper)
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
             .buttonStyle(.plain)
-            inviteButton
+            inviteButton(spacious: spacious)
             if wide {
                 Button { scoringDiceVisible.toggle() } label: {
-                    Label("Scoring Dice", systemImage: "sidebar.right").font(.ui(17, weight: .semibold))
+                    Label("Scoring Dice", systemImage: "sidebar.right").font(.ui(spacious ? 20 : 17, weight: .semibold))
                 }.foregroundStyle(Color.paper).frame(minHeight: 44)
                     .accessibilityValue(scoringDiceVisible ? "Open" : "Closed")
             }
             Spacer()
             VStack(spacing: 0) {
                 Text("FINAL ROUND · \(game.finalRoundTurnsRemaining) LEFT")
-                    .font(.mono(10, weight: .bold))
+                    .font(.mono(spacious ? 16 : 10, weight: .bold))
                     .tracking(1.4)
                     .foregroundStyle(Color.gold)
             }
@@ -163,7 +163,7 @@ struct FinalRoundView: View {
             if redoHistory.canRedo(game.id) {
                 Button {
                     if engine.redoLast() { markHotDice = redoHistory.restoredHotDice }
-                } label: { Image(systemName: "arrow.uturn.forward").frame(width: 44, height: 44) }
+                } label: { Image(systemName: "arrow.uturn.forward").font(.system(size: spacious ? 22 : 17)).frame(width: 44, height: 44) }
                 .foregroundStyle(Color.paper).accessibilityLabel("Redo last undo")
             }
             Button {
@@ -171,12 +171,12 @@ struct FinalRoundView: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "arrow.uturn.backward")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: spacious ? 22 : 11, weight: .semibold))
                     Text("Undo")
-                        .font(.ui(12, weight: .semibold))
+                        .font(.ui(spacious ? 20 : 12, weight: .semibold))
                 }
                 .padding(.horizontal, 12)
-                .frame(height: 36)
+                .frame(height: 44)
                 .background(Color.white.opacity(0.10))
                 .foregroundStyle(Color.paper)
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -192,10 +192,10 @@ struct FinalRoundView: View {
 
     // MARK: hero
 
-    private var hero: some View {
+    private func hero(spacious: Bool) -> some View {
         VStack(spacing: 6) {
             Text("FINAL ROUND")
-                .font(.ui(11, weight: .bold))
+                .font(.ui(spacious ? 16 : 11, weight: .bold))
                 .tracking(2.4)
                 .foregroundStyle(Color.gold)
             if let player = game.activePlayer {
@@ -203,24 +203,25 @@ struct FinalRoundView: View {
                 if needs > 0 {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text("\(player.name) needs")
-                            .font(.display(22))
+                            .font(.display(spacious ? 30 : 22))
                             .foregroundStyle(Color.paper)
                         Text(needs.formatted())
-                            .font(.display(36, italic: true))
+                            .font(.display(spacious ? 48 : 36, italic: true))
+                            .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                             .foregroundStyle(Color.gold2)
                         Text("to win")
-                            .font(.display(22))
+                            .font(.display(spacious ? 30 : 22))
                             .foregroundStyle(Color.paper)
                     }
                 } else {
                     Text("Banking wins!")
-                        .font(.display(28))
+                        .font(.display(spacious ? 36 : 28))
                         .foregroundStyle(Color.gold)
                 }
             }
             if let trigger {
                 Text("\(trigger.name) set the bar at \(scoreToBeat.formatted()).")
-                    .font(.ui(12))
+                    .font(.ui(spacious ? 18 : 12))
                     .foregroundStyle(Color.paper.opacity(0.7))
             }
         }
@@ -231,7 +232,7 @@ struct FinalRoundView: View {
     // MARK: current player
 
     @ViewBuilder
-    private var currentPlayerCard: some View {
+    private func currentPlayerCard(spacious: Bool) -> some View {
         if let player = game.activePlayer {
             let pending = game.pendingTurnScore
             let projected = player.bankedScore + pending
@@ -240,27 +241,27 @@ struct FinalRoundView: View {
             HStack(spacing: 12) {
                 AvatarView(name: player.name,
                            colorIndex: player.avatarIndex,
-                           size: 56,
+                           size: spacious ? 68 : 56,
                            active: true,
                            photoData: session.photoData(for: player.id))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(player.name)
-                        .font(.display(28, italic: true))
+                        .font(.display(spacious ? 36 : 28, italic: true))
                         .foregroundStyle(Color.paper)
                     if projected > scoreToBeat && pending > 0 {
                         Text("banking this wins!")
-                            .font(.ui(13, weight: .bold))
+                            .font(.ui(spacious ? 20 : 13, weight: .bold))
                             .foregroundStyle(Color.gold)
                     } else {
                         Text("needs \(needs.formatted()) to win")
-                            .font(.ui(12))
+                            .font(.ui(spacious ? 18 : 12))
                             .foregroundStyle(Color.paper.opacity(0.75))
                     }
                 }
                 Spacer()
                 if projected > scoreToBeat && pending > 0 {
                     Text("WIN")
-                        .font(.mono(11, weight: .bold))
+                        .font(.mono(spacious ? 16 : 11, weight: .bold))
                         .tracking(1.4)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
@@ -298,19 +299,19 @@ struct FinalRoundView: View {
     // MARK: remaining players
 
     @ViewBuilder
-    private var remainingPanel: some View {
+    private func remainingPanel(spacious: Bool) -> some View {
         // Exclude the player currently rolling — they're shown in the hero card above.
         let queue = game.remainingFinalRoundPlayers.filter { $0.id != game.activePlayer?.id }
         if !queue.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Text("STILL TO ROLL")
-                    .font(.ui(10, weight: .bold))
+                    .font(.ui(spacious ? 16 : 10, weight: .bold))
                     .tracking(1.6)
                     .foregroundStyle(Color.paper.opacity(0.55))
                     .padding(.horizontal, 4)
                 VStack(spacing: 0) {
                     ForEach(Array(queue.enumerated()), id: \.element.id) { idx, player in
-                        rowRemaining(player: player, isNext: idx == 0)
+                        rowRemaining(player: player, isNext: idx == 0, spacious: spacious)
                         if idx < queue.count - 1 {
                             Rectangle().fill(Color.paper.opacity(0.08)).frame(height: 0.5)
                         }
@@ -327,21 +328,21 @@ struct FinalRoundView: View {
         }
     }
 
-    private func rowRemaining(player: Player, isNext: Bool) -> some View {
+    private func rowRemaining(player: Player, isNext: Bool, spacious: Bool) -> some View {
         HStack(spacing: 10) {
             AvatarView(name: player.name,
                        colorIndex: player.avatarIndex,
-                       size: 24,
+                       size: spacious ? 36 : 24,
                        active: isNext,
                        photoData: session.photoData(for: player.id))
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
                     Text(player.name)
-                        .font(.ui(13, weight: .semibold))
+                        .font(.ui(spacious ? 20 : 13, weight: .semibold))
                         .foregroundStyle(Color.paper)
                     if isNext {
                         Text("UP NEXT")
-                            .font(.mono(8, weight: .bold))
+                            .font(.mono(spacious ? 14 : 8, weight: .bold))
                             .tracking(0.6)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 2)
@@ -352,7 +353,7 @@ struct FinalRoundView: View {
                 }
                 let needs = scoreToBeat - player.bankedScore + 50
                 Text("needs \(needs.formatted()) to win")
-                    .font(.ui(10))
+                    .font(.ui(spacious ? 17 : 10))
                     .foregroundStyle(Color.paper.opacity(0.65))
             }
             Spacer()
@@ -361,7 +362,7 @@ struct FinalRoundView: View {
         .padding(.vertical, 6)
     }
 
-    private var inviteButton: some View {
+    private func inviteButton(spacious: Bool) -> some View {
         let watching = session.connectedPeerCount > 0
         return Button {
             if session.role == .idle {
@@ -373,15 +374,15 @@ struct FinalRoundView: View {
             HStack(spacing: 5) {
                 if watching {
                     Image(systemName: "person.fill")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.system(size: spacious ? 20 : 10, weight: .semibold))
                     Text("\(session.connectedPeerCount)")
-                        .font(.mono(12, weight: .bold))
+                        .font(.mono(spacious ? 20 : 12, weight: .bold))
                 } else {
                     Image(systemName: "dot.radiowaves.left.and.right")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: spacious ? 22 : 12, weight: .semibold))
                 }
             }
-            .frame(width: watching ? nil : 36, height: 36)
+            .frame(width: watching ? nil : 44, height: 44)
             .padding(.horizontal, watching ? 12 : 0)
             .background(watching ? Color.gold.opacity(0.85) : Color.white.opacity(0.10))
             .foregroundStyle(watching ? Color.walnut : Color.paper)

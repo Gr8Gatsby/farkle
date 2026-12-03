@@ -11,6 +11,8 @@ struct EditActionSheet: View {
     var session: FarkleNetSession? = nil
 
     @State private var entry: String = ""
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    private var spacious: Bool { sizeClass == .regular }
 
     private var player: Player? {
         game.players.first(where: { $0.id == action.playerID })
@@ -25,7 +27,7 @@ struct EditActionSheet: View {
             Capsule().fill(Color.walnut.opacity(0.25)).frame(width: 40, height: 4)
                 .padding(.top, 8)
             Text("EDIT ACTION")
-                .font(.ui(10, weight: .bold))
+                .font(.ui(spacious ? 16 : 10, weight: .bold))
                 .tracking(1.4)
                 .foregroundStyle(Color.ink3)
                 .padding(.top, 12)
@@ -34,14 +36,14 @@ struct EditActionSheet: View {
                 HStack(spacing: 10) {
                     AvatarView(name: player.name,
                                colorIndex: player.avatarIndex,
-                               size: 36,
+                               size: spacious ? 44 : 36,
                                photoData: session?.photoData(for: player.id))
                     VStack(alignment: .leading, spacing: 1) {
                         Text(player.name)
-                            .font(.ui(15, weight: .semibold))
+                            .font(.ui(spacious ? 22 : 15, weight: .semibold))
                             .foregroundStyle(Color.ink)
                         Text(actionDescription)
-                            .font(.ui(12))
+                            .font(.ui(spacious ? 17 : 12))
                             .foregroundStyle(Color.ink3)
                     }
                     Spacer()
@@ -53,10 +55,11 @@ struct EditActionSheet: View {
             if action.kind == .bank {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text("+")
-                        .font(.display(28))
+                        .font(.display(spacious ? 36 : 28))
                         .foregroundStyle(Color.ink3)
                     Text(value == 0 ? "0" : value.formatted())
-                        .font(.display(48))
+                        .font(.display(spacious ? 60 : 48))
+                        .lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundStyle(Color.ink)
                 }
                 .frame(maxWidth: .infinity)
@@ -67,7 +70,7 @@ struct EditActionSheet: View {
                     .padding(.top, 8)
             } else {
                 Text("This action can't be edited, but it can be undone.")
-                    .font(.ui(13))
+                    .font(.ui(spacious ? 18 : 13))
                     .foregroundStyle(Color.ink3)
                     .padding(.horizontal, 24)
                     .padding(.top, 14)
@@ -77,24 +80,24 @@ struct EditActionSheet: View {
             HStack(spacing: 10) {
                 Button("Cancel") { onCancel() }
                     .frame(maxWidth: .infinity)
-                    .frame(height: 48)
+                    .frame(height: spacious ? 56 : 48)
                     .foregroundStyle(Color.ink)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .stroke(Color.walnut.opacity(0.25), lineWidth: 1.5)
                     )
-                    .font(.ui(14, weight: .semibold))
+                    .font(.ui(spacious ? 18 : 14, weight: .semibold))
                 Button {
                     onUndo()
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "arrow.uturn.backward")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.system(size: spacious ? 20 : 12, weight: .semibold))
                         Text("Undo")
                     }
                     .frame(maxWidth: .infinity)
-                    .frame(height: 48)
+                    .frame(height: spacious ? 56 : 48)
                     .background(Color.crimson.opacity(0.10))
                     .foregroundStyle(Color.crimson)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -102,14 +105,14 @@ struct EditActionSheet: View {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .stroke(Color.crimson.opacity(0.25), lineWidth: 1)
                     )
-                    .font(.ui(14, weight: .semibold))
+                    .font(.ui(spacious ? 18 : 14, weight: .semibold))
                 }
                 .buttonStyle(.plain)
                 if action.kind == .bank {
                     Button {
                         onSave(value)
-                    } label: { Text("Save") }
-                    .buttonStyle(WalnutButtonStyle(size: .regular, fullWidth: true))
+                    } label: { Text("Save").font(.ui(spacious ? 18 : 15, weight: .semibold)) }
+                    .buttonStyle(WalnutButtonStyle(size: spacious ? .large : .regular, fullWidth: true))
                     .disabled(!canSave)
                     .opacity(canSave ? 1 : 0.45)
                 }
@@ -149,10 +152,10 @@ struct EditActionSheet: View {
                     }
                 } label: {
                     Text(key)
-                        .font(.mono(22, weight: .semibold))
+                        .font(.mono(spacious ? 28 : 22, weight: .semibold))
                         .foregroundStyle(Color.ink)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 46)
+                        .frame(height: spacious ? 56 : 46)
                         .background(Color.paperSurface)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .overlay(

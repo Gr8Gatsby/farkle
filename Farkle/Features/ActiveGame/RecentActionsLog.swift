@@ -26,9 +26,8 @@ struct RecentActionsLog: View {
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("Recent turns").font(.ui(spacious ? 16 : 12, weight: .semibold)).foregroundStyle(Color.ink3)
+                    Text("Recent turns").font(.ui(spacious ? 18 : 12, weight: .semibold)).foregroundStyle(Color.ink2)
                     Spacer()
-
                 }
                 .padding(.horizontal, 4)
 
@@ -46,47 +45,59 @@ struct RecentActionsLog: View {
         return Button {
             if let action = game.actions.first(where: { $0.id == entry.id }) { onTap(action) }
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: spacious ? 14 : 10) {
                 AvatarView(name: player?.name ?? "?",
                            colorIndex: player?.avatarIndex ?? 0,
-                           size: spacious ? 30 : 20,
+                           size: spacious ? 36 : 20,
                            photoData: player.flatMap { session?.photoData(for: $0.id) })
-                HStack(spacing: 4) {
-                    Text(player?.name ?? "—")
-                        .font(.ui(spacious ? 17 : 12, weight: .semibold))
-                        .foregroundStyle(Color.ink)
-                    Group {
-                        switch entry.kind {
-                        case .bank:
-                            HStack(spacing: 4) {
-                                Text(spacious ? "" : "banked")
-                                Text("+\(entry.amount.formatted())")
-                                    .font(.mono(spacious ? 19 : 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
-                                    .foregroundStyle(Color.walnut)
-                                if entry.hotDice {
-                                    Image(systemName: "flame.fill")
-                                        .font(.system(size: 10))
-                                        .foregroundStyle(Color.gold)
-                                }
-                            }
-                        case .bust:
-                            HStack(spacing: 4) {
-                                Text("busted")
-                                Text("(Farkle)").foregroundStyle(Color.crimson)
-                            }
-                        case .startFinalRound:
-                            Text("triggered final round").foregroundStyle(Color.crimson)
-                        case .endGame:
-                            Text("won the game").foregroundStyle(Color.gold)
-                        }
+                if spacious {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(player?.name ?? "—")
+                            .font(.ui(20, weight: .semibold)).foregroundStyle(Color.ink)
+                            .lineLimit(1)
+                        Text(timeAgo(entry.timestamp))
+                            .font(.ui(16)).foregroundStyle(Color.ink2).lineLimit(1)
                     }
-                    .font(.ui(spacious ? 16 : 12))
-                    .foregroundStyle(Color.ink2)
+                    Spacer(minLength: 8)
+                    turnValue(entry)
+                } else {
+                    HStack(spacing: 4) {
+                        Text(player?.name ?? "—")
+                            .font(.ui(12, weight: .semibold))
+                            .foregroundStyle(Color.ink)
+                        Group {
+                            switch entry.kind {
+                            case .bank:
+                                HStack(spacing: 4) {
+                                    Text("banked")
+                                    Text("+\(entry.amount.formatted())")
+                                        .font(.mono(12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                                        .foregroundStyle(Color.walnut)
+                                    if entry.hotDice {
+                                        Image(systemName: "flame.fill")
+                                            .font(.system(size: 10))
+                                            .foregroundStyle(Color.gold)
+                                    }
+                                }
+                            case .bust:
+                                HStack(spacing: 4) {
+                                    Text("busted")
+                                    Text("(Farkle)").foregroundStyle(Color.crimson)
+                                }
+                            case .startFinalRound:
+                                Text("triggered final round").foregroundStyle(Color.crimson)
+                            case .endGame:
+                                Text("won the game").foregroundStyle(Color.gold)
+                            }
+                        }
+                        .font(.ui(12))
+                        .foregroundStyle(Color.ink2)
+                    }
+                    Spacer()
+                    Text(timeAgo(entry.timestamp))
+                        .font(.mono(10))
+                        .foregroundStyle(Color.ink3.opacity(0.7))
                 }
-                Spacer()
-                Text(timeAgo(entry.timestamp))
-                    .font(.mono(10))
-                    .foregroundStyle(Color.ink3.opacity(0.7))
                 Image(systemName: "square.and.pencil")
                     .font(.system(size: spacious ? 26 : 20, weight: .medium))
                     .frame(width: 44, height: 44)
@@ -104,6 +115,27 @@ struct RecentActionsLog: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Edit scoring entry: \(player?.name ?? "Player") \(entry.kind == .bust ? "busted" : "banked \(entry.amount)")")
         .accessibilityAction(named: "Edit or undo this action") { if let action = game.actions.first(where: { $0.id == entry.id }) { onTap(action) } }
+    }
+
+    @ViewBuilder
+    private func turnValue(_ entry: RecentTurn) -> some View {
+        switch entry.kind {
+        case .bank:
+            HStack(spacing: 6) {
+                Text("+\(entry.amount.formatted())")
+                    .font(.mono(24, weight: .bold)).foregroundStyle(Color.walnut)
+                    .lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                if entry.hotDice {
+                    Image(systemName: "flame.fill").font(.system(size: 18)).foregroundStyle(Color.gold)
+                }
+            }
+        case .bust:
+            Text("Farkle").font(.ui(20, weight: .semibold)).foregroundStyle(Color.crimson)
+        case .startFinalRound:
+            Text("Final round").font(.ui(18, weight: .semibold)).foregroundStyle(Color.crimson)
+        case .endGame:
+            Text("Winner").font(.ui(20, weight: .semibold)).foregroundStyle(Color.walnut)
+        }
     }
 
     private func timeAgo(_ date: Date) -> String {

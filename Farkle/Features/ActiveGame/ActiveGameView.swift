@@ -65,7 +65,7 @@ struct ActiveGameView: View {
                         workspace(spacious: geometry.size.width >= 740)
                             .overlay(alignment: .bottom) {
                                 if let toast {
-                                    bankToast(toast)
+                                    bankToast(toast, spacious: geometry.size.width >= 740)
                                         .padding(.horizontal, 24)
                                         .padding(.bottom, 12)
                                         .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -197,19 +197,19 @@ struct ActiveGameView: View {
             }.accessibilityLabel("Leave game")
             VStack(alignment: .leading, spacing: 2) {
                 Text(game.activePlayer?.name ?? "Farkle")
-                    .font(.display(spacious ? 30 : 24, italic: true))
+                    .font(.display(spacious ? 34 : 24, italic: true))
                     .lineLimit(1).minimumScaleFactor(0.7)
                 Text(redoHistory.canRedo(game.id) && !spacious ? "R\(game.currentRound) · \(game.targetScore.formatted())" : "ROUND \(game.currentRound) · TARGET \(game.targetScore.formatted())")
-                    .font(.mono(spacious ? 13 : 10)).foregroundStyle(Color.ink3)
+                    .font(.mono(spacious ? 16 : 10)).foregroundStyle(Color.ink2)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }.frame(maxWidth: .infinity, alignment: .leading)
             if wide {
                 Button { scoringDiceVisible.toggle() } label: {
                     Label("Scoring Dice", systemImage: "sidebar.right")
-                        .font(.ui(17, weight: .semibold)).frame(minHeight: 44)
+                        .font(.ui(20, weight: .semibold)).frame(minHeight: 44)
                 }.accessibilityValue(scoringDiceVisible ? "Open" : "Closed")
             }
-            viewersButton
+            viewersButton(spacious: spacious)
             if redoHistory.canRedo(game.id) {
                 Button { redoLastTurn() } label: {
                     Image(systemName: "arrow.uturn.forward").frame(width: 44, height: 44)
@@ -221,6 +221,7 @@ struct ActiveGameView: View {
             .accessibilityLabel("Undo last turn")
             .disabled(game.actions.isEmpty)
         }
+        .font(.system(size: spacious ? 22 : 17))
         .buttonStyle(.plain).foregroundStyle(Color.ink)
         .padding(.horizontal, 12).padding(.vertical, 6)
     }
@@ -271,13 +272,13 @@ struct ActiveGameView: View {
         withAnimation { toast = BankToast(playerID: player.id, amount: amount) }
     }
 
-    private func bankToast(_ toast: BankToast) -> some View {
+    private func bankToast(_ toast: BankToast, spacious: Bool) -> some View {
         let name = game.players.first(where: { $0.id == toast.playerID })?.name ?? "Player"
         return HStack(spacing: 10) {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(Color.felt)
             Text("\(name) banked \(toast.amount.formatted())")
-                .font(.ui(13, weight: .semibold))
+                .font(.ui(spacious ? 20 : 13, weight: .semibold))
                 .foregroundStyle(Color.ink)
             Spacer()
             Button {
@@ -285,8 +286,9 @@ struct ActiveGameView: View {
                 withAnimation { self.toast = nil }
             } label: {
                 Text("Undo")
-                    .font(.ui(13, weight: .bold))
+                    .font(.ui(spacious ? 20 : 13, weight: .bold))
                     .foregroundStyle(Color.walnut)
+                    .frame(minHeight: 44)
             }
             .accessibilityLabel("Undo bank")
         }
@@ -308,7 +310,7 @@ struct ActiveGameView: View {
     /// otherwise just an unobtrusive icon so the room code doesn't compete
     /// with the turn for attention.
     @ViewBuilder
-    private var viewersButton: some View {
+    private func viewersButton(spacious: Bool) -> some View {
         let watching = netSession.connectedPeerCount > 0
         Button {
             startHostingIfNeeded()
@@ -317,12 +319,12 @@ struct ActiveGameView: View {
             HStack(spacing: 5) {
                 if watching {
                     Image(systemName: "person.fill")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.system(size: spacious ? 20 : 10, weight: .semibold))
                     Text("\(netSession.connectedPeerCount)")
-                        .font(.mono(12, weight: .bold))
+                        .font(.mono(spacious ? 20 : 12, weight: .bold))
                 } else {
                     Image(systemName: "eye")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: spacious ? 22 : 12, weight: .semibold))
                 }
             }
             .frame(width: watching ? nil : 44, height: 44)
