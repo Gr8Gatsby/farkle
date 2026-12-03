@@ -113,8 +113,9 @@ object GameEngine {
     fun clearPending(game: Game): Game = game.copy(pendingTurnScore = 0, pendingRollCount = 0)
 
     fun undoLast(game: Game): Game {
-        val last = game.orderedActions.lastOrNull() ?: return game
-        return undoThrough(game, last.orderIndex)
+        // Undo the whole turn, including final-round/end-game markers it created.
+        val turn = game.orderedActions.lastOrNull { it.kind == ActionKind.BANK || it.kind == ActionKind.BUST } ?: return game
+        return undoThrough(game, turn.orderIndex).copy(pendingTurnScore = if (turn.kind == ActionKind.BANK) turn.amount else turn.pendingTurnAtAction)
     }
 
     fun undo(game: Game, actionId: String): Game {

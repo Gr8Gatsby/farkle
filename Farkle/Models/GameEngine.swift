@@ -86,8 +86,13 @@ struct GameEngine {
     /// Undo the most recent action. Returns true if something was undone.
     @discardableResult
     func undoLast() -> Bool {
-        guard let last = game.orderedActions.last else { return false }
-        return undo(through: last.orderIndex)
+        // Final-round and end-game markers belong to the bank/bust that created them.
+        guard let turn = game.orderedActions.last(where: { $0.kind == .bank || $0.kind == .bust }) else { return false }
+        let pending = turn.kind == .bank ? turn.amount : turn.pendingTurnAtAction
+        guard undo(through: turn.orderIndex) else { return false }
+        game.pendingTurnScore = pending
+        save()
+        return true
     }
 
     /// Undo the specific action by id, plus everything after it.

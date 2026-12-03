@@ -146,6 +146,7 @@ class GameFlowTest {
         assertEquals(0, g.orderedPlayers[0].bankedScore)
         assertEquals("Maya", g.activePlayer?.name)
         assertTrue(g.actions.isEmpty())
+        assertEquals(500, g.pendingTurnScore)
     }
 
     @Test fun undoFromGameOver_restoresActiveGame() {
@@ -156,4 +157,19 @@ class GameFlowTest {
         g = GameEngine.undoLast(g)
         assertNull(g.endedAt)
     }
+    @Test fun undoRestoresFarkledPointsAndFinalRoundState() {
+        var g = makeGame(target = 1000)
+        g = GameEngine.addToPending(g, 1000); g = GameEngine.bank(g)
+        g = GameEngine.addToPending(g, 350); g = GameEngine.bust(g)
+        assertNotNull(g.endedAt)
+        g = GameEngine.undoLast(g)
+        assertNull(g.endedAt)
+        assertEquals(1, g.finalRoundTurnsRemaining)
+        assertEquals(350, g.pendingTurnScore)
+        g = GameEngine.undoLast(g)
+        assertNull(g.finalRoundTriggeredByPlayerId)
+        assertEquals(1000, g.pendingTurnScore)
+        assertEquals("Maya", g.activePlayer?.name)
+    }
+
 }
