@@ -1,5 +1,6 @@
 package com.feltandbone.farkle.ui
 
+import com.feltandbone.farkle.ui.theme.uiSp
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -38,7 +40,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.feltandbone.farkle.model.Game
 import com.feltandbone.farkle.ui.components.Avatar
@@ -46,7 +47,6 @@ import com.feltandbone.farkle.ui.components.Caption
 import com.feltandbone.farkle.ui.components.DisplayTitle
 import com.feltandbone.farkle.ui.components.Eyebrow
 import com.feltandbone.farkle.ui.components.Pill
-import com.feltandbone.farkle.ui.components.SecondaryButton
 import com.feltandbone.farkle.ui.components.grouped
 import com.feltandbone.farkle.ui.screens.HistoryScreen
 import com.feltandbone.farkle.ui.screens.HomeScreen
@@ -69,7 +69,7 @@ import com.feltandbone.farkle.ui.theme.Walnut
 fun FarkleApp() {
     val vm: AppViewModel = viewModel()
     Box(Modifier.fillMaxSize().background(if (vm.activeGame?.isInFinalRound == true && vm.screen == Screen.ActiveGame) com.feltandbone.farkle.ui.theme.Felt else Paper), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.widthIn(max = 840.dp).fillMaxSize()) { FarkleContent(vm) }
+        Box(Modifier.widthIn(max = if (vm.screen == Screen.ActiveGame && vm.activeGame?.isInProgress == true) 1280.dp else 840.dp).fillMaxSize()) { FarkleContent(vm) }
     }
 }
 
@@ -168,8 +168,8 @@ private fun androidx.compose.foundation.layout.RowScope.tabItem(vm: AppViewModel
     NavigationBarItem(
         selected = vm.tab == tab,
         onClick = { vm.goTab(tab) },
-        icon = { Icon(icon, contentDescription = label) },
-        label = { Text(label, fontFamily = PlexSans, fontSize = 11.sp) },
+        icon = { Icon(icon, contentDescription = label, modifier = Modifier.size(if (com.feltandbone.farkle.ui.theme.LocalInterfaceLayout.current.isTablet) 26.dp else 24.dp)) },
+        label = { Text(label, fontFamily = PlexSans, fontSize = 11.uiSp) },
         colors = NavigationBarItemDefaults.colors(
             selectedIconColor = Walnut,
             selectedTextColor = Walnut,

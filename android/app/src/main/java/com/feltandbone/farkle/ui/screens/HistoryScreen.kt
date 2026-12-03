@@ -1,5 +1,6 @@
 package com.feltandbone.farkle.ui.screens
 
+import com.feltandbone.farkle.ui.theme.uiSp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -32,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.feltandbone.farkle.model.Game
 import com.feltandbone.farkle.ui.components.Avatar
 import com.feltandbone.farkle.ui.components.Caption
@@ -44,7 +44,6 @@ import com.feltandbone.farkle.ui.components.grouped
 import com.feltandbone.farkle.ui.theme.Crimson
 import com.feltandbone.farkle.ui.theme.Ink
 import com.feltandbone.farkle.ui.theme.Ink2
-import com.feltandbone.farkle.ui.theme.Ink3
 import com.feltandbone.farkle.ui.theme.JetBrainsMono
 import com.feltandbone.farkle.ui.theme.Paper
 import com.feltandbone.farkle.ui.theme.Paper2
@@ -169,7 +168,7 @@ private fun HeaderStat(value: String, label: String) {
             color = Ink,
             fontFamily = JetBrainsMono,
             fontWeight = FontWeight.Bold,
-            fontSize = 24.sp,
+            fontSize = 24.uiSp,
         )
         Spacer(Modifier.height(4.dp))
         Caption(label)
@@ -192,7 +191,7 @@ private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
             color = if (selected) Paper else Ink2,
             fontFamily = PlexSans,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
+            fontSize = 13.uiSp,
         )
     }
 }
@@ -219,7 +218,7 @@ private fun GameRow(game: Game, onClick: () -> Unit) {
                 color = Ink,
                 fontFamily = PlexSans,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 17.sp,
+                fontSize = 17.uiSp,
                 modifier = Modifier.weight(1f),
             )
             game.endedAt?.let {
@@ -257,7 +256,7 @@ private fun GameRow(game: Game, onClick: () -> Unit) {
                     color = Crimson,
                     fontFamily = PlexSans,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp,
+                    fontSize = 14.uiSp,
                 )
             }
         }

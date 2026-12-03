@@ -52,10 +52,10 @@ fun ScoreHelperSheet(rules: HouseRules, onClear: () -> Unit = {}, modifier: Modi
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(Modifier.weight(1f)) {
-                                ScoringDice(combo.groups)
+                                ScoringDice(combo.groups, if (LocalInterfaceLayout.current.isTablet) 36.dp else 22.dp)
                                 combo.caption?.let { Spacer(Modifier.height(5.dp)); Caption(it) }
                             }
-                            FittingScoreText(combo.points.grouped(), 15.sp, Walnut, Modifier.width(70.dp))
+                            FittingScoreText(combo.points.grouped(), if (LocalInterfaceLayout.current.isTablet) 24.sp else 15.sp, Walnut, Modifier.width(if (LocalInterfaceLayout.current.isTablet) 110.dp else 70.dp))
                             Text(if (count > 0) "$count" else "+", color = Walnut, modifier = Modifier.padding(start = 8.dp))
                         }
                         Spacer(Modifier.height(4.dp))

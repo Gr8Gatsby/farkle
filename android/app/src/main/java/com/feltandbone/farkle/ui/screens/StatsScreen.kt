@@ -1,5 +1,6 @@
 package com.feltandbone.farkle.ui.screens
 
+import com.feltandbone.farkle.ui.theme.uiSp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -27,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.feltandbone.farkle.model.Game
 import com.feltandbone.farkle.model.Player
 import com.feltandbone.farkle.ui.components.Avatar
@@ -187,7 +187,7 @@ private fun NameChip(name: String, selected: Boolean, onClick: () -> Unit) {
             color = if (selected) Paper else Ink2,
             fontFamily = PlexSans,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
+            fontSize = 13.uiSp,
         )
     }
 }
@@ -206,7 +206,7 @@ private fun StatCard(value: String, label: String, modifier: Modifier = Modifier
             color = Ink,
             fontFamily = JetBrainsMono,
             fontWeight = FontWeight.Bold,
-            fontSize = 28.sp,
+            fontSize = 28.uiSp,
         )
         Spacer(Modifier.height(2.dp))
         Caption(label)

@@ -1,5 +1,6 @@
 package com.feltandbone.farkle.ui.screens
 
+import com.feltandbone.farkle.ui.theme.uiSp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -45,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.feltandbone.farkle.model.HouseRules
 import com.feltandbone.farkle.model.Player
-import com.feltandbone.farkle.ui.components.Caption
 import com.feltandbone.farkle.ui.components.DisplayTitle
 import com.feltandbone.farkle.ui.components.Eyebrow
 import com.feltandbone.farkle.ui.components.PrimaryButton
@@ -203,7 +204,7 @@ private fun PlayerRow(seat: Seat, showDelete: Boolean, onName: (String) -> Unit,
                 Icons.Filled.Close,
                 contentDescription = "Remove player",
                 tint = Ink3,
-                modifier = Modifier.clickable { onDelete() }.padding(6.dp),
+                modifier = Modifier.size(48.dp).clickable { onDelete() }.padding(10.dp),
             )
         }
     }
@@ -216,7 +217,7 @@ private fun TargetChip(label: String, selected: Boolean, modifier: Modifier = Mo
             .clip(RoundedCornerShape(12.dp))
             .background(if (selected) Walnut else Paper2)
             .clickable { onClick() }
-            .padding(vertical = 14.dp),
+            .heightIn(min = 56.dp).padding(vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -224,7 +225,7 @@ private fun TargetChip(label: String, selected: Boolean, modifier: Modifier = Mo
             color = if (selected) WalnutInk else Ink,
             fontFamily = PlexSans,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 15.sp,
+            fontSize = 15.uiSp, maxLines = 1, softWrap = false,
         )
     }
 }
@@ -240,10 +241,10 @@ private fun RuleSwitch(label: String, checked: Boolean, groups: List<List<Int>>,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            if (groups.isNotEmpty()) com.feltandbone.farkle.ui.components.ScoringDice(groups, 19.dp)
-            Text(label, color = Ink, fontFamily = PlexSans, fontSize = 11.sp)
+            if (groups.isNotEmpty()) com.feltandbone.farkle.ui.components.ScoringDice(groups, if (com.feltandbone.farkle.ui.theme.LocalInterfaceLayout.current.isTablet) 30.dp else 19.dp)
+            Text(label, color = Ink, fontFamily = PlexSans, fontSize = 11.uiSp)
         }
-        com.feltandbone.farkle.ui.components.FittingScoreText(points.grouped(), 13.sp, Walnut, Modifier.width(58.dp))
+        com.feltandbone.farkle.ui.components.FittingScoreText(points.grouped(), if (com.feltandbone.farkle.ui.theme.LocalInterfaceLayout.current.isTablet) 22.sp else 13.sp, Walnut, Modifier.width(if (com.feltandbone.farkle.ui.theme.LocalInterfaceLayout.current.isTablet) 100.dp else 58.dp))
         Switch(
             modifier = Modifier.semantics { contentDescription = "$label, $points points" },
             checked = checked,

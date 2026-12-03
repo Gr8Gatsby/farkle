@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Farkle</string>
+    <!-- Set the real Google Play listing when Android is published. No automatic review modal. -->
+    <string name="review_listing_url" translatable="false"></string>
 </resources>

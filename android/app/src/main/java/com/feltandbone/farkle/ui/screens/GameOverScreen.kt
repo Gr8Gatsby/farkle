@@ -1,5 +1,6 @@
 package com.feltandbone.farkle.ui.screens
 
+import com.feltandbone.farkle.ui.theme.uiSp
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -31,9 +32,7 @@ import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -41,17 +40,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.feltandbone.farkle.ui.AppViewModel
-import com.feltandbone.farkle.ui.WinCard
 import com.feltandbone.farkle.ui.components.Avatar
-import com.feltandbone.farkle.ui.components.Caption
 import com.feltandbone.farkle.ui.components.Eyebrow
 import com.feltandbone.farkle.ui.components.Pill
 import com.feltandbone.farkle.ui.components.PrimaryButton
@@ -71,7 +65,6 @@ import com.feltandbone.farkle.ui.theme.PaperSurface
 import com.feltandbone.farkle.ui.theme.PlexSans
 import com.feltandbone.farkle.ui.theme.Walnut
 import com.feltandbone.farkle.ui.theme.Crimson
-import kotlin.math.abs
 
 @Composable
 fun GameOverScreen(vm: AppViewModel) {
@@ -80,17 +73,6 @@ fun GameOverScreen(vm: AppViewModel) {
     val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 650
     val winner = game.winner
 
-    // Count-up score animation.
-    var shown by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(game.id) {
-        val target = (winner?.bankedScore ?: 0).toFloat()
-        val steps = 40
-        repeat(steps) { i ->
-            shown = target * ((i + 1f) / steps)
-            kotlinx.coroutines.delay(35)
-        }
-        shown = target
-    }
 
     Box(Modifier.fillMaxSize().background(Paper)) {
         Confetti(Modifier.fillMaxSize())
@@ -134,8 +116,8 @@ fun GameOverScreen(vm: AppViewModel) {
                 Eyebrow(game.name, modifier = Modifier.fillMaxWidth(), color = Walnut)
                 Spacer(Modifier.height(6.dp))
                 Text("${firstName(winner?.name ?: "")} wins.", color = Walnut, fontFamily = InstrumentSerif,
-                    fontStyle = FontStyle.Italic, fontSize = 44.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                com.feltandbone.farkle.ui.components.FittingScoreText(shown.toInt().grouped(), 48.sp, Ink,
+                    fontStyle = FontStyle.Italic, fontSize = 44.uiSp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                com.feltandbone.farkle.ui.components.CountingNumber(winner?.bankedScore ?: 0, 48.uiSp, Ink, countFromZeroOnAppear = true, modifier =
                     Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
 
                 Spacer(Modifier.height(20.dp))
@@ -178,6 +160,7 @@ fun GameOverScreen(vm: AppViewModel) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                 PrimaryButton("Share the win") { showShare = true }
                 SecondaryButton("Rematch", color = Felt) { vm.rematch() }
+                ReviewInvitation()
             }
         }
     }

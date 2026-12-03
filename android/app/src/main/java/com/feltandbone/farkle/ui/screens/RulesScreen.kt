@@ -26,10 +26,10 @@ fun RulesScreen(rules: HouseRules, modifier: Modifier = Modifier) {
             rows.forEach { combo ->
                 Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "${combo.label}, ${combo.points} points" }, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        ScoringDice(combo.groups)
+                        ScoringDice(combo.groups, if (LocalInterfaceLayout.current.isTablet) 36.dp else 22.dp)
                         combo.caption?.let { Spacer(Modifier.height(5.dp)); Caption(it) }
                     }
-                    FittingScoreText(combo.points.grouped(), 15.sp, Walnut, Modifier.width(75.dp))
+                    FittingScoreText(combo.points.grouped(), if (LocalInterfaceLayout.current.isTablet) 24.sp else 15.sp, Walnut, Modifier.width(if (LocalInterfaceLayout.current.isTablet) 110.dp else 75.dp))
                 }
                 HorizontalDivider(color = Walnut.copy(alpha = 0.12f))
             }

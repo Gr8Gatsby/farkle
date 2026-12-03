@@ -1,11 +1,14 @@
 package com.feltandbone.farkle.ui.components
 
+import com.feltandbone.farkle.ui.theme.uiSp
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -36,6 +39,7 @@ import com.feltandbone.farkle.ui.theme.PlexSans
 import com.feltandbone.farkle.ui.theme.Walnut
 import com.feltandbone.farkle.ui.theme.WalnutInk
 import com.feltandbone.farkle.ui.theme.WalnutShadow
+import com.feltandbone.farkle.ui.theme.LocalInterfaceLayout
 
 /** Chunky tactile primary CTA — walnut fill, deep drop shadow. Parity with iOS primary buttons. */
 @Composable
@@ -46,8 +50,10 @@ fun PrimaryButton(
     color: Color = Walnut,
     foreground: Color = WalnutInk,
     subtext: String? = null,
+    inlineSubtext: Boolean = false,
     onClick: () -> Unit,
 ) {
+    val tablet = LocalInterfaceLayout.current.isTablet
     val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = modifier
@@ -57,15 +63,20 @@ fun PrimaryButton(
             .clip(shape)
             .background(color)
             .clickable(enabled = enabled) { onClick() }
-            .heightIn(min = 58.dp)
+            .heightIn(min = if (tablet) 64.dp else 58.dp)
             .padding(horizontal = 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            FittingScoreText(label, 18.sp, foreground, Modifier.fillMaxWidth(), fontFamily = PlexSans,
+        if (tablet && subtext != null && inlineSubtext) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FittingScoreText(label, 26.sp, foreground, Modifier.weight(1f), fontFamily = PlexSans)
+                FittingScoreText(subtext, 22.sp, foreground, Modifier.weight(1f), textAlign = TextAlign.End)
+            }
+        } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            FittingScoreText(label, 18.uiSp, foreground, Modifier.fillMaxWidth(), fontFamily = PlexSans,
                 fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
             if (subtext != null) {
-                FittingScoreText(subtext, 12.sp, foreground.copy(alpha = 0.8f), Modifier.fillMaxWidth(),
+                FittingScoreText(subtext, 12.uiSp, foreground.copy(alpha = 0.8f), Modifier.fillMaxWidth(),
                     fontFamily = PlexSans, fontWeight = FontWeight.Normal, textAlign = TextAlign.Center)
             }
         }
@@ -79,6 +90,8 @@ fun SecondaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     color: Color = Walnut,
+    large: Boolean = false,
+    tonal: Boolean = false,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(16.dp)
@@ -87,14 +100,14 @@ fun SecondaryButton(
             .fillMaxWidth()
             .alpha(if (enabled) 1f else 0.45f)
             .clip(shape)
-            .background(PaperSurface)
-            .border(BorderStroke(1.5.dp, color), shape)
+            .background(if (tonal) color.copy(alpha = 0.1f) else PaperSurface)
+            .border(BorderStroke(1.5.dp, if (tonal) Color.Transparent else color), shape)
             .clickable(enabled = enabled) { onClick() }
-            .heightIn(min = 52.dp)
+            .heightIn(min = if (large) 64.dp else if (LocalInterfaceLayout.current.isTablet) 56.dp else 52.dp)
             .padding(horizontal = 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = color, fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        Text(label, color = color, fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = if (large) 24.sp else 16.uiSp, maxLines = 1)
     }
 }
 
@@ -121,11 +134,11 @@ fun ValueChip(
             .background(bg)
             .then(if (accent) Modifier else Modifier.border(BorderStroke(1.dp, Walnut.copy(alpha = 0.20f)), shape))
             .clickable { onClick() }
-            .heightIn(min = 48.dp)
+            .heightIn(min = if (LocalInterfaceLayout.current.isTablet) 60.dp else 48.dp)
             .padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        FittingScoreText(label, color = fg, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, textAlign = TextAlign.Center)
+        FittingScoreText(label, color = fg, fontWeight = FontWeight.SemiBold, fontSize = if (LocalInterfaceLayout.current.isTablet) 24.sp else 16.sp, textAlign = TextAlign.Center)
     }
 }
 
@@ -185,7 +198,7 @@ fun Pill(
             color = foreground,
             fontFamily = PlexSans,
             fontWeight = FontWeight.Bold,
-            fontSize = 11.sp,
+            fontSize = 11.uiSp,
             letterSpacing = 1.sp,
         )
     }
@@ -205,13 +218,13 @@ fun DisplayTitle(
         color = color,
         fontFamily = InstrumentSerif,
         fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
-        fontSize = size.sp,
+        fontSize = LocalInterfaceLayout.current.text(size).sp,
     )
 }
 
 @Composable
 fun Caption(text: String, modifier: Modifier = Modifier, color: Color = Ink3) {
-    Text(text, modifier = modifier, color = color, fontFamily = PlexSans, fontSize = 13.sp)
+    Text(text, modifier = modifier, color = color, fontFamily = PlexSans, fontSize = 13.uiSp)
 }
 
 @Composable
@@ -222,7 +235,7 @@ fun Eyebrow(text: String, modifier: Modifier = Modifier, color: Color = Ink2) {
         color = color,
         fontFamily = JetBrainsMono,
         fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
+        fontSize = 12.uiSp,
         letterSpacing = 2.sp,
     )
 }

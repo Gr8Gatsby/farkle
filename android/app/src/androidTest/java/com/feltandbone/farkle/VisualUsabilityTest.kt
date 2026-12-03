@@ -1,17 +1,14 @@
 package com.feltandbone.farkle
 
-import android.app.Application
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.feltandbone.farkle.model.HouseRules
 import com.feltandbone.farkle.ui.AppViewModel
@@ -27,7 +24,7 @@ class VisualUsabilityTest {
     @get:Rule val compose = createComposeRule()
 
     @Test fun scoringAndVisualJourneysRemainUsable() {
-        val app = ApplicationProvider.getApplicationContext<Application>()
+        val app = fixtureApplication()
         val names = listOf("Maya", "Jules", "Camille", "Alexandria Catherine", "Sofia", "Leo", "Ava", "Max")
         val players = names.mapIndexed { i, name -> com.feltandbone.farkle.model.Player(name = name, avatarIndex = i, orderIndex = i, bankedScore = 4500 - i * 350) }
         val actions = players.mapIndexed { i, player -> com.feltandbone.farkle.model.ActionLogEntry(playerId = player.id, kind = com.feltandbone.farkle.model.ActionKind.BANK, amount = player.bankedScore, timestamp = System.currentTimeMillis(), orderIndex = i, roundNumber = 1, pendingTurnAtAction = player.bankedScore) }
@@ -38,7 +35,7 @@ class VisualUsabilityTest {
         compose.setContent {
             FarkleTheme {
                 Box(Modifier.fillMaxSize().background(Paper), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = 840.dp).fillMaxSize()) {
+                    Box(Modifier.widthIn(max = if (surface == "play") 1280.dp else 840.dp).fillMaxSize()) {
                         when (surface) {
                             "play" -> ActiveGameScreen(vm)
                             "home" -> HomeScreen(vm.activeGame, emptyList(), {}, {}, {}, {}, Modifier.statusBarsPadding().navigationBarsPadding())
@@ -68,12 +65,13 @@ class VisualUsabilityTest {
         compose.onNodeWithContentDescription("Redo last undo").assertDoesNotExist()
         compose.runOnIdle { vm.setPending(700) }
         compose.onNodeWithText("Farkle").performClick()
-        compose.onNodeWithText("Farkle →").performClick()
+        compose.onNodeWithContentDescription("Confirm Farkle").performClick()
         compose.runOnIdle { assertEquals(0, vm.activeGame!!.pendingTurnScore); assertEquals(4500, vm.activeGame!!.players[0].bankedScore) }
         compose.onNodeWithContentDescription("Undo last turn").performClick()
         compose.onNodeWithContentDescription("Scoring guide").performClick()
         compose.onNodeWithContentDescription("Add Three 1s, 300 points. Selected 0 times").performClick()
         compose.onNodeWithContentDescription("Add Single five, 50 points. Selected 0 times").performClick()
+        compose.onNodeWithContentDescription("Add Four and a pair, 1500 points. Selected 0 times").performScrollTo().assertIsDisplayed()
         capture("guide-selected")
         compose.onNodeWithText("Add +350").performClick()
         compose.runOnIdle { assertEquals(1050, vm.activeGame!!.pendingTurnScore) }
