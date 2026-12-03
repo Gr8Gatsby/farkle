@@ -25,14 +25,15 @@ fun PendingTurnCard(
     modifier: Modifier = Modifier, onGuide: (() -> Unit)? = null, onBank: (() -> Unit)? = null,
 ) {
     var custom by remember { mutableStateOf(false) }
+    val tablet = LocalInterfaceLayout.current.isTablet
     val pending = game.pendingTurnScore
     val required = game.rules.mustOpenWith
     val blocked = required != null && game.activePlayer?.bankedScore == 0 && pending < required
     Column(modifier.fillMaxWidth().background(PaperSurface).padding(horizontal = 16.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            CountingNumber(pending, 32.sp, Ink, Modifier.weight(1f).semantics { contentDescription = "$pending points this turn" }, fontFamily = InstrumentSerif, textAlign = androidx.compose.ui.text.style.TextAlign.Start)
-            TextButton(onClick = onClear, enabled = pending > 0) { Text("Clear", color = Ink3) }
-            onGuide?.let { IconButton(onClick = it) { Icon(Icons.AutoMirrored.Filled.MenuBook, "Scoring guide", tint = Walnut) } }
+            CountingNumber(pending, if (tablet) 44.sp else 32.sp, Ink, Modifier.weight(1f).semantics { contentDescription = "$pending points this turn" }, fontFamily = InstrumentSerif, textAlign = androidx.compose.ui.text.style.TextAlign.Start)
+            TextButton(onClick = onClear, enabled = pending > 0) { Text("Clear", color = Ink3, fontSize = if (tablet) 20.sp else 13.sp) }
+            onGuide?.let { IconButton(onClick = it) { Icon(Icons.AutoMirrored.Filled.MenuBook, "Scoring guide", tint = Walnut, modifier = Modifier.size(if (tablet) 26.dp else 20.dp)) } }
         }
         (pendingChips.map { it as Int? } + listOf(null)).chunked(4).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -42,10 +43,10 @@ fun PendingTurnCard(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             onBank?.let { bank ->
-                PrimaryButton(if (blocked) "Opens at $required" else "Bank ${pending.grouped()}", Modifier.weight(1f), enabled = pending > 0 && !blocked,
-                    subtext = if (blocked) "${(required!! - pending).grouped()} more" else "→ ${((game.activePlayer?.bankedScore ?: 0) + pending).grouped()}", onClick = bank)
+                PrimaryButton(if (pending == 0) "Bank" else if (blocked) "Opens at $required" else "Bank ${pending.grouped()}", Modifier.weight(1f), enabled = pending > 0 && !blocked,
+                    subtext = if (pending == 0) "Add points first" else if (blocked) "${(required!! - pending).grouped()} more" else "→ ${((game.activePlayer?.bankedScore ?: 0) + pending).grouped()}", inlineSubtext = true, onClick = bank)
             }
-            SecondaryButton("Farkle", Modifier.weight(1f), color = Crimson, onClick = onFarkle)
+            SecondaryButton("Farkle", Modifier.weight(1f), color = Crimson, large = tablet, tonal = true, onClick = onFarkle)
         }
     }
     if (custom) CustomScoreDialog(onDismiss = { custom = false }, onAdd = { onQuickAdd(it); custom = false })

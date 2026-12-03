@@ -172,4 +172,28 @@ class GameFlowTest {
         assertEquals("Maya", g.activePlayer?.name)
     }
 
+    @Test fun correctedReceiptReplaysLaterBanksWithoutChangingIdentityOrOrder() {
+        var game = makeGame()
+        for (points in listOf(1000,700,600)) game = GameEngine.bank(GameEngine.addToPending(game,points))
+        val before = game.actions
+        val corrected = GameEngine.setActionAmount(game,before[0].id,1250)
+        assertEquals(1850,corrected.orderedPlayers[0].bankedScore)
+        assertEquals(700,corrected.orderedPlayers[1].bankedScore)
+        assertEquals(before.map { it.id },corrected.actions.map { it.id })
+        assertEquals(before.map { it.timestamp },corrected.actions.map { it.timestamp })
+        assertEquals(game.activePlayer?.id,corrected.activePlayer?.id)
+    }
+
+    @Test fun undoSelectedReceiptCanBeRedoneAsOneGroup() {
+        val history = com.feltandbone.farkle.engine.TurnRedoHistory()
+        var game = makeGame()
+        for (points in listOf(1000,700,600)) game = GameEngine.bank(GameEngine.addToPending(game,points))
+        val undone = GameEngine.undo(game,game.orderedActions[1].id)
+        history.record(game,undone,false)
+        assertEquals(1,undone.actions.size)
+        assertEquals(1000,undone.orderedPlayers[0].bankedScore)
+        assertEquals(0,undone.orderedPlayers[1].bankedScore)
+        assertEquals(game,history.restore(undone)!!.game)
+    }
+
 }
