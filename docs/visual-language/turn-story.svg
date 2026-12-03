@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="670" viewBox="0 0 1120 670" role="img" aria-labelledby="story-title story-desc">
+<title id="story-title">A 350-point turn, shown as a sequence of objects and consequences</title><desc id="story-desc">Six physical dice show one, one, one, five, two and six. Hold three ones for 300 and a five for 50. With 4,500 already saved, banking saves 4,850. If the remaining two dice fail to score, a Farkle discards the turn's 350 while the saved 4,500 remains.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 8 5 1 9" fill="none" stroke="#66523c" stroke-width="1.5"/></marker>
+<g id="d1"><rect width="44" height="44" rx="8" fill="#fbf7eb" stroke="currentColor" stroke-width="1.6"/><circle cx="22" cy="22" r="3"/></g>
+<g id="d2"><rect width="44" height="44" rx="8" fill="#fbf7eb" stroke="currentColor" stroke-width="1.6"/><circle cx="13" cy="13" r="3"/><circle cx="31" cy="31" r="3"/></g>
+<g id="d5"><rect width="44" height="44" rx="8" fill="#fbf7eb" stroke="currentColor" stroke-width="1.6"/><circle cx="13" cy="13" r="3"/><circle cx="31" cy="13" r="3"/><circle cx="22" cy="22" r="3"/><circle cx="13" cy="31" r="3"/><circle cx="31" cy="31" r="3"/></g>
+<g id="d6"><rect width="44" height="44" rx="8" fill="#fbf7eb" stroke="currentColor" stroke-width="1.6"/><circle cx="13" cy="12" r="3"/><circle cx="31" cy="12" r="3"/><circle cx="13" cy="22" r="3"/><circle cx="31" cy="22" r="3"/><circle cx="13" cy="32" r="3"/><circle cx="31" cy="32" r="3"/></g>
+<g id="d3"><rect width="44" height="44" rx="8" fill="#fbf7eb" stroke="currentColor" stroke-width="1.6"/><circle cx="13" cy="13" r="3"/><circle cx="22" cy="22" r="3"/><circle cx="31" cy="31" r="3"/></g>
+</defs>
+<rect width="1120" height="670" rx="18" fill="#f3ede0"/>
+<g fill="#2a2520" font-family="Helvetica,Arial,sans-serif">
+<text x="36" y="42" font-size="11" letter-spacing="2" fill="#675b4b">PHYSICAL DICE · ONE TURN · PLAYER ALREADY OPENED</text>
+<path d="M36 64H1084" stroke="#d5c9b5"/>
+<text x="38" y="105" font-size="17">01</text><text x="80" y="105" font-size="20">Roll</text>
+<text x="390" y="105" font-size="17">02</text><text x="432" y="105" font-size="20">Keep</text>
+<text x="786" y="105" font-size="17">03</text><text x="828" y="105" font-size="20">Choose</text>
+<g stroke="#cabda9" stroke-width="1.3" fill="none"><ellipse cx="184" cy="235" rx="143" ry="101"/><path d="M66 300Q184 362 303 300" stroke-dasharray="3 5"/></g>
+<g color="#4c3a28" fill="#4c3a28"><use href="#d1" x="96" y="167" transform="rotate(-8 118 189)"/><use href="#d1" x="157" y="161" transform="rotate(7 179 183)"/><use href="#d1" x="222" y="176" transform="rotate(13 244 198)"/><use href="#d5" x="105" y="234" transform="rotate(-5 127 256)"/><use href="#d2" x="171" y="238" transform="rotate(8 193 260)"/><use href="#d6" x="233" y="244" transform="rotate(-6 255 266)"/></g>
+<path d="M324 234H368" stroke="#66523c" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<g color="#2d5a47" fill="#2d5a47"><use href="#d1" x="403" y="159"/><use href="#d1" x="455" y="159"/><use href="#d1" x="507" y="159"/><path d="M403 216V224H551V216" stroke="#2d5a47" stroke-width="1.5" fill="none"/><text x="477" y="249" text-anchor="middle" font-size="23">300</text><use href="#d5" x="609" y="159"/><text x="631" y="249" text-anchor="middle" font-size="23">50</text><text x="580" y="192" text-anchor="middle" font-size="24">+</text></g>
+<path d="M426 280Q527 306 631 280" stroke="#66523c" stroke-width="1.4" fill="none"/>
+<text x="531" y="334" text-anchor="middle" font-family="Georgia,serif" font-size="54">350</text><text x="531" y="357" text-anchor="middle" font-size="12" letter-spacing="1" fill="#675b4b">THIS TURN</text>
+<g color="#8a7b65" fill="#8a7b65"><use href="#d2" x="449" y="392"/><use href="#d6" x="511" y="392"/></g><path d="M438 384Q501 363 566 384M566 384l-3-10m3 10-10 2" stroke="#8a7b65" stroke-width="1.3" fill="none"/><text x="501" y="462" text-anchor="middle" font-size="12" fill="#675b4b">2 dice remain</text>
+<path d="M675 280H717V199H758M717 280V401H758" stroke="#66523c" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<text x="785" y="155" font-size="15" fill="#2d5a47">Bank</text><rect x="783" y="173" width="284" height="96" rx="12" fill="#e3e9dc" stroke="#b0c1a8"/><text x="805" y="200" font-size="12" fill="#37543a">SAVED</text><text x="805" y="243" font-size="35" font-family="Georgia,serif">4,500 + 350</text><text x="924" y="325" text-anchor="middle" font-family="Georgia,serif" font-size="44" fill="#2d5a47">4,850</text><path d="M924 270V279" stroke="#2d5a47" marker-end="url(#arrow)"/>
+<text x="785" y="372" font-size="15">Roll remaining dice</text><g color="#4c3a28" fill="#4c3a28"><use href="#d2" x="786" y="393"/><use href="#d3" x="840" y="393"/></g><path d="M904 415H939" stroke="#66523c" fill="none" marker-end="url(#arrow)"/><text x="956" y="408" font-size="13" fill="#a8341a">Farkle</text><text x="953" y="437" font-size="26" fill="#a8341a">350 → 0</text>
+<rect x="783" y="463" width="284" height="66" rx="10" fill="none" stroke="#b0c1a8"/><text x="801" y="489" font-size="12" fill="#37543a">SAVED · UNCHANGED</text><text x="1049" y="513" text-anchor="end" font-family="Georgia,serif" font-size="29">4,500</text>
+<path d="M36 558H1084" stroke="#d5c9b5"/>
+<text x="38" y="594" font-size="12" fill="#675b4b">ONE GRAMMAR</text><rect x="183" y="579" width="28" height="22" rx="4" fill="none" stroke="#4c3a28"/><text x="222" y="594" font-size="13">object</text><path d="M325 590H363" stroke="#66523c" marker-end="url(#arrow)"/><text x="378" y="594" font-size="13">action</text><rect x="488" y="579" width="28" height="22" rx="4" fill="none" stroke="#4c3a28" stroke-dasharray="3 3"/><text x="527" y="594" font-size="13">previous position</text><rect x="716" y="579" width="28" height="22" rx="4" fill="#e3e9dc" stroke="#2d5a47"/><text x="756" y="594" font-size="13">saved</text><text x="882" y="594" font-size="18" fill="#a8341a">×</text><text x="906" y="594" font-size="13">lost this turn</text>
+<text x="38" y="638" font-size="12" fill="#675b4b">First bank requires 500. Three 1s score 300 in this app. The worked example starts with 4,500 already saved.</text>
+</g></svg>
