@@ -115,9 +115,25 @@ struct GameOverView: View {
     // MARK: body content
 
     private var content: some View {
+        GeometryReader { geometry in
+            VStack(spacing: 0) {
+                ScrollView {
+                    winnerSummary(compact: geometry.size.height < 600)
+                }
+                .scrollIndicators(.hidden)
+
+                actionButtons
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .padding(.bottom, 16)
+            }
+        }
+    }
+
+    private func winnerSummary(compact: Bool) -> some View {
         VStack(spacing: 0) {
-            Spacer().frame(height: 60)
-            TrophyView(size: 170, ribbon: winnerRibbonText())
+            Color.clear.frame(height: 60)
+            TrophyView(size: compact ? 88 : 170, ribbon: winnerRibbonText())
                 .shadow(color: Color.walnut.opacity(0.20), radius: 24, x: 0, y: 12)
 
             // Eyebrow + name + score
@@ -157,10 +173,7 @@ struct GameOverView: View {
             .buttonStyle(.plain)
             .padding(.top, 10)
 
-            Spacer()
-            actionButtons
-                .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+            Color.clear.frame(height: 16)
         }
     }
 
@@ -275,6 +288,9 @@ struct GameOverView: View {
                 }
                 .buttonStyle(.plain)
             }
+
+            ReviewInvitation()
+                .padding(.top, 4)
         }
     }
 
