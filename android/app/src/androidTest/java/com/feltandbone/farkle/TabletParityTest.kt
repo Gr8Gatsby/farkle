@@ -34,20 +34,26 @@ class TabletParityTest {
             }
         }
         try {
+            compose.runOnIdle { vm.markPendingHotDice() }
             compose.onNodeWithContentDescription("Redo last undo").assertDoesNotExist()
             compose.onNodeWithContentDescription("Edit scoring entry: Maya +1,900").performScrollTo().performClick()
             compose.onNodeWithText("Points").performTextReplacement("2250")
-            compose.onNodeWithText("Save").performClick()
+            compose.onNodeWithText("Saving resets this turn to 0.").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("Save").performScrollTo().performClick()
             compose.runOnIdle {
                 assertEquals(2250, vm.activeGame!!.players[0].bankedScore)
                 assertEquals(700, vm.activeGame!!.players[1].bankedScore)
                 assertEquals(1000, vm.activeGame!!.players[2].bankedScore)
+                // A correction rebuilds the pending turn: its old hot-dice flag must not leak.
+                vm.addToPending(500); vm.bank()
+                assertFalse(vm.activeGame!!.orderedActions.last().hotDice)
+                vm.undoLast(); vm.clearPending()
             }
             compose.onNodeWithContentDescription("Undo last turn").performClick()
             compose.onNodeWithContentDescription("Redo last undo").performClick()
             compose.onNodeWithContentDescription("Redo last undo").assertDoesNotExist()
             compose.onNodeWithContentDescription("Edit scoring entry: Maya +2,250").performScrollTo().performClick()
-            compose.onNodeWithText("Undo", substring = false).performClick()
+            compose.onNodeWithText("Undo", substring = false).performScrollTo().performClick()
             compose.runOnIdle { assertTrue(vm.activeGame!!.players.all { it.bankedScore == 0 }) }
             compose.onNodeWithContentDescription("Redo last undo").performClick()
             compose.runOnIdle { assertEquals(2250, vm.activeGame!!.players[0].bankedScore); assertEquals(3,vm.activeGame!!.actions.size) }

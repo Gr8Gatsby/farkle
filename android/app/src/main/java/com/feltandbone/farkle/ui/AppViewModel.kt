@@ -240,7 +240,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         pendingHotDice = checkpoint.hotDice
         apply(discardRedo = false) { checkpoint.game }
     }
-    fun setActionAmount(actionId: String, amount: Int) = apply { GameEngine.setActionAmount(it, actionId, amount) }
+    fun setActionAmount(actionId: String, amount: Int) = apply { current ->
+        val corrected = GameEngine.setActionAmount(current, actionId, amount)
+        if (corrected != current) pendingHotDice = false
+        corrected
+    }
     fun reorderPlayers(ids: List<String>) = apply { GameEngine.reorderPlayers(it, ids) }
     fun addPlayer(name: String) = apply { GameEngine.addPlayer(it, name) }
     fun renamePlayer(playerId: String, name: String) = apply { GameEngine.renamePlayer(it, playerId, name) }
