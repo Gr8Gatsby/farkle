@@ -8,6 +8,7 @@ struct StandingsLadder: View {
     let game: Game
     var session: FarkleNetSession? = nil
     var onEdit: (() -> Void)? = nil
+    var roomy = false
 
     private func isActive(_ id: UUID) -> Bool {
         id == game.activePlayer?.id
@@ -28,14 +29,15 @@ struct StandingsLadder: View {
                 Button(action: onEdit) {
                     HStack(spacing: 5) {
                         Image(systemName: "person.2.fill")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: roomy ? 16 : 11, weight: .semibold))
                         Text("Players")
-                            .font(.ui(12, weight: .semibold))
+                            .font(.ui(roomy ? 16 : 12, weight: .semibold))
                             .tracking(0.3)
                     }
                     .foregroundStyle(Color.walnut)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
+                    .frame(minHeight: roomy ? 44 : nil)
                     .background(Color.walnut.opacity(0.10))
                     .clipShape(Capsule())
                     .overlay(Capsule().stroke(Color.walnut.opacity(0.18), lineWidth: 0.5))
@@ -73,31 +75,31 @@ struct StandingsLadder: View {
         return HStack(spacing: 12) {
             AvatarView(name: player.name,
                        colorIndex: player.avatarIndex,
-                       size: 28,
+                       size: roomy ? 36 : 28,
                        active: active,
                        photoData: session?.photoData(for: player.id))
             Text(player.name)
-                .font(active ? .ui(16, weight: .semibold) : .ui(15, weight: .medium))
+                .font(.ui(roomy ? 20 : (active ? 16 : 15), weight: active ? .semibold : .medium))
                 .foregroundStyle(active ? Color.walnut : Color.ink)
                 .lineLimit(1)
 
             Spacer(minLength: 8)
 
             Text(Int(presented.rounded()), format: .number)
-                .font(.mono(active ? 17 : 15, weight: .bold)).foregroundStyle(active ? Color.walnut : Color.ink)
+                .font(.mono(roomy ? 26 : (active ? 17 : 15), weight: .bold)).foregroundStyle(active ? Color.walnut : Color.ink)
                 .lineLimit(1).minimumScaleFactor(0.5).monospacedDigit()
                 .frame(minWidth: 44, alignment: .trailing)
 
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 11)
+        .padding(.vertical, roomy ? 16 : 11)
         .background(active ? Color.walnut.opacity(0.07) : Color.clear)
         .overlay(alignment: .bottom) {
             if active {
                 GeometryReader { proxy in
                     Rectangle().fill(Color.felt.opacity(0.5))
                         .frame(width: proxy.size.width * min(1, presented / Double(max(1, game.targetScore))))
-                }.frame(height: 2)
+                }.frame(height: roomy ? 6 : 2)
             }
         }
         .accessibilityElement(children: .ignore)

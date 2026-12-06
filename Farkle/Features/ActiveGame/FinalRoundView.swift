@@ -38,30 +38,38 @@ struct FinalRoundView: View {
             )
             .ignoresSafeArea()
 
-            GeometryReader { geometry in
-            VStack(spacing: 0) {
-                topBar(spacious: geometry.size.width >= 740, wide: geometry.size.width >= 1000)
-                HStack(alignment: .top, spacing: 24) {
-                ScrollView {
-                    VStack(spacing: 14) {
-                        hero(spacious: geometry.size.width >= 740)
-                        currentPlayerCard(spacious: geometry.size.width >= 740)
-                        remainingPanel(spacious: geometry.size.width >= 740)
-                        Color.clear.frame(height: 8)
+            ScorebookLayout(boardColor: .felt) { placement in
+                VStack(spacing: 0) {
+                    if placement.sideTools {
+                        finalRoundHeading(spacious: false)
+                    } else {
+                        topBar(spacious: placement.spacious, wide: placement.wide)
                     }
-                    .padding(.horizontal, 14)
-                    .padding(.top, 8)
+                    HStack(alignment: .top, spacing: 24) {
+                        ScrollView {
+                            VStack(spacing: 14) {
+                                hero(spacious: placement.spacious || placement.separated)
+                                currentPlayerCard(spacious: placement.spacious || placement.separated)
+                                remainingPanel(spacious: placement.spacious || placement.separated)
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                        }
+                        .scrollIndicators(.hidden)
+                        if placement.wide && scoringDiceVisible {
+                            TabletScoringReference(rules: game.rules,
+                                onAdd: { points, hot in engine.addToPending(points); if hot { markHotDice = true } },
+                                onGuide: { showScoreHelper = true }, onClose: { scoringDiceVisible = false })
+                                .frame(width: 328).padding(.trailing, 24)
+                        }
+                    }
                 }
-                .scrollIndicators(.hidden)
-                if geometry.size.width >= 1000 && scoringDiceVisible {
-                    TabletScoringReference(rules: game.rules,
-                        onAdd: { points, hot in engine.addToPending(points); if hot { markHotDice = true } },
-                        onGuide: { showScoreHelper = true }, onClose: { scoringDiceVisible = false })
-                        .frame(width: 328).padding(.trailing, 24)
-                }
-                }
-                pendingTurnPanel(spacious: geometry.size.width >= 740)
-            }
+            } tray: { spacious, separate in
+                pendingTurnPanel(spacious: spacious, separate: separate)
+            } tools: {
+                leaveButton(spacious: false)
+                inviteButton(spacious: false)
+                historyButtons(spacious: false)
             }
         }
         .sheet(isPresented: $showBankConfirm) {
@@ -135,17 +143,7 @@ struct FinalRoundView: View {
 
     private func topBar(spacious: Bool, wide: Bool) -> some View {
         HStack(spacing: 8) {
-            Button {
-                showExitConfirm = true
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: spacious ? 22 : 13, weight: .semibold))
-                    .frame(width: 44, height: 44)
-                    .background(Color.white.opacity(0.10))
-                    .foregroundStyle(Color.paper)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            }
-            .buttonStyle(.plain)
+            leaveButton(spacious: spacious)
             inviteButton(spacious: spacious)
             if wide {
                 Button { scoringDiceVisible.toggle() } label: {
@@ -154,41 +152,65 @@ struct FinalRoundView: View {
                     .accessibilityValue(scoringDiceVisible ? "Open" : "Closed")
             }
             Spacer()
-            VStack(spacing: 0) {
-                Text("FINAL ROUND · \(game.finalRoundTurnsRemaining) LEFT")
-                    .font(.mono(spacious ? 16 : 10, weight: .bold))
-                    .tracking(1.4)
-                    .foregroundStyle(Color.gold)
-            }
+            finalRoundHeading(spacious: spacious)
             Spacer()
-            if redoHistory.canRedo(game.id) {
-                Button {
-                    if engine.redoLast() { markHotDice = redoHistory.restoredHotDice }
-                } label: { Image(systemName: "arrow.uturn.forward").font(.system(size: spacious ? 22 : 17)).frame(width: 44, height: 44) }
-                .foregroundStyle(Color.paper).accessibilityLabel("Redo last undo")
-            }
-            Button {
-                undoLastTurn()
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "arrow.uturn.backward")
-                        .font(.system(size: spacious ? 22 : 11, weight: .semibold))
-                    Text("Undo")
-                        .font(.ui(spacious ? 20 : 12, weight: .semibold))
-                }
-                .padding(.horizontal, 12)
-                .frame(height: 44)
-                .background(Color.white.opacity(0.10))
-                .foregroundStyle(Color.paper)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            }
-            .buttonStyle(.plain)
-            .disabled(game.actions.isEmpty)
-            .opacity(game.actions.isEmpty ? 0.4 : 1)
+            historyButtons(spacious: spacious)
         }
         .padding(.horizontal, 14)
         .padding(.top, 8)
         .padding(.bottom, 6)
+    }
+
+    private func leaveButton(spacious: Bool) -> some View {
+        Button {
+            showExitConfirm = true
+        } label: {
+            Image(systemName: "chevron.left")
+                .font(.system(size: spacious ? 22 : 13, weight: .semibold))
+                .frame(width: 44, height: 44)
+                .background(Color.white.opacity(0.10))
+                .foregroundStyle(Color.paper)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Leave game")
+    }
+
+    private func finalRoundHeading(spacious: Bool) -> some View {
+        VStack(spacing: 0) {
+            Text("FINAL ROUND · \(game.finalRoundTurnsRemaining) LEFT")
+                .font(.mono(spacious ? 16 : 10, weight: .bold))
+                .tracking(1.4)
+                .foregroundStyle(Color.gold)
+        }
+    }
+
+    @ViewBuilder
+    private func historyButtons(spacious: Bool) -> some View {
+        if redoHistory.canRedo(game.id) {
+            Button {
+                if engine.redoLast() { markHotDice = redoHistory.restoredHotDice }
+            } label: { Image(systemName: "arrow.uturn.forward").font(.system(size: spacious ? 22 : 17)).frame(width: 44, height: 44) }
+            .foregroundStyle(Color.paper).accessibilityLabel("Redo last undo")
+        }
+        Button {
+            undoLastTurn()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "arrow.uturn.backward")
+                    .font(.system(size: spacious ? 22 : 11, weight: .semibold))
+                Text("Undo")
+                    .font(.ui(spacious ? 20 : 12, weight: .semibold))
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 44)
+            .background(Color.white.opacity(0.10))
+            .foregroundStyle(Color.paper)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(game.actions.isEmpty)
+        .opacity(game.actions.isEmpty ? 0.4 : 1)
     }
 
     // MARK: hero
@@ -202,18 +224,21 @@ struct FinalRoundView: View {
             if let player = game.activePlayer {
                 let needs = scoreToBeat - player.bankedScore + 50
                 if needs > 0 {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("\(player.name) needs")
-                            .font(.display(spacious ? 30 : 22))
-                            .foregroundStyle(Color.paper)
-                        Text(needs.formatted())
-                            .font(.display(spacious ? 48 : 36, italic: true))
-                            .lineLimit(1).fixedSize(horizontal: true, vertical: false)
-                            .foregroundStyle(Color.gold2)
-                        Text("to win")
-                            .font(.display(spacious ? 30 : 22))
-                            .foregroundStyle(Color.paper)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text("\(player.name) needs").font(.display(spacious ? 30 : 22))
+                            winningAmount(needs, spacious: spacious)
+                            Text("to win").font(.display(spacious ? 30 : 22))
+                        }.fixedSize(horizontal: true, vertical: false)
+                        VStack(spacing: 4) {
+                            Text("\(player.name) needs").font(.display(spacious ? 30 : 22))
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                winningAmount(needs, spacious: spacious)
+                                Text("to win").font(.display(spacious ? 30 : 22))
+                            }
+                        }
                     }
+                    .foregroundStyle(Color.paper)
                 } else {
                     Text("Banking wins!")
                         .font(.display(spacious ? 36 : 28))
@@ -228,6 +253,13 @@ struct FinalRoundView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
+    }
+
+    private func winningAmount(_ amount: Int, spacious: Bool) -> some View {
+        Text(amount.formatted())
+            .font(.display(spacious ? 48 : 36, italic: true))
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .foregroundStyle(Color.gold2)
     }
 
     // MARK: current player
@@ -283,18 +315,23 @@ struct FinalRoundView: View {
 
     // MARK: pending turn
 
-    private func pendingTurnPanel(spacious: Bool) -> some View {
-        PendingTurnCard(
-            game: game,
-            onQuickAdd: { engine.addToPending($0) },
-            onClear: { engine.clearPending(); markHotDice = false },
-            onFarkle: { showBustConfirm = true },
-            onOther: { showKeypad = true },
-            bankState: finalBankState,
-            onBank: { showBankConfirm = true },
-            onGuide: { showScoreHelper = true },
-            spacious: spacious
-        )
+    private func pendingTurnPanel(spacious: Bool, separate: Bool) -> some View {
+        DuoTurnTray(separate: separate, rules: game.rules,
+            onAdd: { engine.addToPending($0) }) { scrollsInput in
+            PendingTurnCard(
+                game: game,
+                onQuickAdd: { engine.addToPending($0) },
+                onClear: { engine.clearPending(); markHotDice = false },
+                onFarkle: { showBustConfirm = true },
+                onOther: { showKeypad = true },
+                bankState: finalBankState,
+                onBank: { showBankConfirm = true },
+                onGuide: { showScoreHelper = true },
+                spacious: spacious,
+                showsTurnHeading: separate,
+                scrollsInput: scrollsInput
+            )
+        }
     }
 
     // MARK: remaining players
