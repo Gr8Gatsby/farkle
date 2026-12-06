@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.feltandbone.farkle.ui.layout.ScorebookLayout
 import com.feltandbone.farkle.ui.AppViewModel
 import com.feltandbone.farkle.ui.components.Avatar
 import com.feltandbone.farkle.ui.components.grouped
@@ -73,7 +74,8 @@ fun FinalRoundScreen(vm: AppViewModel, referenceVisible: Boolean = true, onToggl
                 Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.06f), Color.Transparent, Color.Black.copy(alpha = 0.25f))),
             ),
         )
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        ScorebookLayout(board = { separated ->
+            Column(Modifier.fillMaxSize()) {
             TopBar(
                 centerLabel = "Final round\n${game.remainingFinalRoundPlayers.size} left",
                 roomCode = vm.roomCode,
@@ -85,7 +87,7 @@ fun FinalRoundScreen(vm: AppViewModel, referenceVisible: Boolean = true, onToggl
                 onUndo = { vm.undoLast() },
                 canRedo = vm.canRedo, onRedo = { vm.redoLast() },
                 onViewers = { vm.startHostingIfNeeded(); sheet = ActiveSheet.Viewers },
-                referenceVisible = referenceVisible, onToggleReference = if (layout.wide) onToggleReference else null,
+                referenceVisible = referenceVisible, onToggleReference = if (layout.wide && !separated) onToggleReference else null,
             )
 
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -181,7 +183,7 @@ fun FinalRoundScreen(vm: AppViewModel, referenceVisible: Boolean = true, onToggl
                 }
                 Spacer(Modifier.height(8.dp))
             }
-                if (layout.wide && referenceVisible) {
+                if (layout.wide && !separated && referenceVisible) {
                     Box(Modifier.padding(end = 24.dp)) {
                         TabletScoringReference(game.rules,
                             onAdd = { points, hot -> vm.addToPending(points); if (hot) vm.markPendingHotDice() },
@@ -190,6 +192,8 @@ fun FinalRoundScreen(vm: AppViewModel, referenceVisible: Boolean = true, onToggl
                 }
             }
 
+            }
+        }, tray = { separated ->
             PendingTurnCard(
                 game = game,
                 onQuickAdd = { vm.addToPending(it) },
@@ -197,10 +201,10 @@ fun FinalRoundScreen(vm: AppViewModel, referenceVisible: Boolean = true, onToggl
                 onFarkle = { sheet = ActiveSheet.Farkle },
                 onGuide = { sheet = ActiveSheet.Helper },
                 onBank = { sheet = ActiveSheet.BankConfirm },
-                modifier = Modifier.navigationBarsPadding(),
+                separatePane = separated,
             )
 
-        }
+        })
     }
 
     when (sheet) {

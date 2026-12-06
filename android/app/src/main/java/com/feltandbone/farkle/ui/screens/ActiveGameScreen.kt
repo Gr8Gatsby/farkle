@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +31,9 @@ import androidx.compose.ui.unit.dp
 import com.feltandbone.farkle.model.Game
 import com.feltandbone.farkle.ui.AppViewModel
 import com.feltandbone.farkle.ui.components.grouped
+import com.feltandbone.farkle.ui.layout.ScorebookLayout
+import com.feltandbone.farkle.ui.layout.LocalWindowFolds
+import com.feltandbone.farkle.ui.layout.rememberWindowFolds
 import com.feltandbone.farkle.ui.theme.Paper
 
 @Composable
@@ -37,10 +41,15 @@ fun ActiveGameScreen(vm: AppViewModel) {
     val game = vm.activeGame ?: return
     androidx.compose.runtime.LaunchedEffect(game.id) { vm.startHostingIfNeeded() }
     var referenceVisible by rememberSaveable(game.id) { mutableStateOf(true) }
-    when {
-        game.endedAt != null -> GameOverScreen(vm)
-        game.isInFinalRound -> FinalRoundScreen(vm, referenceVisible) { referenceVisible = !referenceVisible }
-        else -> NormalActiveGame(vm, game, referenceVisible) { referenceVisible = !referenceVisible }
+    // One subscription survives the switch to the final round, keeping its first
+    // frame on the correct side of the hinge too.
+    val folds = rememberWindowFolds()
+    CompositionLocalProvider(LocalWindowFolds provides folds) {
+        when {
+            game.endedAt != null -> GameOverScreen(vm)
+            game.isInFinalRound -> FinalRoundScreen(vm, referenceVisible) { referenceVisible = !referenceVisible }
+            else -> NormalActiveGame(vm, game, referenceVisible) { referenceVisible = !referenceVisible }
+        }
     }
 }
 
@@ -55,14 +64,10 @@ private fun NormalActiveGame(vm: AppViewModel, game: Game, referenceVisible: Boo
     val active = game.activePlayer
     val pending = game.pendingTurnScore
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Paper)
-            .statusBarsPadding(),
-    ) {
+    ScorebookLayout(board = { separated ->
+        Column(Modifier.fillMaxSize().background(Paper)) {
         TopBar(
-            centerLabel = "${active?.name ?: "Farkle"}\n" + if (layout.isTablet) "ROUND ${game.currentRound} · TARGET ${game.targetScore.grouped()}" else "R${game.currentRound} · ${game.targetScore.grouped()}",
+            centerLabel = "${active?.name ?: "Farkle"}\n" + if (layout.isTablet && !separated) "ROUND ${game.currentRound} · TARGET ${game.targetScore.grouped()}" else "R${game.currentRound} · ${game.targetScore.grouped()}",
             roomCode = vm.roomCode,
             viewerCount = vm.viewerCount,
             undoEnabled = game.actions.isNotEmpty(),
@@ -71,10 +76,10 @@ private fun NormalActiveGame(vm: AppViewModel, game: Game, referenceVisible: Boo
             onUndo = { vm.undoLast() },
             canRedo = vm.canRedo, onRedo = { vm.redoLast() },
             onViewers = { vm.startHostingIfNeeded(); sheet = ActiveSheet.Viewers },
-            referenceVisible = referenceVisible, onToggleReference = if (layout.wide) onToggleReference else null,
+            referenceVisible = referenceVisible, onToggleReference = if (layout.wide && !separated) onToggleReference else null,
         )
 
-        if (layout.spacious) {
+        if (layout.spacious && !separated) {
             TabletGameWorkspace(game, referenceVisible, onToggleReference,
                 onEditPlayers = { sheet = ActiveSheet.EditPlayers },
                 onEditAction = { editedAction = it; sheet = ActiveSheet.EditAction },
@@ -84,10 +89,12 @@ private fun NormalActiveGame(vm: AppViewModel, game: Game, referenceVisible: Boo
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp).padding(top = 8.dp)) {
                 StandingsLadder(game, onEdit = { sheet = ActiveSheet.EditPlayers })
                 Spacer(Modifier.height(12.dp))
-                RecentActionsLog(game, onEdit = { editedAction = it; sheet = ActiveSheet.EditAction })
+                RecentActionsLog(game, onEdit = { editedAction = it; sheet = ActiveSheet.EditAction }, spacious = separated)
             }
         }
 
+        }
+    }, tray = { separated ->
         PendingTurnCard(
             game = game,
             onQuickAdd = { vm.addToPending(it) },
@@ -95,9 +102,9 @@ private fun NormalActiveGame(vm: AppViewModel, game: Game, referenceVisible: Boo
             onFarkle = { sheet = ActiveSheet.Farkle },
             onGuide = { sheet = ActiveSheet.Helper },
             onBank = { if ((active?.bankedScore ?: 0) + pending >= game.targetScore) sheet = ActiveSheet.BankConfirm else vm.bank() },
-            modifier = Modifier.navigationBarsPadding(),
+            separatePane = separated,
         )
-    }
+    })
 
     // --- Sheets ---
     when (sheet) {

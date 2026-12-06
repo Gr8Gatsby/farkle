@@ -107,7 +107,8 @@ fun SecondaryButton(
             .padding(horizontal = 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = color, fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = if (large) 24.sp else 16.uiSp, maxLines = 1)
+        FittingScoreText(label, color = color, fontFamily = PlexSans, fontWeight = FontWeight.SemiBold,
+            fontSize = if (large) 24.sp else 16.uiSp, textAlign = TextAlign.Center)
     }
 }
 
@@ -118,6 +119,8 @@ fun ValueChip(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     crimsonStyle: Boolean = false,
+    fontSize: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified,
+    minHeight: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Unspecified,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(11.dp)
@@ -134,11 +137,11 @@ fun ValueChip(
             .background(bg)
             .then(if (accent) Modifier else Modifier.border(BorderStroke(1.dp, Walnut.copy(alpha = 0.20f)), shape))
             .clickable { onClick() }
-            .heightIn(min = if (LocalInterfaceLayout.current.isTablet) 60.dp else 48.dp)
+            .heightIn(min = if (minHeight != androidx.compose.ui.unit.Dp.Unspecified) minHeight else if (LocalInterfaceLayout.current.isTablet) 60.dp else 48.dp)
             .padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        FittingScoreText(label, color = fg, fontWeight = FontWeight.SemiBold, fontSize = if (LocalInterfaceLayout.current.isTablet) 24.sp else 16.sp, textAlign = TextAlign.Center)
+        FittingScoreText(label, color = fg, fontWeight = FontWeight.SemiBold, fontSize = if (fontSize != androidx.compose.ui.unit.TextUnit.Unspecified) fontSize else if (LocalInterfaceLayout.current.isTablet) 24.sp else 16.sp, textAlign = TextAlign.Center)
     }
 }
 

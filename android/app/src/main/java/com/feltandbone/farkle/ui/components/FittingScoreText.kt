@@ -33,17 +33,28 @@ fun FittingScoreText(
         fontFamily = fontFamily,
         fontWeight = fontWeight,
         fontSize = fontSize,
-        letterSpacing = letterSpacing,
+        // Text otherwise inherits Material's body tracking, while TextMeasurer
+        // uses zero tracking. That mismatch can clip the last digit after fitting.
+        letterSpacing = if (letterSpacing == TextUnit.Unspecified) 0.sp else letterSpacing,
     )
     BoxWithConstraints(modifier) {
         val width = measurer.measure(text, style, softWrap = false, maxLines = 1).size.width
-        val fit = if (constraints.hasBoundedWidth && width > constraints.maxWidth) {
-            constraints.maxWidth.toFloat() / width
-        } else 1f
+        var fittedSize = fontSize.value
+        if (constraints.hasBoundedWidth && width > constraints.maxWidth) {
+            var lower = 0.1f
+            var upper = fontSize.value
+            // Measure actual sp sizes: Android's enlarged-text scaling is nonlinear.
+            repeat(12) {
+                val candidate = (lower + upper) / 2
+                val measured = measurer.measure(text, style.copy(fontSize = candidate.sp), softWrap = false, maxLines = 1).size.width
+                if (measured <= constraints.maxWidth - 1) lower = candidate else upper = candidate
+            }
+            fittedSize = lower
+        }
         Text(
             text = text,
             modifier = Modifier.fillMaxWidth(),
-            style = style.copy(fontSize = (fontSize.value * fit).sp),
+            style = style.copy(fontSize = fittedSize.sp),
             maxLines = 1,
             softWrap = false,
         )
