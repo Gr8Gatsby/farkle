@@ -1,165 +1,59 @@
 package com.feltandbone.farkle.ui.screens
 
-import com.feltandbone.farkle.ui.theme.uiSp
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.feltandbone.farkle.ui.AppViewModel
-import com.feltandbone.farkle.ui.components.Avatar
-import com.feltandbone.farkle.ui.components.Eyebrow
-import com.feltandbone.farkle.ui.components.Pill
-import com.feltandbone.farkle.ui.components.PrimaryButton
-import com.feltandbone.farkle.ui.components.SecondaryButton
-import com.feltandbone.farkle.ui.components.firstName
-import com.feltandbone.farkle.ui.components.grouped
-import com.feltandbone.farkle.ui.theme.Felt
-import com.feltandbone.farkle.ui.theme.Gold
-import com.feltandbone.farkle.ui.theme.Gold2
-import com.feltandbone.farkle.ui.theme.Ink
-import com.feltandbone.farkle.ui.theme.Ink3
-import com.feltandbone.farkle.ui.theme.InstrumentSerif
-import com.feltandbone.farkle.ui.theme.JetBrainsMono
-import com.feltandbone.farkle.ui.theme.Paper
-import com.feltandbone.farkle.ui.theme.Paper2
-import com.feltandbone.farkle.ui.theme.PaperSurface
-import com.feltandbone.farkle.ui.theme.PlexSans
-import com.feltandbone.farkle.ui.theme.Walnut
-import com.feltandbone.farkle.ui.theme.Crimson
+import com.feltandbone.farkle.ui.layout.avoidDisplayCutouts
+import com.feltandbone.farkle.ui.components.*
+import com.feltandbone.farkle.ui.theme.*
 
 @Composable
 fun GameOverScreen(vm: AppViewModel) {
     val game = vm.activeGame ?: return
     var showShare by remember { mutableStateOf(false) }
-    val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 650
-    val winner = game.winner
-
-
     Box(Modifier.fillMaxSize().background(Paper)) {
         Confetti(Modifier.fillMaxSize())
-
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    val synced = false
-                    Pill(
-                        if (synced) "SYNCED" else "SAVED LOCALLY",
-                        background = if (synced) Felt else Paper2,
-                        foreground = if (synced) Paper else Walnut,
-                    )
+        BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().avoidDisplayCutouts().padding(horizontal = 20.dp)) {
+            val wide = maxWidth >= 600.dp && maxWidth >= maxHeight
+            val shortWindow = maxHeight < 500.dp
+            val compact = maxHeight < 700.dp || !LocalInterfaceLayout.current.isTablet
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Pill("SAVED LOCALLY", background = Paper2, foreground = Walnut)
                     Spacer(Modifier.weight(1f))
-                    Icon(
-                        Icons.Filled.Close,
-                        contentDescription = "Close",
-                        tint = Ink3,
-                        modifier = Modifier.size(40.dp).clip(CircleShape).clickableNoRipple { vm.finishGameOver() }.padding(8.dp),
-                    )
+                    IconButton(onClick = { vm.finishGameOver() }) { Icon(Icons.Default.Close, "Close", tint = Ink3) }
                 }
-
-                Spacer(Modifier.height(20.dp))
-                // Trophy crest
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
-                    Box(Modifier.size(if (compact) 88.dp else 170.dp).clip(CircleShape).background(Gold.copy(alpha = 0.18f)))
-                    if (winner != null) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Filled.EmojiEvents, contentDescription = null, tint = Gold, modifier = Modifier.size(if (compact) 30.dp else 56.dp))
-                            Avatar(winner, size = if (compact) 40.dp else 72.dp, highlighted = true)
+                if (wide) {
+                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                        WinHero(game, compact = shortWindow, Modifier.weight(1f).fillMaxHeight())
+                        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
+                            WinStandings(game, Modifier.weight(1f, fill = false))
+                            WinCorrection { vm.undoLast() }
                         }
                     }
-                }
-
-                Spacer(Modifier.height(18.dp))
-                Eyebrow(game.name, modifier = Modifier.fillMaxWidth(), color = Walnut)
-                Spacer(Modifier.height(6.dp))
-                Text("${firstName(winner?.name ?: "")} wins.", color = Walnut, fontFamily = InstrumentSerif,
-                    fontStyle = FontStyle.Italic, fontSize = 44.uiSp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                com.feltandbone.farkle.ui.components.CountingNumber(winner?.bankedScore ?: 0, 48.uiSp, Ink, countFromZeroOnAppear = true, modifier =
-                    Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-
-                Spacer(Modifier.height(20.dp))
-                // standings card
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(PaperSurface)
-                        .padding(16.dp),
-                ) {
-                    val ranked = game.orderedPlayers.sortedByDescending { it.bankedScore }
-                    ranked.forEachIndexed { idx, p ->
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp)) {
-                            if (idx == 0) {
-                                Pill("1ST PLACE", background = Gold, foreground = Ink)
-                            } else {
-                                Text("${idx + 1}", color = Ink3, fontFamily = JetBrainsMono, modifier = Modifier.width(40.dp))
-                            }
-                            Spacer(Modifier.width(10.dp))
-                            Avatar(p, size = 32.dp)
-                            Spacer(Modifier.width(10.dp))
-                            Text(p.name, color = Ink, fontFamily = PlexSans, fontWeight = if (idx == 0) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f))
-                            Text(p.bankedScore.grouped(), color = Ink, fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold)
-                        }
-                        if (idx == 0) Spacer(Modifier.height(4.dp))
+                } else {
+                    WinHero(game, compact, Modifier.fillMaxWidth())
+                    Column(Modifier.weight(1f)) {
+                        WinStandings(game, Modifier.weight(1f, fill = false))
+                        WinCorrection { vm.undoLast() }
                     }
                 }
-
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    "Wait — that's wrong",
-                    color = Crimson,
-                    fontFamily = PlexSans,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().clickableNoRipple { vm.undoLast() }.padding(8.dp),
-                )
-
-            }
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
-                PrimaryButton("Share the win") { showShare = true }
-                SecondaryButton("Rematch", color = Felt) { vm.rematch() }
+                Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    PrimaryButton("Share the win", Modifier.weight(1f).testTag("share-win")) { showShare = true }
+                    SecondaryButton("Rematch", Modifier.weight(1f).testTag("rematch"), color = Felt,
+                        large = LocalInterfaceLayout.current.isTablet) { vm.rematch() }
+                }
                 ReviewInvitation()
             }
         }
@@ -167,10 +61,12 @@ fun GameOverScreen(vm: AppViewModel) {
     if (showShare) Sheet(onDismiss = { showShare = false }) { ShareWinSheet(game) { showShare = false } }
 }
 
-private val Arrangement_Center = androidx.compose.foundation.layout.Arrangement.Center
-
-private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier =
-    this.clickable(onClick = onClick)
+@Composable
+private fun WinCorrection(onUndo: () -> Unit) {
+    TextButton(onClick = onUndo, modifier = Modifier.fillMaxWidth()) {
+        Text("Wait — that's wrong", color = Crimson, fontFamily = PlexSans, fontSize = 14.uiSp)
+    }
+}
 
 @Composable
 private fun Confetti(modifier: Modifier = Modifier) {
