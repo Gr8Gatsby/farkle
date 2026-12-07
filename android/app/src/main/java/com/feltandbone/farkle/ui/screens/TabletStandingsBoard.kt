@@ -25,7 +25,7 @@ import com.feltandbone.farkle.ui.theme.*
 
 @Composable
 internal fun TabletStandingsBoard(game: Game, landscape: Boolean, onEdit: () -> Unit) {
-    val columns = if (landscape) minOf(3, game.players.size) else if (game.players.size > 4) 2 else 1
+    val columns = minOf(if (landscape) 3 else 2, game.players.size).coerceAtLeast(1)
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("At the table", fontFamily = PlexSans, fontSize = 18.sp, color = Ink2, modifier = Modifier.weight(1f))

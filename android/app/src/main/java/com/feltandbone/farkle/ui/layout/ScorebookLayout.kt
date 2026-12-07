@@ -38,14 +38,17 @@ internal fun ScorebookLayout(
             val b = feature.bounds
             partitionAtFold(bounds, Rect(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat()),
                 feature.orientation == FoldingFeature.Orientation.VERTICAL)
-        } ?: if (maxWidth >= 740.dp && maxHeight < 500.dp && bounds.width > 0)
+        // A flat tablet (or a device that reports no flat fold) still needs room
+        // for the whole table. Don't stack a tall keyboard under portrait cards
+        // in a short, wide window.
+        } ?: if (maxWidth >= 740.dp && maxWidth < 1000.dp && maxWidth >= maxHeight && bounds.width > 0)
             FoldPartition(true, bounds.width / 2, bounds.width / 2) else null
         if (fold == null) {
             Column {
-                Box(Modifier.weight(1f).avoidDisplayCutouts()) { boardContent(false) }
+                Box(Modifier.weight(1f).testTag("scorebook-board").avoidDisplayCutouts()) { boardContent(false) }
                 // Only the real cutout's vertical span needs clearance. There is no
                 // full-height camera gutter around the lower keyboard.
-                Box(Modifier.heightIn(max = availableHeight * 0.72f)) { trayContent(false) }
+                Box(Modifier.heightIn(max = availableHeight * 0.72f).testTag("scorebook-tray")) { trayContent(false) }
             }
         } else if (fold.vertical) {
             val start = with(density) { fold.start.toDp() }.coerceIn(0.dp, maxWidth)

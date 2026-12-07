@@ -66,8 +66,7 @@ import com.feltandbone.farkle.ui.theme.PlexSans
 import com.feltandbone.farkle.ui.theme.Walnut
 
 @Composable
-fun FarkleApp() {
-    val vm: AppViewModel = viewModel()
+fun FarkleApp(vm: AppViewModel = viewModel()) {
     Box(Modifier.fillMaxSize().background(if (vm.activeGame?.isInFinalRound == true && vm.screen == Screen.ActiveGame) com.feltandbone.farkle.ui.theme.Felt else Paper), contentAlignment = Alignment.TopCenter) {
         Box(Modifier.widthIn(max = if (vm.screen == Screen.ActiveGame && vm.activeGame?.isInProgress == true) 1280.dp else 840.dp).fillMaxSize()) { FarkleContent(vm) }
     }
