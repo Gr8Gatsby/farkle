@@ -18,9 +18,9 @@ extension Font {
         let name: String
         switch weight {
         case .bold, .heavy, .black: name = "IBMPlexSans-Bold"
-        case .semibold: name = "IBMPlexSans-SemiBold"
-        case .medium: name = "IBMPlexSans-Medium"
-        default: name = "IBMPlexSans-Regular"
+        case .semibold: name = "IBMPlexSans-SmBld"
+        case .medium: name = "IBMPlexSans-Medm"
+        default: name = "IBMPlexSans"
         }
         if UIFont(name: name, size: scaled) != nil {
             return .custom(name, size: scaled, relativeTo: .body)
