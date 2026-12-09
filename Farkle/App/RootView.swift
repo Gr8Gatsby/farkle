@@ -57,12 +57,14 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.25), value: hasSeenOnboarding)
         .animation(.easeInOut(duration: 0.25), value: activeGameID)
         .animation(.easeInOut(duration: 0.25), value: showScoreboard)
-        .sheet(isPresented: $showJoinSheet) {
+        .sheet(isPresented: $showJoinSheet, onDismiss: {
+            joinSession.finishJoining(keepingConnection: showScoreboard)
+        }) {
             JoinGameSheet(
                 session: joinSession,
                 onJoined: {
-                    showJoinSheet = false
                     showScoreboard = true
+                    showJoinSheet = false
                 },
                 onCancel: { showJoinSheet = false }
             )

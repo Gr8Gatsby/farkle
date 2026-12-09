@@ -137,12 +137,14 @@ final class FarkleNetSession: NSObject {
         role = .idle
         connectedPeerCount = 0
         latestSnapshot = nil
+        playerClaims.removeAll()
         UIApplication.shared.isIdleTimerDisabled = false
     }
 
     // MARK: joiner
 
     func startBrowsing() {
+        leaveSession()
         role = .joiner
         joinState = .browsing
         availableHosts = []
@@ -164,10 +166,11 @@ final class FarkleNetSession: NSObject {
     }
 
     func connect(to host: DiscoveredHost) {
+        guard role == .joiner, let session, let browser, !reconnectInFlight else { return }
         connectedHost = host
         reconnectInFlight = true
         joinState = .connecting
-        browser?.invitePeer(host.peerID, to: session!, withContext: nil, timeout: 15)
+        browser.invitePeer(host.peerID, to: session, withContext: nil, timeout: 15)
     }
 
     /// Silently re-invite the host we lost. Called both immediately on a drop
@@ -201,12 +204,18 @@ final class FarkleNetSession: NSObject {
         }
     }
 
+    /// Dismissing discovery cancels it; successful handoff keeps the scoreboard live.
+    func finishJoining(keepingConnection: Bool) {
+        if !keepingConnection { leaveSession() }
+    }
+
     func leaveSession() {
         browser?.stopBrowsingForPeers()
         browser = nil
         session?.disconnect()
         session = nil
         role = .idle
+        connectedPeerCount = 0
         availableHosts = []
         joinState = .disconnected
         latestSnapshot = nil
@@ -233,6 +242,7 @@ struct DiscoveredHost: Identifiable, Equatable {
 extension FarkleNetSession: MCSessionDelegate {
     nonisolated func session(_ session: MCSession, peer peerID: MCPeerID, didChange state: MCSessionState) {
         Task { @MainActor in
+            guard self.session === session else { return }
             self.connectedPeerCount = session.connectedPeers.count
             switch state {
             case .connected:
@@ -276,8 +286,10 @@ extension FarkleNetSession: MCSessionDelegate {
     nonisolated func session(_ session: MCSession, didReceive data: Data, fromPeer peerID: MCPeerID) {
         guard let message = try? JSONDecoder().decode(MultipeerMessage.self, from: data) else { return }
         Task { @MainActor in
+            guard self.session === session else { return }
             switch message {
             case .snapshot(let snap):
+                guard self.role == .joiner, self.connectedHost?.peerID == peerID else { return }
                 if let current = self.latestSnapshot, snap.seq <= current.seq, current.gameID == snap.gameID {
                     return  // stale
                 }
@@ -304,6 +316,10 @@ extension FarkleNetSession: MCNearbyServiceAdvertiserDelegate {
     nonisolated func advertiser(_ advertiser: MCNearbyServiceAdvertiser, didReceiveInvitationFromPeer peerID: MCPeerID, withContext context: Data?, invitationHandler: @escaping (Bool, MCSession?) -> Void) {
         // MVP: auto-accept any viewer who finds us.
         Task { @MainActor in
+            guard self.role == .host, self.advertiser === advertiser else {
+                invitationHandler(false, nil)
+                return
+            }
             invitationHandler(true, self.session)
         }
     }
@@ -321,6 +337,7 @@ extension FarkleNetSession: MCNearbyServiceBrowserDelegate {
             roomCode: info?["code"] ?? ""
         )
         Task { @MainActor in
+            guard self.role == .joiner, self.browser === browser else { return }
             if !self.availableHosts.contains(where: { $0.peerID == peerID }) {
                 self.availableHosts.append(host)
             }
@@ -337,6 +354,7 @@ extension FarkleNetSession: MCNearbyServiceBrowserDelegate {
 
     nonisolated func browser(_ browser: MCNearbyServiceBrowser, lostPeer peerID: MCPeerID) {
         Task { @MainActor in
+            guard self.role == .joiner, self.browser === browser else { return }
             self.availableHosts.removeAll(where: { $0.peerID == peerID })
         }
     }
