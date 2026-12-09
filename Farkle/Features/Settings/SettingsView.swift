@@ -201,7 +201,7 @@ struct SettingsView: View {
 
     private var footer: some View {
         VStack(spacing: 4) {
-            Text("FARKLE · v1.0 · made with care")
+            Text("FARKLE · v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—") · made with care")
                 .font(.mono(layout.text(11))).tracking(1)
                 .foregroundStyle(Color.ink3)
             Text("No ads. Not now, not ever.")

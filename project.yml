@@ -11,8 +11,10 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     GENERATE_INFOPLIST_FILE: YES
-    CURRENT_PROJECT_VERSION: 4
-    MARKETING_VERSION: "1.0.2"
+    CURRENT_PROJECT_VERSION: 5
+    MARKETING_VERSION: "1.1.0"
+    DEVELOPMENT_TEAM: B5J28L8ARB
+    CODE_SIGN_STYLE: Automatic
 targets:
   Farkle:
     type: application
@@ -28,6 +30,8 @@ targets:
     info:
       path: Farkle/Resources/Info.plist
       properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen:
           UIColorName: PaperBackground
           UIImageName: LaunchLogo
