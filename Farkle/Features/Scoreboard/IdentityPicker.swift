@@ -9,6 +9,8 @@ enum JoinerIdentity: Equatable, Hashable {
 /// Full-screen pick presented to a joiner the first time the scoreboard loads.
 /// Local-only — the host doesn't see who picked which seat (in v1).
 struct IdentityPickerOverlay: View {
+    @InterfaceLayout private var layout
+
     let snapshot: GameSnapshot
     var onPick: (JoinerIdentity) -> Void
 
@@ -45,18 +47,18 @@ struct IdentityPickerOverlay: View {
     private var header: some View {
         VStack(spacing: 8) {
             Text("LIVE SCOREBOARD")
-                .font(.ui(11, weight: .bold))
+                .font(.ui(layout.text(11), weight: .bold))
                 .tracking(2.2)
                 .foregroundStyle(Color.gold)
             (
-                Text("Who are ").font(.display(34))
+                Text("Who are ").font(.display(layout.text(34)))
                     .foregroundStyle(Color.paper) +
-                Text("you?").font(.display(34, italic: true))
+                Text("you?").font(.display(layout.text(34), italic: true))
                     .foregroundStyle(Color.gold2)
             )
             .multilineTextAlignment(.center)
             Text("Pick your seat at the table — or just watch.")
-                .font(.ui(12))
+                .font(.ui(layout.text(12)))
                 .foregroundStyle(Color.paper.opacity(0.65))
                 .multilineTextAlignment(.center)
         }
@@ -71,15 +73,15 @@ struct IdentityPickerOverlay: View {
                 AvatarView(name: player.name, colorIndex: player.avatarIndex, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("I'm \(player.name)")
-                        .font(.display(22, italic: true))
+                        .font(.display(layout.text(22), italic: true))
                         .foregroundStyle(Color.paper)
                     Text("\(player.bankedScore.formatted()) banked")
-                        .font(.mono(11))
+                        .font(.mono(layout.text(11)))
                         .foregroundStyle(Color.paper.opacity(0.6))
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: layout.icon(13), weight: .semibold))
                     .foregroundStyle(Color.paper.opacity(0.55))
             }
             .padding(14)
@@ -99,22 +101,22 @@ struct IdentityPickerOverlay: View {
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: "eyes")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(size: layout.icon(18), weight: .semibold))
                     .foregroundStyle(Color.paper.opacity(0.85))
                     .frame(width: 44, height: 44)
                     .background(Color.white.opacity(0.10))
                     .clipShape(Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Just watching")
-                        .font(.display(22, italic: true))
+                        .font(.display(layout.text(22), italic: true))
                         .foregroundStyle(Color.paper)
                     Text("Cheer or heckle, no pressure.")
-                        .font(.ui(11))
+                        .font(.ui(layout.text(11)))
                         .foregroundStyle(Color.paper.opacity(0.6))
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: layout.icon(13), weight: .semibold))
                     .foregroundStyle(Color.paper.opacity(0.55))
             }
             .padding(14)

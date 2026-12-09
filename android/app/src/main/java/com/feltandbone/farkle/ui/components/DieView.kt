@@ -28,6 +28,13 @@ fun DieView(
             color = faceColor,
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner, corner),
         )
+        drawRoundRect(
+            color = pipColor.copy(alpha = 0.22f),
+            topLeft = Offset(0.5.dp.toPx(), 0.5.dp.toPx()),
+            size = androidx.compose.ui.geometry.Size(s - 1.dp.toPx(), s - 1.dp.toPx()),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner, corner),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
+        )
         val r = s * 0.085f
         val a = s * 0.28f // near
         val b = s * 0.5f  // center

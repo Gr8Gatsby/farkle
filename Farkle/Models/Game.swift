@@ -48,13 +48,15 @@ final class Game {
     /// Players who still have a turn in the final round, in turn order starting from
     /// the next active seat.
     var remainingFinalRoundPlayers: [Player] {
-        guard let trigger = finalRoundTriggeredByPlayerID else { return [] }
+        guard isInFinalRound, let trigger = finalRoundTriggeredByPlayerID,
+              let marker = orderedActions.first(where: { $0.kind == .startFinalRound }) else { return [] }
+        let completed = Set(orderedActions.filter {
+            $0.orderIndex > marker.orderIndex && ($0.kind == .bank || $0.kind == .bust)
+        }.map(\.playerID))
         let ordered = orderedPlayers
-        guard let triggerIdx = ordered.firstIndex(where: { $0.id == trigger }) else { return [] }
-        let count = ordered.count
-        // Players in order starting after the trigger.
-        let rotated = (1..<count).map { ordered[(triggerIdx + $0) % count] }
-        return Array(rotated.prefix(finalRoundTurnsRemaining))
+        guard !ordered.isEmpty else { return [] }
+        return (0..<ordered.count).map { ordered[(activePlayerIndex + $0) % ordered.count] }
+            .filter { $0.id != trigger && !completed.contains($0.id) }
     }
 
     var currentRound: Int {

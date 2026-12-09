@@ -19,24 +19,31 @@ targets:
     platform: iOS
     sources:
       - path: Farkle
-    resources:
-      - path: Farkle/Resources/Assets.xcassets
-        optional: true
-      - path: Farkle/Resources/Fonts
-        optional: true
+        excludes:
+          - Resources/PrivacyInfo.xcprivacy
+      - path: Farkle/Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: PRIVACY.md
+        buildPhase: resources
     info:
       path: Farkle/Resources/Info.plist
       properties:
         UILaunchScreen:
           UIColorName: PaperBackground
           UIImageName: LaunchLogo
-        NSLocalNetworkUsageDescription: "Farkle uses local networking so friends nearby can watch your score live. Nothing leaves your devices."
+        ITSAppUsesNonExemptEncryption: false
+        NSLocalNetworkUsageDescription: "Farkle shares scores and optional player photos with nearby viewers."
         NSPhotoLibraryAddUsageDescription: "Save the winner image to your Photos so you can keep or share it later."
         NSBonjourServices:
           - _farkle-game._tcp
           - _farkle-game._udp
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         UIAppFonts:
           - InstrumentSerif-Regular.ttf
           - InstrumentSerif-Italic.ttf
@@ -50,7 +57,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kevin.farkle
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
   FarkleTests:
@@ -63,3 +70,13 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kevin.farkle.tests
+
+schemes:
+  Farkle:
+    build:
+      targets:
+        Farkle: all
+        FarkleTests: [test]
+    test:
+      targets:
+        - FarkleTests

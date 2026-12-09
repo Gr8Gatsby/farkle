@@ -2,6 +2,8 @@ import SwiftUI
 import SwiftData
 
 struct SettingsView: View {
+    @InterfaceLayout private var layout
+
     @Environment(\.modelContext) private var context
     @Query private var allGames: [Game]
     @AppStorage("default.targetScore") private var defaultTargetScore = 10000
@@ -12,6 +14,7 @@ struct SettingsView: View {
     @State private var showResetConfirm = false
     @State private var showExportSheet = false
     @State private var showRules = false
+    @State private var showPrivacyPolicy = false
     @State private var exportURL: URL?
 
     private var rules: HouseRules {
@@ -54,14 +57,28 @@ struct SettingsView: View {
                             showRules = true
                         } label: {
                             HStack {
-                                Text("How to score").font(.ui(15)).foregroundStyle(Color.ink)
+                                Text("How to score").font(.ui(layout.text(15))).foregroundStyle(Color.ink)
                                 Spacer()
                                 Image(systemName: "chevron.right")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.system(size: layout.icon(12), weight: .semibold))
                                     .foregroundStyle(Color.ink3)
                             }
                             .padding(.horizontal, 16)
                             .padding(.vertical, 14)
+                        }
+                        .buttonStyle(.plain)
+                        divider
+                        Button {
+                            showPrivacyPolicy = true
+                        } label: {
+                            HStack {
+                                Text("Privacy Policy").font(.ui(layout.text(15)))
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.system(size: layout.icon(12)))
+                            }
+                            .foregroundStyle(Color.ink)
+                            .padding(.horizontal, 16).padding(.vertical, 14)
+                            .frame(minHeight: 44)
                         }
                         .buttonStyle(.plain)
                     }
@@ -71,7 +88,7 @@ struct SettingsView: View {
                             export()
                         } label: {
                             HStack {
-                                Text("Export game history").font(.ui(15)).foregroundStyle(Color.ink)
+                                Text("Export game history").font(.ui(layout.text(15))).foregroundStyle(Color.ink)
                                 Spacer()
                                 Image(systemName: "square.and.arrow.up")
                                     .foregroundStyle(Color.ink3)
@@ -85,7 +102,7 @@ struct SettingsView: View {
                             showResetConfirm = true
                         } label: {
                             HStack {
-                                Text("Reset all data").font(.ui(15)).foregroundStyle(Color.crimson)
+                                Text("Reset all data").font(.ui(layout.text(15))).foregroundStyle(Color.crimson)
                                 Spacer()
                                 Image(systemName: "trash")
                                     .foregroundStyle(Color.crimson)
@@ -119,15 +136,17 @@ struct SettingsView: View {
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
                             Button("Done") { showRules = false }
+                                .font(.ui(layout.text(14), weight: .semibold))
                         }
                     }
             }
         }
+        .sheet(isPresented: $showPrivacyPolicy) { PrivacyPolicyView() }
     }
 
     private var header: some View {
         Text("Settings")
-            .font(.display(38))
+            .font(.display(layout.text(38)))
             .foregroundStyle(Color.ink)
             .padding(.horizontal, 24)
             .padding(.top, 12)
@@ -156,9 +175,9 @@ struct SettingsView: View {
 
     private func toggleRow(_ label: String, isOn: Binding<Bool>) -> some View {
         HStack {
-            Text(label).font(.ui(15)).foregroundStyle(Color.ink)
+            Text(label).font(.ui(layout.text(15))).foregroundStyle(Color.ink)
             Spacer()
-            Toggle("", isOn: isOn).labelsHidden().tint(Color.felt)
+            Toggle("", isOn: isOn).accessibilityLabel(label).labelsHidden().tint(Color.felt)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -172,9 +191,9 @@ struct SettingsView: View {
 
     private func navRow(_ label: String, detail: String) -> some View {
         HStack {
-            Text(label).font(.ui(15)).foregroundStyle(Color.ink)
+            Text(label).font(.ui(layout.text(15))).foregroundStyle(Color.ink)
             Spacer()
-            Text(detail).font(.mono(13)).foregroundStyle(Color.ink3)
+            Text(detail).font(.mono(layout.text(13))).foregroundStyle(Color.ink3)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
@@ -183,10 +202,10 @@ struct SettingsView: View {
     private var footer: some View {
         VStack(spacing: 4) {
             Text("FARKLE · v1.0 · made with care")
-                .font(.mono(11)).tracking(1)
+                .font(.mono(layout.text(11))).tracking(1)
                 .foregroundStyle(Color.ink3)
             Text("No ads. Not now, not ever.")
-                .font(.ui(11))
+                .font(.ui(layout.text(11)))
                 .foregroundStyle(Color.ink3)
         }
         .frame(maxWidth: .infinity)

@@ -61,7 +61,7 @@ fun HomeScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        DisplayTitle("Hey, fancy a roll?", italic = true, size = 34)
+        DisplayTitle("A good day\nfor Farkle.", italic = true, size = 42)
         Spacer(Modifier.height(20.dp))
 
         if (activeGame != null && activeGame.isInProgress) {
@@ -69,9 +69,9 @@ fun HomeScreen(
             Spacer(Modifier.height(16.dp))
         }
 
-        PrimaryButton(label = "Start a new game", onClick = onNewGame)
+        PrimaryButton(label = "New game", onClick = onNewGame)
         Spacer(Modifier.height(10.dp))
-        SecondaryButton(label = "Join a game", color = Felt, onClick = onJoin)
+        SecondaryButton(label = "Watch nearby", color = Felt, onClick = onJoin)
 
         Spacer(Modifier.height(24.dp))
         Eyebrow("Recent games")
@@ -98,12 +98,11 @@ private fun ResumeCard(game: Game, onResume: () -> Unit) {
             .clickable { onResume() }
             .padding(18.dp),
     ) {
-        Eyebrow("Game in progress", color = Gold)
+        Eyebrow(game.name, color = Gold)
         Spacer(Modifier.height(6.dp))
-        Text(game.name, color = WalnutInk, fontFamily = PlexSans, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            game.orderedPlayers.take(8).forEach { p ->
+            game.orderedPlayers.take(5).forEach { p ->
                 Avatar(p, size = 30.dp)
                 Spacer(Modifier.width(4.dp))
             }

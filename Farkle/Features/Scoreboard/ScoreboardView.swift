@@ -4,6 +4,8 @@ import SwiftUI
 /// highlights the active player, plays a feed of flavor messages, and mirrors
 /// the win celebration when the host's game ends.
 struct ScoreboardView: View {
+    @InterfaceLayout private var layout
+
     @Bindable var session: FarkleNetSession
     var onLeave: () -> Void
 
@@ -138,10 +140,10 @@ struct ScoreboardView: View {
         HStack {
             VStack(alignment: .leading, spacing: 1) {
                 Text(snap.gameName)
-                    .font(.display(22, italic: true))
+                    .font(.display(layout.text(22), italic: true))
                     .foregroundStyle(Color.paper)
                 Text("hosted by \(snap.hostName) · target \(snap.targetScore.formatted())")
-                    .font(.ui(10))
+                    .font(.ui(layout.text(10)))
                     .foregroundStyle(Color.paper.opacity(0.6))
             }
             Spacer()
@@ -150,7 +152,7 @@ struct ScoreboardView: View {
                     .frame(width: 8, height: 8)
                     .modifier(PulsingDot())
                 Text("LIVE")
-                    .font(.mono(10, weight: .bold))
+                    .font(.mono(layout.text(10), weight: .bold))
                     .tracking(1.4)
                     .foregroundStyle(Color.gold)
             }
@@ -168,19 +170,19 @@ struct ScoreboardView: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 14) {
                 Image(systemName: "flag.checkered")
-                    .font(.system(size: 24, weight: .bold))
+                    .font(.system(size: layout.icon(24), weight: .bold))
                     .foregroundStyle(Color.walnut)
                     .frame(width: 48, height: 48)
                     .background(Color.gold)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
                     Text("FINAL ROUND")
-                        .font(.mono(11, weight: .bold))
+                        .font(.mono(layout.text(11), weight: .bold))
                         .tracking(1.6)
                         .foregroundStyle(Color.gold)
                     if let active, let needs, needs > 0 {
                         Text("\(active.name) needs \(needs.formatted()) to win")
-                            .font(.ui(18, weight: .bold))
+                            .font(.ui(layout.text(18), weight: .bold))
                             .foregroundStyle(Color.paper)
                     }
                 }
@@ -188,7 +190,7 @@ struct ScoreboardView: View {
             }
             if let needs, needs > 0, let active {
                 Text(comboSuggestion(needed: needs, seed: active.id))
-                    .font(.display(16, italic: true))
+                    .font(.display(layout.text(16), italic: true))
                     .foregroundStyle(Color.paper.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -304,7 +306,7 @@ struct ScoreboardView: View {
         let isActive = player.id == snap.activePlayerID
         let isMe = identity == .player(player.id)
         let pending = isActive ? snap.pendingTurnScore : 0
-        let avatarSize: CGFloat = isActive ? 40 : 28
+        let avatarSize: CGFloat = isActive ? layout.value(40, 56) : layout.value(28, 40)
 
         return HStack(spacing: 10) {
             ZStack {
@@ -326,11 +328,11 @@ struct ScoreboardView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(player.name)
-                        .font(isActive ? .ui(16, weight: .bold) : .ui(14, weight: .medium))
+                        .font(isActive ? .ui(layout.text(16), weight: .bold) : .ui(layout.text(14), weight: .medium))
                         .foregroundStyle(Color.paper)
                     if isMe {
                         Text("YOU")
-                            .font(.mono(8, weight: .bold))
+                            .font(.mono(layout.text(8), weight: .bold))
                             .tracking(0.6)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 2)
@@ -342,9 +344,9 @@ struct ScoreboardView: View {
                 if isActive, pending > 0 {
                     HStack(spacing: 4) {
                         Image(systemName: "plus")
-                            .font(.system(size: 9, weight: .bold))
+                            .font(.system(size: layout.icon(9), weight: .bold))
                         Text(pending.formatted())
-                            .font(.mono(11, weight: .bold))
+                            .font(.mono(layout.text(11), weight: .bold))
                     }
                     .foregroundStyle(Color.gold)
                     .transition(.scale.combined(with: .opacity))
@@ -355,12 +357,12 @@ struct ScoreboardView: View {
             Spacer()
 
             AnimatedScoreText(value: player.bankedScore,
-                              size: isActive ? 28 : 18,
+                              size: isActive ? layout.value(28, 40) : layout.value(18, 28),
                               color: .paper)
                 .animation(.easeInOut(duration: 0.6), value: player.bankedScore)
 
             Text(ordinal(rank))
-                .font(.mono(10, weight: .bold))
+                .font(.mono(layout.text(10), weight: .bold))
                 .foregroundStyle(rank == 1 ? Color.walnut : Color.paper.opacity(0.6))
                 .padding(.horizontal, 6)
                 .padding(.vertical, 3)
@@ -397,13 +399,13 @@ struct ScoreboardView: View {
     private var feedSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("LIVE FEED")
-                .font(.ui(10, weight: .bold))
+                .font(.ui(layout.text(10), weight: .bold))
                 .tracking(1.6)
                 .foregroundStyle(Color.paper.opacity(0.55))
             VStack(spacing: 4) {
                 if liveFeed.isEmpty {
                     Text("Watching for the first roll…")
-                        .font(.ui(12))
+                        .font(.ui(layout.text(12)))
                         .foregroundStyle(Color.paper.opacity(0.55))
                         .padding(.vertical, 8)
                 } else {
@@ -422,38 +424,38 @@ struct ScoreboardView: View {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(Color.gold2)
                 Text("\(action.playerName) banked")
-                    .font(.ui(12))
+                    .font(.ui(layout.text(12)))
                     .foregroundStyle(Color.paper)
                 Text("+\(action.amount.formatted())")
-                    .font(.mono(12, weight: .bold))
+                    .font(.mono(layout.text(12), weight: .bold))
                     .foregroundStyle(Color.gold2)
                 if action.hotDice {
                     Image(systemName: "flame.fill")
-                        .font(.system(size: 10))
+                        .font(.system(size: layout.icon(10)))
                         .foregroundStyle(Color.gold)
                 }
             case .bust:
                 Image(systemName: "xmark.circle.fill")
                     .foregroundStyle(Color.crimson)
                 Text("\(action.playerName) farkled")
-                    .font(.ui(12))
+                    .font(.ui(layout.text(12)))
                     .foregroundStyle(Color.paper)
             case .startFinalRound:
                 Image(systemName: "flag.checkered")
                     .foregroundStyle(Color.gold)
                 Text("\(action.playerName) triggered the final round")
-                    .font(.ui(12))
+                    .font(.ui(layout.text(12)))
                     .foregroundStyle(Color.paper)
             case .endGame:
                 Image(systemName: "crown.fill")
                     .foregroundStyle(Color.gold)
                 Text("\(action.playerName) won the game")
-                    .font(.ui(12))
+                    .font(.ui(layout.text(12)))
                     .foregroundStyle(Color.paper)
             }
             Spacer()
             Text(relativeTime(action.timestamp))
-                .font(.mono(10))
+                .font(.mono(layout.text(10)))
                 .foregroundStyle(Color.paper.opacity(0.5))
         }
         .padding(.horizontal, 10)
@@ -475,7 +477,7 @@ struct ScoreboardView: View {
             onLeave()
         } label: {
             Text("Leave scoreboard")
-                .font(.ui(13, weight: .semibold))
+                .font(.ui(layout.text(13), weight: .semibold))
                 .foregroundStyle(Color.paper.opacity(0.7))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
@@ -486,7 +488,7 @@ struct ScoreboardView: View {
 
     private func flavorBubble(_ msg: FlavorMessage) -> some View {
         Text(msg.text)
-            .font(.display(18, italic: true))
+            .font(.display(layout.text(18), italic: true))
             .foregroundStyle(Color.walnut)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -505,21 +507,21 @@ struct ScoreboardView: View {
             VStack(spacing: 16) {
                 Spacer(minLength: 12)
                 Text("FARKLE")
-                    .font(.ui(14, weight: .bold))
+                    .font(.ui(layout.text(14), weight: .bold))
                     .tracking(4)
                     .foregroundStyle(Color.gold)
                 if let winner {
                     winnerCrest(winner: winner, snap: snap)
                     (
-                        Text("\(winner.name)\n").font(.display(56, italic: true))
+                        Text("\(winner.name)\n").font(.display(layout.text(56), italic: true))
                             .foregroundStyle(Color.paper) +
-                        Text("wins.").font(.display(56))
+                        Text("wins.").font(.display(layout.text(56)))
                             .foregroundStyle(Color.gold2)
                     )
                     .multilineTextAlignment(.center)
                     .lineSpacing(-10)
                     Text(winner.bankedScore.formatted())
-                        .font(.mono(32, weight: .bold))
+                        .font(.mono(layout.text(32), weight: .bold))
                         .foregroundStyle(Color.gold2)
                 }
                 Spacer()
@@ -549,7 +551,7 @@ struct ScoreboardView: View {
                        photoData: snap.photoData(for: winner.id))
                 .shadow(color: Color.gold.opacity(0.6), radius: 22)
             Image(systemName: "trophy.fill")
-                .font(.system(size: 22, weight: .bold))
+                .font(.system(size: layout.icon(22), weight: .bold))
                 .foregroundStyle(Color.walnut)
                 .padding(12)
                 .background(Color.gold)
@@ -567,13 +569,13 @@ struct ScoreboardView: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: "square.and.arrow.up.fill")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: layout.icon(15), weight: .semibold))
                 Text("Share the win")
-                    .font(.ui(15, weight: .bold))
+                    .font(.ui(layout.text(15), weight: .bold))
             }
             .foregroundStyle(Color.walnut)
             .frame(maxWidth: .infinity)
-            .frame(height: 52)
+            .frame(height: layout.value(52, 56))
             .background(Color.gold)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .shadow(color: Color.black.opacity(0.45), radius: 0, x: 0, y: 3)
@@ -588,7 +590,7 @@ struct ScoreboardView: View {
         } label: {
             Text("Done")
                 .frame(maxWidth: .infinity)
-                .frame(height: 50)
+                .frame(height: layout.value(50, 56))
                 .background(Color.white.opacity(0.10))
                 .foregroundStyle(Color.paper)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -596,7 +598,7 @@ struct ScoreboardView: View {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .stroke(Color.paper.opacity(0.2), lineWidth: 0.5)
                 )
-                .font(.ui(14, weight: .semibold))
+                .font(.ui(layout.text(14), weight: .semibold))
         }
         .buttonStyle(.plain)
     }
@@ -624,14 +626,14 @@ struct ScoreboardView: View {
                     .controlSize(.small)
                     .tint(Color.paper)
                 Text("Reconnecting…")
-                    .font(.ui(13, weight: .semibold))
+                    .font(.ui(layout.text(13), weight: .semibold))
                     .foregroundStyle(Color.paper)
                 Spacer()
                 Button("Leave") {
                     session.leaveSession()
                     onLeave()
                 }
-                .font(.ui(13, weight: .semibold))
+                .font(.ui(layout.text(13), weight: .semibold))
                 .foregroundStyle(Color.paper.opacity(0.85))
             }
             .padding(.horizontal, 16)
@@ -652,7 +654,7 @@ struct ScoreboardView: View {
             Color.black.opacity(0.6).ignoresSafeArea()
             VStack(spacing: 14) {
                 Text("Host ended the game.")
-                    .font(.display(24, italic: true))
+                    .font(.display(layout.text(24), italic: true))
                     .foregroundStyle(Color.paper)
                 Button("Done") {
                     session.leaveSession()

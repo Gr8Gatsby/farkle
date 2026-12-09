@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-pipeup-auto="off" data-pipeup-layout="bubbles" data-pipeup-addons="none">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Farkle · A visual language for the table</title>
+<style>__FONTS__
+__CSS__</style>
+</head>
+<body><main>
+<header class="masthead" data-pipeup-ignore><span class="wordmark">FARKLE</span><a href="text-reduction-comparison.html">Earlier copy comparison</a></header>
+<div class="hero"><div><div class="eyebrow">Design direction 02 · 3 December 2026</div><h1>A turn you can<br>read at a <em>glance.</em></h1></div><p>Objects show the action. The action shows the consequence. A consistent visual language for the dice, the score, and the next person at the table.</p></div>
+<nav data-pipeup-ignore class="reviewnav" aria-label="Design review"><a href="#visual-story">The visual language</a><a href="#screens">Before / after</a><a href="#exceptions">The difficult rules</a><a href="#finish-note">The review invitation</a><a href="#critique">Critique + verification</a><a href="visual-language-implementation.html">Native captures</a></nav>
+<section class="section" id="visual-story" data-pipeup-id="visual-story"><div class="sectionhead"><span class="eyebrow">01 / A worked turn</span><h2>The same objects, all the way through.</h2></div><p class="intro">The example is deliberately 350: three 1s score 300, and a 5 scores 50 in this app. Follow those exact dice into a held group, then follow the points into a saved total or a lost turn.</p>
+<div class="story-desktop" data-pipeup-id="turn-story-desktop" data-pipeup-label="Illustrated 350-point turn">__STORY__</div><div class="story-mobile" data-pipeup-id="turn-story-mobile" data-pipeup-label="Mobile illustrated 350-point turn">__MOBILE_STORY__</div>
+<p class="caption">Original diagram for this proposal. The player has already opened with 4,500 banked. The app records physical dice; this illustration does not propose a virtual dice roller or automatic recognition.</p>
+<div class="legend-row" aria-label="Visual grammar"><span class="grammar-sample"><span class="state-risk">○</span> Unbanked · open state</span><span class="grammar-sample state-saved">▱ Saved · stable frame</span><span class="grammar-sample">→ Action or transfer</span><span class="grammar-sample state-lost">× Loss · this turn only</span><span class="grammar-sample">1 / 2 / 3 Sequence</span></div>
+</section>
+<section class="section" id="screens" data-pipeup-id="screens"><div class="sectionhead"><span class="eyebrow">02 / A coherent app</span><h2>One language across the whole evening.</h2></div><p class="intro">Compare matching sample states. Try 350, Bank, Farkle, Undo, the full guide, custom entry, and the rule switches. Both sides update together. Short labels stay on actions whose meaning needs a name.</p>
+<p class="caption" id="preview-loading" role="status">The comparison is visible below. Interactive controls are starting; all seven static comparisons are also available.</p>
+<fieldset class="toolbar" id="preview-controls" data-pipeup-ignore disabled><div class="surfaces" role="group" aria-label="Compare app surfaces"><button data-surface="play" aria-pressed="true">At the table</button><button data-surface="home" aria-pressed="false">Home</button><button data-surface="guide" aria-pressed="false">Guide</button><button data-surface="setup" aria-pressed="false">Setup</button><button data-surface="learn" aria-pressed="false">Learn</button><button data-surface="watch" aria-pressed="false">Viewers</button><button data-surface="finish" aria-pressed="false">Finish</button></div><div class="tools"><label>Width <select id="preview-width"><option value="393">393 pt</option><option value="320">320 pt</option></select></label><label><input id="large-type" type="checkbox">Larger type</label><label><input id="show-captions" type="checkbox" checked>Captions</label><button data-action="reset">Reset example</button></div></fieldset>
+<div class="pair"><div class="preview-column"><div class="preview-label"><strong>Earlier composition</strong><span>Source-based reconstruction · same sample data</span></div><div class="phone" id="current-preview" data-side="current" data-pipeup-id="current-play" data-pipeup-label="Current scoring screen" aria-label="Current app composition">__INITIAL_CURRENT__</div></div><div class="preview-column"><div class="preview-label"><strong>Approved direction</strong><span>Interactive reconstruction · native implementation linked below</span></div><div class="phone" id="refined-preview" data-side="refined" data-pipeup-id="refined-play" data-pipeup-label="Refined scoring screen" aria-label="Refined visual proposal">__INITIAL_REFINED__</div></div></div>
+<div class="state-tools" id="connection-tools" data-pipeup-ignore hidden><span>Connection example</span><button data-connection="connected" aria-pressed="true">Connected</button><button data-connection="searching" aria-pressed="false">Waiting</button><button data-connection="reconnecting" aria-pressed="false">Reconnecting</button><button data-connection="ended" aria-pressed="false">Ended</button></div>
+<p class="prototype-status" id="prototype-status" role="status" aria-live="polite"></p>
+<details class="static-comparisons" id="static-comparisons"><summary>View all seven comparisons without interactive controls</summary><p class="caption">Static snapshots of the same examples. These remain visible when JavaScript is unavailable.</p>__STATIC_COMPARISONS__</details>
+<div class="comparison-notes" id="notes">__INITIAL_NOTES__</div>
+<p class="caption">Local interaction study with example players. No app data changes. Completion is an independent example until you finish a full example game. The existing iOS custom-score and manual-code capabilities are retained; they are not represented as already shipped Android features. The iOS review link is implemented separately.</p>
+</section>
+<section class="section" id="exceptions" data-pipeup-id="exceptions"><div class="sectionhead"><span class="eyebrow">03 / Explain the exceptions</span><h2>The diagrams must survive the tricky parts.</h2></div><p class="intro">A visual pass is incomplete if it only explains the happy path. These states carry the rules that a pretty grid of icons would miss.</p>
+<div class="rules-board">
+<article class="rule-study"><h3>Only the turn is at risk.</h3><div class="object-pair"><span class="number state-lost">350 → 0</span><span class="number state-saved">4,500</span></div><p>The saved-score frame stays in place. Only the unbanked number disappears. Farkle keeps a short name and a clear confirmation; color is reinforced by position and the visible zero.</p></article>
+<article class="rule-study"><h3>Opening is a threshold.</h3><div class="object-pair"><span class="number">350 / 500</span><span class="state-risk">150 more to open</span></div><p>Show the exact remaining opening amount, 150. Bank stays unavailable. Once the person has opened, a later 350-point turn can be banked. The prototype uses the same guard on every turn.</p></article>
+<article class="rule-study"><h3>All six can score again.</h3><div class="object-pair"><span class="number">6 → 6</span><span class="state-saved">↻ +1,500…</span></div><p>A circular arrow returns all six dice to the table while the turn total stays visible. “Hot dice” is a short caption, not the only explanation. It never resets saved points or discards the turn.</p></article>
+<article class="rule-study"><h3>Groups are relationships.</h3><div class="object-pair"><span class="number">2 + 2 + 2</span><span class="number">3 + 3</span></div><p>Brackets under the same pip drawings distinguish three pairs from two triplets. The whole arrangement, its score, its switch, and its accessible name belong to one row.</p></article>
+<article class="rule-study"><h3>A lead is not always a win.</h3><div class="object-pair"><span class="number">9,800 + 350</span><span class="number">10,150</span></div><p>Against 10,350, this example still needs 250 to lead in 50-point increments. Show the next-player queue. Keep ties and the final turn explicit; do not congratulate someone before the game ends.</p></article>
+<article class="rule-study"><h3>A drop is not an ending.</h3><div class="object-pair"><span class="state-risk">↻ Reconnecting</span><span class="state-lost">× Ended</span></div><p>The last board remains during a temporary drop. The ended state needs a confirmed event and an exit. A connection symbol alone cannot reliably explain which state the person is in.</p></article>
+</div></section>
+<section class="section" id="finish-note" data-pipeup-id="finish-note"><div class="sectionhead"><span class="eyebrow">04 / The end of a game</span><h2>A small invitation, after the celebration.</h2></div><p class="intro">“Enjoy the game? Leave a 5-star review” sits below the primary actions. It appears after a completed game without a timer or automatic review modal. Tapping the link opens the App Store review page, where the person chooses their own rating.</p><div class="review-grid"><div><h3>Implemented on iOS</h3><ul><li>The verified <a href="https://apps.apple.com/app/id6770128907">Farkle Score Sheet listing</a> is the destination.</li><li>The winner summary scrolls above the actions. On a short screen the decorative trophy becomes smaller so the result remains visible.</li><li>Share the win and Rematch are the only main buttons. Save Image is available in the iOS share sheet; Undo and close remain available.</li><li>The same invitation appears for every completed host game; there is no satisfaction gate or reward.</li></ul></div><div><h3>Android awaits publication</h3><ul><li>The visual scoring controls, guide, lesson, and winner actions are implemented on Android.</li><li>No link to an unpublished Play listing is added.</li><li>The iOS implementation uses a user-initiated URL, with no automatic StoreKit request.</li><li>Manual review links follow the <a href="https://developer.apple.com/documentation/storekit/requesting-app-store-reviews">Apple review-link guidance</a>.</li></ul></div></div>
+<div class="actual-proof">__NATIVE_PROOF__</div>
+</section>
+<section class="section" id="critique" data-pipeup-id="critique"><div class="sectionhead"><span class="eyebrow">05 / Design critique</span><h2>What makes this more than fewer words.</h2></div><div class="review-grid"><div><h3>The visual craft</h3><ul><li><strong>One drawing family:</strong> consistent outlines, grouping brackets, quantities, and direction arrows. Objects retain their identity between steps.</li><li><strong>The existing material palette:</strong> cream paper, bone dice, walnut controls, felt for saved states. Color always accompanies another cue.</li><li><strong>The app’s real typefaces:</strong> Instrument Serif and IBM Plex Sans are embedded in this document. A readable sans carries controls; the serif gives identity and important scores their character.</li><li><strong>Restraint:</strong> subtle rules and aligned rows replace repeated decorative cards. Shadows define a physical surface sparingly.</li></ul></div><div><h3>The critique that remains</h3><ul><li><strong>Truthful graphics:</strong> a numeric score tap does not identify the physical dice. The live pad keeps honest numbers; worked hands appear in the lesson and guide.</li><li><strong>Bank / Farkle need names:</strong> a tray icon cannot teach these actions on its own. The instructional diagram earns the short labels.</li><li><strong>Any matching faces:</strong> a four-of-a-kind drawing using 4s is an example, not a restriction to that face. Keep the matching-group caption and spoken description.</li><li><strong>Speech and large text:</strong> every visual rule needs a meaningful accessible description; reading order must follow the actual operation.</li><li><strong>International clarity:</strong> remove idioms, then test recognition with people. This document does not establish that the symbols are universal.</li></ul></div></div>
+<div class="table-scroll" style="margin-top:22px"><table class="capability-table"><thead><tr><th>Task</th><th>Visual replacement</th><th>Capability preserved</th></tr></thead><tbody>
+<tr><td>Keep score</td><td>Separate saved and unbanked regions; show transfer after Bank.</td><td>350, all other shortcuts, Other, Clear, Bank, Farkle, Undo, player editing, and guide.</td></tr>
+<tr><td>Understand a roll</td><td>Faithful pip groups, exact points, repeat-count marks, and removable receipt entries.</td><td>All 15 default scoring entries, optional combinations, selection, tally, Clear, and Add.</td></tr>
+<tr><td>Set up</td><td>People and pip patterns occupy the same rows as names, points, and switches.</td><td>2–8 players, custom target, all five rules, first-bank minimum, Save/Start.</td></tr>
+<tr><td>Watch together</td><td>Two phones, matching room identity, explicit connection state.</td><td>Discovery, existing iOS code fallback, viewer count, Stop, Done, and recovery.</td></tr>
+<tr><td>Finish</td><td>Result and standings first, clear next actions, quiet review link.</td><td>Undo, Share, Save image, Rematch, close, and user-initiated review.</td></tr>
+<tr><td>History, stats, settings</td><td>Retain short factual labels and meaningful charts rather than replacing every noun with an icon.</td><td>All current filters, metric meanings, JSON export, reset confirmation, rules, and preferences remain in scope. These secondary flows are retained, not rebuilt in this prototype.</td></tr>
+</tbody></table></div>
+<p class="caption">Verification: __VERIFICATION__. The HTML browser layout remains unverified because browser policy blocks local-file inspection. The original turn diagram and native iOS captures were visually inspected independently. Full VoiceOver, translated builds, RTL, and cross-language comprehension tests remain open.</p>
+</section>
+<footer class="footer"><p>Reference study: the numbered operations, repeated objects, quantities, and action arrows in <a href="https://www.ikea.com/de/en/assembly_instructions/marius-stool-black__AA-302068-12-100.pdf">IKEA’s MARIUS assembly instructions</a>. Applying that grammar to scoring is this proposal’s interpretation; no IKEA artwork is reproduced.</p><p>Visual direction implemented locally for iPhone, iPad and Android. <a href="visual-language-implementation.html">Compare the native captures and checks</a>. Android’s review link awaits its published listing. No code has been deployed.</p><details><summary>Bundled font license notices</summary><pre style="white-space:pre-wrap;font-size:11px">__FONT_LICENSES__</pre></details></footer>
+<dialog id="custom-dialog" aria-labelledby="custom-title"><form id="custom-form"><h2 id="custom-title" class="display">Custom amount</h2><label>Points<input id="custom-value" type="number" inputmode="numeric" min="1" max="99999" step="1" required></label><div class="dialog-actions"><button type="button" class="action" data-action="cancel-custom">Cancel</button><button class="action primary" type="submit">Add</button></div></form></dialog>
+<dialog id="farkle-dialog" aria-labelledby="farkle-title"><h2 id="farkle-title" class="display">Farkle this turn?</h2><div class="modal-amounts"><div><span class="small">This turn</span><span class="number state-lost" id="loss-pending">350 → 0</span></div><div><span class="small">Saved · unchanged</span><span class="number state-saved" id="loss-saved">4,500</span></div></div><p class="dialog-help">Only this turn’s points are lost. Undo remains available.</p><div class="dialog-actions" style="margin-top:18px"><button type="button" class="action" data-action="cancel-farkle">Keep rolling</button><button type="button" class="action danger" data-action="confirm-farkle">Farkle</button></div></dialog>
+<script>__SCRIPT__</script>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/pipeup@1.1.0/dist/pipeup.min.js"
+ integrity="sha384-UYNs9fSoacI36Qr8J/GuLazXlHCXtrWOkn0/gH6lBDT6RFIsDY1zzi2xLwZ94aOc" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@pipeup/agents@1.1.0/dist/agents.min.js"
+ integrity="sha384-EVXnpoa74EOHvGKrw0CUDeDraU7ZuABItXV7PjI4xdO7rj3GeuQi0Nw8kNm0oXqG" crossorigin="anonymous"></script>
+<script>
+(async function () {
+ if (!window.Pipeup) return;
+ const root=document.documentElement;
+ const storageKey='pipeup-document:farkle-visual-language-v2';
+ try {
+  // Created by Pipeup in the reader's browser once; keep it through page rebuilds.
+  let identity=root.getAttribute('data-pipeup-doc')||localStorage.getItem(storageKey);
+  if(!identity){identity=await Pipeup.newDocumentAttribute();localStorage.setItem(storageKey,identity);}
+  root.setAttribute('data-pipeup-doc',identity);
+ } catch(error) {
+  // Pipeup's normal URL-based identity still works when localStorage is unavailable.
+  console.warn('Using Pipeup’s URL-based document identity:',error);
+ }
+ const names={play:'At the table',home:'Home',guide:'Guide',setup:'Setup',learn:'Learn',watch:'Viewers',finish:'Finish'};
+ function view(){return document.querySelector('[data-surface][aria-pressed="true"]')?.dataset.surface||'play';}
+ function attachTargets(){
+  const tab=view();
+  for(const side of ['current','refined']){
+   const phone=document.getElementById(side+'-preview');
+   phone.dataset.pipeupId=side+'-'+tab;
+   phone.dataset.pipeupLabel=(side==='current'?'Current ':'Refined ')+names[tab];
+   for(const action of ['bank','farkle','guide','clear','custom','start','share','save','rematch']){
+    const target=phone.querySelector('[data-action="'+action+'"]');
+    if(target)target.dataset.pipeupId=side+'-'+tab+'-'+action;
+   }
+   phone.querySelectorAll('[data-add]').forEach(key=>{key.dataset.pipeupId=side+'-'+tab+'-add-'+key.dataset.add;});
+  }
+  Pipeup.setViewState({tab:tab,label:names[tab]+' comparison'});
+ }
+ await Pipeup.mount();
+ attachTargets();
+ for(const id of ['current-preview','refined-preview']){
+  new MutationObserver(attachTargets).observe(document.getElementById(id),{childList:true});
+ }
+ Pipeup.onReveal(view=>{
+  if(Object.prototype.hasOwnProperty.call(names,view.tab)){
+   document.dispatchEvent(new CustomEvent('farkle-preview-reveal',{detail:{tab:view.tab}}));
+  }
+ });
+})().catch(error=>console.error('Pipeup could not start:',error));
+</script>
+</body></html>

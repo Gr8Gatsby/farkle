@@ -21,12 +21,13 @@ struct HandRule: View {
 }
 
 struct SectionLabel: View {
+    @InterfaceLayout private var layout
     let text: String
     var color: Color = .ink3
 
     var body: some View {
         Text(text.uppercased())
-            .font(.ui(11, weight: .semibold))
+            .font(.ui(layout.value(11, 18), weight: .semibold))
             .tracking(1.4)
             .foregroundStyle(color)
     }

@@ -1,76 +1,13 @@
 import SwiftUI
 
-/// A single row the user can tap to add a known scoring combo to their pending turn.
-/// Stays a reference list (the player still has to recognize their hand) — not a calculator.
-struct ScoreSheetEntry: Identifiable, Equatable {
-    let id: String
-    let face: Int       // the die face this row is about (0 for combos)
-    let count: Int      // how many dice form the combo (0 for combos)
-    let label: String
-    let points: Int
-}
-
-enum ScoreSheetSection: String, CaseIterable, Identifiable {
-    case singles = "Singles"
-    case threeOfAKind = "Three of a kind"
-    case ofAKind = "Four / Five / Six of a kind"
-    case specials = "Special combos"
-    var id: String { rawValue }
-}
-
-struct ScoreSheetCatalog {
-    let rules: HouseRules
-
-    func entries(in section: ScoreSheetSection) -> [ScoreSheetEntry] {
-        switch section {
-        case .singles:
-            return [
-                ScoreSheetEntry(id: "single-1", face: 1, count: 1, label: "Single 1", points: 100),
-                ScoreSheetEntry(id: "single-5", face: 5, count: 1, label: "Single 5", points: 50)
-            ]
-        case .threeOfAKind:
-            return (1...6).map { face in
-                let pts = face == 1 ? 300 : face * 100
-                return ScoreSheetEntry(id: "three-\(face)", face: face, count: 3,
-                                       label: "Three \(face)s", points: pts)
-            }
-        case .ofAKind:
-            return [
-                ScoreSheetEntry(id: "four-oak", face: 0, count: 4,
-                                label: "Four of a kind", points: 1000),
-                ScoreSheetEntry(id: "five-oak", face: 0, count: 5,
-                                label: "Five of a kind", points: 2000),
-                ScoreSheetEntry(id: "six-oak", face: 0, count: 6,
-                                label: "Six of a kind", points: 3000)
-            ]
-        case .specials:
-            var out: [ScoreSheetEntry] = []
-            if rules.straight {
-                out.append(ScoreSheetEntry(id: "straight", face: 0, count: 6,
-                                           label: "Straight 1–6", points: 1500))
-            }
-            if rules.threePair {
-                out.append(ScoreSheetEntry(id: "three-pair", face: 0, count: 6,
-                                           label: "Three pairs", points: 1500))
-            }
-            if rules.twoTriples {
-                out.append(ScoreSheetEntry(id: "two-triples", face: 0, count: 6,
-                                           label: "Two triplets", points: 2500))
-            }
-            if rules.fourOfAKindWithPair {
-                out.append(ScoreSheetEntry(id: "four-pair", face: 0, count: 6,
-                                           label: "4 of a kind w/ pair", points: 1500))
-            }
-            return out
-        }
-    }
-}
-
 struct ScoreHelperSheet: View {
+    @InterfaceLayout private var layout
+
     let rules: HouseRules
     var onAdd: (Int, Bool) -> Void   // (total, usesAllDice for Hot Dice marking)
     var onCancel: () -> Void
 
+    @State private var showLesson = false
     @State private var picks: [ScoreSheetEntry] = []
     @State private var diceUsed: Int = 0  // accumulated dice across picks
 
@@ -108,14 +45,28 @@ struct ScoreHelperSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { onCancel() }
-                        .font(.ui(14))
+                        .font(.ui(layout.text(14)))
                         .foregroundStyle(Color.ink2)
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showLesson = true } label: { Image(systemName: "book").font(.system(size: layout.icon(17))).frame(width: 44, height: 44) }
+                        .accessibilityLabel("How to play")
+                }
                 ToolbarItem(placement: .principal) {
-                    Text("SCORE HELPER")
-                        .font(.ui(11, weight: .semibold))
+                    Text("SCORING DICE")
+                        .font(.ui(layout.text(11), weight: .semibold))
                         .tracking(1.4)
                         .foregroundStyle(Color.ink3)
+                }
+            }
+            .sheet(isPresented: $showLesson) {
+                NavigationStack {
+                    RulesView().toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { showLesson = false }
+                                .font(.ui(layout.text(14), weight: .semibold))
+                        }
+                    }
                 }
             }
             .toolbarBackground(.hidden, for: .navigationBar)
@@ -126,16 +77,25 @@ struct ScoreHelperSheet: View {
     // MARK: subviews
 
     private var runningTotal: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            (
-                Text("Tap each combo ").font(.display(20)).foregroundStyle(Color.ink) +
-                Text("you rolled.").font(.display(20, italic: true)).foregroundStyle(Color.walnut)
-            )
-            Text("This is a cheat sheet, not a referee — you still have to spot your own hand.")
-                .font(.ui(12))
-                .foregroundStyle(Color.ink3)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                if picks.isEmpty {
+                    Text("Select scoring dice").font(.ui(layout.text(13))).foregroundStyle(Color.ink3)
+                }
+                ForEach(Array(picks.enumerated()), id: \.offset) { index, entry in
+                    Button {
+                        picks.remove(at: index)
+                        diceUsed = min(6, picks.reduce(0) { $0 + $1.count })
+                    } label: {
+                        Text("\(entry.points.formatted()) ×")
+                            .font(.mono(layout.text(13))).padding(8).frame(minHeight: 44)
+                            .background(Color.walnut.opacity(0.08)).clipShape(Capsule())
+                    }
+                    .accessibilityLabel("Remove \(entry.label), \(entry.points) points")
+                }
+                if usesAllDice { Label("Hot dice", systemImage: "flame").font(.ui(layout.text(12))).foregroundStyle(Color.walnut) }
+            }
+        }.scrollIndicators(.hidden).frame(minHeight: 44)
     }
 
     private func sectionBlock(title: String, entries: [ScoreSheetEntry]) -> some View {
@@ -161,59 +121,31 @@ struct ScoreHelperSheet: View {
     }
 
     private func entryRow(entry: ScoreSheetEntry) -> some View {
-        Button {
-            pick(entry)
-        } label: {
-            HStack(spacing: 12) {
-                diceGlyph(for: entry)
-                    .frame(width: 96, alignment: .leading)
-                Text(entry.label)
-                    .font(.ui(15, weight: .medium))
-                    .foregroundStyle(Color.ink)
-                Spacer()
-                Text("+\(entry.points.formatted())")
-                    .font(.mono(15, weight: .bold))
-                    .foregroundStyle(Color.walnut)
-                Image(systemName: "plus.circle.fill")
-                    .font(.system(size: 18))
-                    .foregroundStyle(Color.walnut.opacity(0.8))
+        let count = picks.filter { $0.id == entry.id }.count
+        return Button { pick(entry) } label: {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 5) {
+                    ScoringDice(groups: entry.groups, size: layout.value(22, 36))
+                    if let caption = entry.visualCaption {
+                        Text(caption).font(.ui(layout.text(11))).foregroundStyle(Color.ink3)
+                    }
+                }
+                Spacer(minLength: 4)
+                MonoScoreText(value: entry.points, size: layout.value(15, 24), weight: .bold, color: .walnut)
+                if count > 0 {
+                    Text("\(count)").font(.mono(layout.text(12), weight: .bold))
+                        .padding(6).background(Color.felt.opacity(0.15)).clipShape(Circle())
+                } else {
+                    Image(systemName: "plus").font(.system(size: layout.icon(15)))
+                }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
+            .padding(.horizontal, 12).padding(.vertical, 12)
+            .background(count > 0 ? Color.felt.opacity(0.08) : .clear)
             .contentShape(Rectangle())
         }
         .buttonStyle(TapHighlightButtonStyle())
-        .accessibilityLabel("\(entry.label), \(entry.points) points")
-    }
-
-    @ViewBuilder
-    private func diceGlyph(for entry: ScoreSheetEntry) -> some View {
-        if entry.face == 0 {
-            HStack(spacing: 2) {
-                ForEach(Array(diceFacesForSpecial(entry: entry).enumerated()), id: \.offset) { _, face in
-                    DieView(value: face, size: 14)
-                }
-            }
-        } else {
-            HStack(spacing: 2) {
-                ForEach(0..<entry.count, id: \.self) { _ in
-                    DieView(value: entry.face, size: 14)
-                }
-            }
-        }
-    }
-
-    private func diceFacesForSpecial(entry: ScoreSheetEntry) -> [Int] {
-        switch entry.id {
-        case "straight": return [1,2,3,4,5,6]
-        case "three-pair": return [2,2,4,4,6,6]
-        case "two-triples": return [3,3,3,5,5,5]
-        case "four-pair": return [4,4,4,4,6,6]
-        case "four-oak": return [4,4,4,4]
-        case "five-oak": return [5,5,5,5,5]
-        case "six-oak": return [6,6,6,6,6,6]
-        default: return []
-        }
+        .accessibilityLabel("Add \(entry.label), \(entry.points) points")
+        .accessibilityValue(count == 0 ? "Not selected" : "Selected \(count) times")
     }
 
     private var footer: some View {
@@ -226,7 +158,7 @@ struct ScoreHelperSheet: View {
                 } label: {
                     Text("Clear")
                         .frame(maxWidth: .infinity)
-                        .frame(height: 50)
+                        .frame(height: layout.value(50, 56))
                         .foregroundStyle(Color.ink)
                         .background(Color.clear)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -234,7 +166,7 @@ struct ScoreHelperSheet: View {
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .stroke(Color.walnut.opacity(0.25), lineWidth: 1.5)
                         )
-                        .font(.ui(14, weight: .semibold))
+                        .font(.ui(layout.text(14), weight: .semibold))
                 }
                 .buttonStyle(.plain)
                 .opacity(picks.isEmpty ? 0.4 : 1)
@@ -246,8 +178,7 @@ struct ScoreHelperSheet: View {
                     HStack(spacing: 6) {
                         Text("Add")
                         Text("+\(total.formatted())")
-                            .font(.mono(15, weight: .bold))
-                        Text("to turn")
+                            .font(.mono(layout.text(15), weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
                     }
                 }
                 .buttonStyle(WalnutButtonStyle(size: .regular, fullWidth: true))

@@ -9,9 +9,9 @@ struct FarkleApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            StorageGateView()
+                .environment(\.farkleTheme, ThemeStore.shared)
                 .preferredColorScheme(.light)
         }
-        .modelContainer(Persistence.sharedContainer)
     }
 }

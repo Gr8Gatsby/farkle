@@ -2,6 +2,8 @@ import SwiftUI
 import SwiftData
 
 struct StatsView: View {
+    @InterfaceLayout private var layout
+
     @Query(sort: \Game.createdAt, order: .reverse) private var games: [Game]
     @AppStorage("stats.primaryPlayerName") private var primaryName: String = ""
     @State private var showPicker = false
@@ -30,14 +32,18 @@ struct StatsView: View {
             PaperBackground()
             ScrollView {
                 VStack(spacing: 0) {
-                    profile
-                    if primaryName.isEmpty {
-                        ChoosePlayerPrompt(allNames: allPlayerNames) { primaryName = $0 }
-                            .padding(.horizontal, 16)
-                            .padding(.top, 24)
+                    if completedGames.isEmpty {
+                        emptyState
                     } else {
-                        statGrid
-                        sparkline
+                        profile
+                        if primaryName.isEmpty {
+                            ChoosePlayerPrompt(allNames: allPlayerNames) { primaryName = $0 }
+                                .padding(.horizontal, 16)
+                                .padding(.top, 24)
+                        } else {
+                            statGrid
+                            sparkline
+                        }
                     }
                     Color.clear.frame(height: 100)
                 }
@@ -55,18 +61,38 @@ struct StatsView: View {
         }
     }
 
+    /// Nothing to show until a game is finished — say so in one line rather
+    /// than asking for a "primary player" that doesn't exist yet.
+    private var emptyState: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "die.face.5")
+                .font(.system(size: layout.icon(40), weight: .regular))
+                .foregroundStyle(Color.walnut.opacity(0.5))
+            Text("No games finished yet")
+                .font(.display(layout.text(30)))
+                .foregroundStyle(Color.ink)
+            Text("Play one game to the end and per-player stats will show up here.")
+                .font(.ui(layout.text(14)))
+                .foregroundStyle(Color.ink2)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+        }
+        .padding(.top, 48)
+    }
+
     private var profile: some View {
         VStack(spacing: 8) {
             AvatarView(name: primaryName.isEmpty ? "?" : primaryName,
                        colorIndex: 0, size: 88, active: !primaryName.isEmpty)
             Text(primaryName.isEmpty ? "No player selected" : primaryName)
-                .font(.display(36))
+                .font(.display(layout.text(36)))
                 .foregroundStyle(Color.ink)
             Button(primaryName.isEmpty ? "Choose primary player" : "Change player") {
                 showPicker = true
             }
-            .font(.ui(12, weight: .semibold))
+            .font(.ui(layout.text(12), weight: .semibold))
             .foregroundStyle(Color.walnut)
+            .frame(minHeight: 44)
         }
         .padding(.top, 12)
     }
@@ -103,8 +129,8 @@ struct StatsView: View {
 
     private func statCell(_ entry: (String, String)) -> some View {
         VStack(spacing: 4) {
-            Text(entry.0).font(.display(28)).foregroundStyle(Color.ink)
-            Text(entry.1.uppercased()).font(.ui(10, weight: .semibold)).tracking(1.2).foregroundStyle(Color.ink3)
+            Text(entry.0).font(.display(layout.text(28))).foregroundStyle(Color.ink)
+            Text(entry.1.uppercased()).font(.ui(layout.text(10), weight: .semibold)).tracking(1.2).foregroundStyle(Color.ink3)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
@@ -121,7 +147,7 @@ struct StatsView: View {
                         Spacer()
                         if let trend = stats.trendPercent {
                             Text("\(trend >= 0 ? "↑" : "↓") \(abs(trend))%")
-                                .font(.mono(11, weight: .semibold))
+                                .font(.mono(layout.text(11), weight: .semibold))
                                 .foregroundStyle(trend >= 0 ? Color.felt : Color.crimson)
                         }
                     }
@@ -172,6 +198,8 @@ struct StatsView: View {
 }
 
 struct ChoosePlayerPrompt: View {
+    @InterfaceLayout private var layout
+
     let allNames: [String]
     var onChoose: (String) -> Void
 
@@ -179,14 +207,14 @@ struct ChoosePlayerPrompt: View {
         PaperCard {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Whose stats?")
-                    .font(.display(20, italic: true))
+                    .font(.display(layout.text(20), italic: true))
                     .foregroundStyle(Color.ink)
                 Text("Pick a player to see their per-game stats. You can change this any time.")
-                    .font(.ui(13))
+                    .font(.ui(layout.text(13)))
                     .foregroundStyle(Color.ink2)
                 if allNames.isEmpty {
                     Text("Stats will appear after you finish a game.")
-                        .font(.ui(12))
+                        .font(.ui(layout.text(12)))
                         .foregroundStyle(Color.ink3)
                 } else {
                     FlowLayout(spacing: 6) {

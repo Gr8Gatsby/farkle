@@ -1,6 +1,6 @@
 # Farkle — Functional Spec
 
-A warm, tactile, ad-free iOS app for keeping score in physical Farkle games.
+A warm, tactile, ad-free iOS and Android app for keeping score in physical Farkle games.
 Phone tracks scores; dice stay on the table.
 
 ## 1. Product principles
@@ -34,9 +34,21 @@ Phone tracks scores; dice stay on the table.
 - Hot Dice / Farkle / Pass-and-play "moment" full-screen celebrations (still announced in-line, just no full-screen takeover).
 - Sounds, haptics customization beyond OS defaults.
 - Achievements / badges (stats screen ships without the badge row).
-- iPad layout (phone-first; iPad gets default scaling).
+- Full localization (the visual-first interface retains concise English action labels).
 - Localization (English only).
 - Onboarding pages 2 & 3 (single hero screen only).
+
+### 2.3 Adaptive visual interface (December 2026 update)
+
+This section supersedes the older screen-composition descriptions below where they differ. The existing scoring and house-rule behavior remains available.
+
+- iPhone and Android phones place the scoring pad at the bottom. Tablets use larger type, controls, editable history, and an expandable Scoring Dice reference. Setup, settings, guides, and supporting screens follow the same tablet sizing system.
+- Foldable layouts separate the scorebook and turn tray around reported folds and use clear space around display cutouts. Flat medium-width landscape Android tablets also use two panes; portrait score grids fall back to readable rows when height is limited.
+- Scores count up and progress bars animate with them; reduced-motion preferences are respected.
+- Undo restores the previous turn, including pending points. Session-only Redo appears after Undo and clears when a new scoring operation starts a different history. Score corrections remain available to the scorer on phones and tablets.
+- Game completion keeps Share the win and Rematch as the primary actions. Image saving is available through sharing. Android keeps the winner, winning score, and actions fixed while unusually long final standings can scroll; two-to-four-player results fit without scrolling at the verified sizes.
+- The completed-game review invitation is voluntary and never opens automatically. iOS links to its App Store review page; Android hides the invitation until a Play Store listing is configured.
+- Visual review documents in `docs/` include native captures and identify fixture, simulator/emulator, and unverified physical-device/network coverage.
 
 ## 3. Players, games, and scoring
 
@@ -72,7 +84,7 @@ Phone tracks scores; dice stay on the table.
 
 ### 3.4 Scoring actions
 A turn is a sequence of one or more **rolls**. Each roll has a delta (positive integer). The user enters the turn total via:
-- **Quick-add chips** for common values: 50, 100, 150, 200, 300, 500, 1000.
+- **Quick-add buttons** for common values: 50, 100, 300, 350, 500, 1,000, 1,500, plus Other/custom entry. Keep the dedicated 350 shortcut; numeric amounts stay on one line.
 - **Keypad entry** for arbitrary values.
 - **Score Helper** (optional): tap 1–6 dice values; helper computes the roll's score from house rules and adds it to the pending turn.
 
@@ -270,3 +282,5 @@ None at spec time. Will be added here as they arise.
   - **Viewers no longer get dropped.** Previously *any* MultipeerConnectivity drop (a viewer's phone sleeping, the app backgrounding, a transient Wi-Fi/Bluetooth blip) was treated as a permanent "Host ended the game" with no recovery, forcing a manual rejoin every time; and the host's own screen could sleep, suspending its app and dropping everyone at once. Now: a joiner that loses the host enters a new `.reconnecting` state, keeps showing the last-known board behind a slim "Reconnecting…" banner (with a Leave button), and is silently re-invited the moment the host is rediscovered. A drop is only treated as a real game-end when the host had already broadcast an ended game. Both host and viewer keep the screen awake while connected (`isIdleTimerDisabled`), and the session now negotiates encryption (`.optional`) instead of requiring it, which reduces failed handshakes. New `joinStateAfterDrop` decision is unit-tested.
   - **Removed the "Keep rolling" button** from the Bank and Farkle confirm sheets. Since scores auto-bank on the countdown and any action can be undone from Recent actions, the extra cancel button was redundant and confusing. The confirm action is now a single full-width button; swiping the sheet down still backs out without recording anything.
 - 2026-05-16 — Win celebration fixes. The `.hostBroadcaster` modifier was scoped to the active-game branch only, so when the game ended the host swapped to GameOverView and the final snapshot (with `endedAt`) never made it to viewers — joiners saw "Host ended the game" instead of the celebration. Hoisted the broadcaster + lifecycle modifiers above the body's branch so they fire across the ended-state transition. Joiner's ScoreboardView now suppresses the "host quit" overlay whenever the snapshot already reports `endedAt`. Joiner win celebration upgraded with the trophy crest (golden halo + laurel ring + trophy badge) and a "Share the win" button that renders `WinShareCard` from the snapshot (new `init(snapshot:)`). Host's "Done" button renamed to "End game" for clarity, and any time ActiveGameView disappears the host stops hosting so the viewer session closes gracefully.
+
+- 2026-12-07 — Adaptive visual UI across iPhone, iPad, Android phones/tablets, and foldables: bottom scoring pad, dedicated 350 shortcut, concise visual guides, tablet sizing, score/progress animation, score correction and conditional session Redo, voluntary review link, simplified winner actions, and Android full-table/final-result visibility. Added native before/after review documents and regression coverage.

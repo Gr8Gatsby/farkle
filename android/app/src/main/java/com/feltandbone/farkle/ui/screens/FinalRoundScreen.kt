@@ -1,7 +1,11 @@
 package com.feltandbone.farkle.ui.screens
 
+import com.feltandbone.farkle.ui.theme.uiSp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -29,14 +34,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.feltandbone.farkle.model.Game
+import com.feltandbone.farkle.ui.layout.ScorebookLayout
 import com.feltandbone.farkle.ui.AppViewModel
 import com.feltandbone.farkle.ui.components.Avatar
 import com.feltandbone.farkle.ui.components.grouped
-import com.feltandbone.farkle.ui.theme.Bone
+import com.feltandbone.farkle.ui.theme.LocalInterfaceLayout
 import com.feltandbone.farkle.ui.theme.Felt
 import com.feltandbone.farkle.ui.theme.Gold
 import com.feltandbone.farkle.ui.theme.Gold2
@@ -46,8 +50,10 @@ import com.feltandbone.farkle.ui.theme.InstrumentSerif
 import com.feltandbone.farkle.ui.theme.JetBrainsMono
 import com.feltandbone.farkle.ui.theme.Walnut
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun FinalRoundScreen(vm: AppViewModel) {
+fun FinalRoundScreen(vm: AppViewModel, referenceVisible: Boolean = true, onToggleReference: () -> Unit = {}) {
+    val layout = LocalInterfaceLayout.current
     val game = vm.activeGame ?: return
     var sheet by remember { mutableStateOf<ActiveSheet?>(null) }
     var confirmLeave by remember { mutableStateOf(false) }
@@ -68,9 +74,10 @@ fun FinalRoundScreen(vm: AppViewModel) {
                 Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.06f), Color.Transparent, Color.Black.copy(alpha = 0.25f))),
             ),
         )
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        ScorebookLayout(board = { separated ->
+            Column(Modifier.fillMaxSize()) {
             TopBar(
-                centerLabel = "FINAL ROUND · ${game.remainingFinalRoundPlayers.size} LEFT",
+                centerLabel = "Final round\n${game.remainingFinalRoundPlayers.size} left",
                 roomCode = vm.roomCode,
                 viewerCount = vm.viewerCount,
                 undoEnabled = game.actions.isNotEmpty(),
@@ -78,30 +85,34 @@ fun FinalRoundScreen(vm: AppViewModel) {
                 centerColor = Gold,
                 onBack = { confirmLeave = true },
                 onUndo = { vm.undoLast() },
+                canRedo = vm.canRedo, onRedo = { vm.redoLast() },
+                onViewers = { vm.startHostingIfNeeded(); sheet = ActiveSheet.Viewers },
+                referenceVisible = referenceVisible, onToggleReference = if (layout.wide && !separated) onToggleReference else null,
             )
 
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Column(
                 modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp).padding(top = 8.dp),
             ) {
                 // Hero
                 Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("FINAL ROUND", color = Gold, fontFamily = PlexSans, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 2.4.sp)
+                    Text("FINAL ROUND", color = Gold, fontFamily = PlexSans, fontWeight = FontWeight.Bold, fontSize = 11.uiSp, letterSpacing = 2.4.sp)
                     Spacer(Modifier.height(6.dp))
                     if (active != null) {
                         val needs = scoreToBeat - active.bankedScore + 50
                         if (needs > 0) {
-                            Row(verticalAlignment = Alignment.Bottom) {
-                                Text("${active.name} needs ", color = Paper, fontFamily = InstrumentSerif, fontSize = 22.sp)
-                                Text(needs.grouped(), color = Gold2, fontFamily = InstrumentSerif, fontStyle = FontStyle.Italic, fontSize = 36.sp)
-                                Text(" to win", color = Paper, fontFamily = InstrumentSerif, fontSize = 22.sp)
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                                Text("${active.name} needs", color = Paper, fontFamily = InstrumentSerif, fontSize = 22.uiSp)
+                                Text(needs.grouped(), maxLines = 1, softWrap = false, color = Gold2, fontFamily = InstrumentSerif, fontStyle = FontStyle.Italic, fontSize = 36.uiSp)
+                                Text("to win", color = Paper, fontFamily = InstrumentSerif, fontSize = 22.uiSp)
                             }
                         } else {
-                            Text("Banking wins!", color = Gold, fontFamily = InstrumentSerif, fontSize = 28.sp)
+                            Text("Banking wins!", color = Gold, fontFamily = InstrumentSerif, fontSize = 28.uiSp)
                         }
                     }
                     if (trigger != null) {
                         Spacer(Modifier.height(2.dp))
-                        Text("${trigger.name} set the bar at ${scoreToBeat.grouped()}.", color = Paper.copy(alpha = 0.7f), fontFamily = PlexSans, fontSize = 12.sp)
+                        Text("${trigger.name} set the bar at ${scoreToBeat.grouped()}.", color = Paper.copy(alpha = 0.7f), fontFamily = PlexSans, fontSize = 12.uiSp)
                     }
                 }
                 Spacer(Modifier.height(14.dp))
@@ -120,19 +131,19 @@ fun FinalRoundScreen(vm: AppViewModel) {
                             .padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Avatar(active, size = 56.dp, highlighted = true)
+                        Avatar(active, size = if (layout.isTablet) 68.dp else 56.dp, highlighted = true)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(active.name, color = Paper, fontFamily = InstrumentSerif, fontStyle = FontStyle.Italic, fontSize = 28.sp)
+                            Text(active.name, color = Paper, fontFamily = InstrumentSerif, fontStyle = FontStyle.Italic, fontSize = 28.uiSp)
                             if (banksWin) {
-                                Text("banking this wins!", color = Gold, fontFamily = PlexSans, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("banking this wins!", color = Gold, fontFamily = PlexSans, fontWeight = FontWeight.Bold, fontSize = 13.uiSp)
                             } else {
-                                Text("needs ${needs.grouped()} to win", color = Paper.copy(alpha = 0.75f), fontFamily = PlexSans, fontSize = 12.sp)
+                                Text("needs ${needs.grouped()} to win", color = Paper.copy(alpha = 0.75f), fontFamily = PlexSans, fontSize = 12.uiSp)
                             }
                         }
                         if (banksWin) {
                             Box(Modifier.clip(RoundedCornerShape(50)).background(Gold).padding(horizontal = 8.dp, vertical = 4.dp)) {
-                                Text("WIN", color = Walnut, fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.4.sp)
+                                Text("WIN", color = Walnut, fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold, fontSize = 11.uiSp, letterSpacing = 1.4.sp)
                             }
                         }
                     }
@@ -142,7 +153,7 @@ fun FinalRoundScreen(vm: AppViewModel) {
                 // Still to roll
                 val queue = game.remainingFinalRoundPlayers.filter { it.id != active?.id }
                 if (queue.isNotEmpty()) {
-                    Text("STILL TO ROLL", color = Paper.copy(alpha = 0.55f), fontFamily = PlexSans, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.6.sp, modifier = Modifier.padding(horizontal = 4.dp))
+                    Text("STILL TO ROLL", color = Paper.copy(alpha = 0.55f), fontFamily = PlexSans, fontWeight = FontWeight.Bold, fontSize = 10.uiSp, letterSpacing = 1.6.sp, modifier = Modifier.padding(horizontal = 4.dp))
                     Spacer(Modifier.height(8.dp))
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = 0.22f))
@@ -150,20 +161,20 @@ fun FinalRoundScreen(vm: AppViewModel) {
                     ) {
                         queue.forEachIndexed { idx, p ->
                             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Avatar(p, size = 24.dp, highlighted = idx == 0)
+                                Avatar(p, size = if (layout.isTablet) 36.dp else 24.dp, highlighted = idx == 0)
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(p.name, color = Paper, fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                        Text(p.name, color = Paper, fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 13.uiSp)
                                         if (idx == 0) {
                                             Spacer(Modifier.width(6.dp))
                                             Box(Modifier.clip(RoundedCornerShape(3.dp)).background(Gold).padding(horizontal = 5.dp, vertical = 2.dp)) {
-                                                Text("UP NEXT", color = Walnut, fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold, fontSize = 8.sp, letterSpacing = 0.6.sp)
+                                                Text("UP NEXT", color = Walnut, fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold, fontSize = 8.uiSp, letterSpacing = 0.6.sp)
                                             }
                                         }
                                     }
                                     val needs = scoreToBeat - p.bankedScore + 50
-                                    Text("needs ${needs.grouped()} to win", color = Paper.copy(alpha = 0.65f), fontFamily = PlexSans, fontSize = 10.sp)
+                                    Text("needs ${needs.grouped()} to win", color = Paper.copy(alpha = 0.65f), fontFamily = PlexSans, fontSize = 10.uiSp)
                                 }
                             }
                             if (idx < queue.size - 1) Box(Modifier.fillMaxWidth().height(0.5.dp).background(Paper.copy(alpha = 0.08f)))
@@ -172,36 +183,34 @@ fun FinalRoundScreen(vm: AppViewModel) {
                 }
                 Spacer(Modifier.height(8.dp))
             }
+                if (layout.wide && !separated && referenceVisible) {
+                    Box(Modifier.padding(end = 24.dp)) {
+                        TabletScoringReference(game.rules,
+                            onAdd = { points, hot -> vm.addToPending(points); if (hot) vm.markPendingHotDice() },
+                            onGuide = { sheet = ActiveSheet.Helper }, onClose = onToggleReference)
+                    }
+                }
+            }
 
+            }
+        }, tray = { separated ->
             PendingTurnCard(
                 game = game,
                 onQuickAdd = { vm.addToPending(it) },
                 onClear = { vm.clearPending() },
                 onFarkle = { sheet = ActiveSheet.Farkle },
-                modifier = Modifier.padding(horizontal = 14.dp).padding(top = 8.dp),
+                onGuide = { sheet = ActiveSheet.Helper },
+                onBank = { sheet = ActiveSheet.BankConfirm },
+                separatePane = separated,
             )
 
-            ReviewAndBankBar(
-                label = "BANK",
-                enabled = pending > 0,
-                active = active,
-                pending = pending,
-                scoreToBeat = scoreToBeat,
-                mustOpen = null,
-                finalRoundHint = { newTotal, bar ->
-                    when {
-                        newTotal > bar -> "WINS!"
-                        newTotal == bar -> "TIE — TRIGGER WINS"
-                        else -> "SHORT BY ${(bar - newTotal).grouped()}"
-                    }
-                },
-            ) { sheet = ActiveSheet.BankConfirm }
-
-            ScoreHelperLink(color = Bone.copy(alpha = 0.85f)) { sheet = ActiveSheet.Helper }
-        }
+        })
     }
 
     when (sheet) {
+        ActiveSheet.Viewers -> Sheet(onDismiss = { sheet = null }) {
+            InviteViewersSheet(vm.roomCode ?: "", vm.viewerCount, onDone = { sheet = null }, onStop = { vm.stopHosting(); sheet = null })
+        }
         ActiveSheet.Helper -> Sheet(onDismiss = { sheet = null }) {
             ScoreHelperSheet(rules = game.rules) { total, hot ->
                 vm.addToPending(total); if (hot) vm.markPendingHotDice(); sheet = null

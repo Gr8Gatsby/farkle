@@ -1,217 +1,72 @@
 package com.feltandbone.farkle.ui.screens
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import android.widget.Toast
 import com.feltandbone.farkle.ui.AppViewModel
-import com.feltandbone.farkle.ui.WinCard
-import com.feltandbone.farkle.ui.components.Avatar
-import com.feltandbone.farkle.ui.components.Caption
-import com.feltandbone.farkle.ui.components.Eyebrow
-import com.feltandbone.farkle.ui.components.Pill
-import com.feltandbone.farkle.ui.components.PrimaryButton
-import com.feltandbone.farkle.ui.components.SecondaryButton
-import com.feltandbone.farkle.ui.components.firstName
-import com.feltandbone.farkle.ui.components.grouped
-import com.feltandbone.farkle.ui.theme.Felt
-import com.feltandbone.farkle.ui.theme.Gold
-import com.feltandbone.farkle.ui.theme.Gold2
-import com.feltandbone.farkle.ui.theme.Ink
-import com.feltandbone.farkle.ui.theme.Ink3
-import com.feltandbone.farkle.ui.theme.InstrumentSerif
-import com.feltandbone.farkle.ui.theme.JetBrainsMono
-import com.feltandbone.farkle.ui.theme.Paper
-import com.feltandbone.farkle.ui.theme.Paper2
-import com.feltandbone.farkle.ui.theme.PaperSurface
-import com.feltandbone.farkle.ui.theme.PlexSans
-import com.feltandbone.farkle.ui.theme.Walnut
-import com.feltandbone.farkle.ui.theme.Crimson
-import kotlin.math.abs
+import com.feltandbone.farkle.ui.layout.avoidDisplayCutouts
+import com.feltandbone.farkle.ui.components.*
+import com.feltandbone.farkle.ui.theme.*
 
 @Composable
 fun GameOverScreen(vm: AppViewModel) {
     val game = vm.activeGame ?: return
-    val winner = game.winner
-    val context = LocalContext.current
-
-    // Count-up score animation.
-    var shown by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(game.id) {
-        val target = (winner?.bankedScore ?: 0).toFloat()
-        val steps = 40
-        repeat(steps) { i ->
-            shown = target * ((i + 1f) / steps)
-            kotlinx.coroutines.delay(35)
-        }
-        shown = target
-    }
-
+    var showShare by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(Paper)) {
         Confetti(Modifier.fillMaxSize())
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val synced = false
-                Pill(
-                    if (synced) "SYNCED" else "SAVED LOCALLY",
-                    background = if (synced) Felt else Paper2,
-                    foreground = if (synced) Paper else Walnut,
-                )
-                Spacer(Modifier.weight(1f))
-                Icon(
-                    Icons.Filled.Close,
-                    contentDescription = "Close",
-                    tint = Ink3,
-                    modifier = Modifier.size(40.dp).clip(CircleShape).clickableNoRipple { vm.finishGameOver() }.padding(8.dp),
-                )
-            }
-
-            Spacer(Modifier.height(20.dp))
-            // Trophy crest
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
-                Box(Modifier.size(170.dp).clip(CircleShape).background(Gold.copy(alpha = 0.18f)))
-                if (winner != null) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Filled.EmojiEvents, contentDescription = null, tint = Gold, modifier = Modifier.size(56.dp))
-                        Avatar(winner, size = 72.dp, highlighted = true)
-                    }
+        BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().avoidDisplayCutouts().padding(horizontal = 20.dp)) {
+            val wide = maxWidth >= 600.dp && maxWidth >= maxHeight
+            val shortWindow = maxHeight < 500.dp
+            val compact = maxHeight < 700.dp || !LocalInterfaceLayout.current.isTablet
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Pill("SAVED LOCALLY", background = Paper2, foreground = Walnut)
+                    Spacer(Modifier.weight(1f))
+                    IconButton(onClick = { vm.finishGameOver() }) { Icon(Icons.Default.Close, "Close", tint = Ink3) }
                 }
-            }
-
-            Spacer(Modifier.height(18.dp))
-            Eyebrow(game.name, modifier = Modifier.fillMaxWidth(), color = Walnut)
-            Spacer(Modifier.height(6.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement_Center) {
-                Text(
-                    firstName(winner?.name ?: ""),
-                    color = Walnut,
-                    fontFamily = InstrumentSerif,
-                    fontStyle = FontStyle.Italic,
-                    fontSize = 44.sp,
-                )
-                Text(
-                    " wins.",
-                    color = Ink,
-                    fontFamily = InstrumentSerif,
-                    fontSize = 44.sp,
-                )
-            }
-            Text(
-                shown.toInt().grouped(),
-                color = Ink,
-                fontFamily = JetBrainsMono,
-                fontWeight = FontWeight.Bold,
-                fontSize = 56.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Spacer(Modifier.height(20.dp))
-            // standings card
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(PaperSurface)
-                    .padding(16.dp),
-            ) {
-                val ranked = game.orderedPlayers.sortedByDescending { it.bankedScore }
-                ranked.forEachIndexed { idx, p ->
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp)) {
-                        if (idx == 0) {
-                            Pill("1ST PLACE", background = Gold, foreground = Ink)
-                        } else {
-                            Text("${idx + 1}", color = Ink3, fontFamily = JetBrainsMono, modifier = Modifier.width(40.dp))
+                if (wide) {
+                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                        WinHero(game, compact = shortWindow, Modifier.weight(1f).fillMaxHeight())
+                        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
+                            WinStandings(game, Modifier.weight(1f, fill = false))
+                            WinCorrection { vm.undoLast() }
                         }
-                        Spacer(Modifier.width(10.dp))
-                        Avatar(p, size = 32.dp)
-                        Spacer(Modifier.width(10.dp))
-                        Text(p.name, color = Ink, fontFamily = PlexSans, fontWeight = if (idx == 0) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f))
-                        Text(p.bankedScore.grouped(), color = Ink, fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold)
                     }
-                    if (idx == 0) Spacer(Modifier.height(4.dp))
+                } else {
+                    WinHero(game, compact, Modifier.fillMaxWidth())
+                    Column(Modifier.weight(1f)) {
+                        WinStandings(game, Modifier.weight(1f, fill = false))
+                        WinCorrection { vm.undoLast() }
+                    }
                 }
+                Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    PrimaryButton("Share the win", Modifier.weight(1f).testTag("share-win")) { showShare = true }
+                    SecondaryButton("Rematch", Modifier.weight(1f).testTag("rematch"), color = Felt,
+                        large = LocalInterfaceLayout.current.isTablet) { vm.rematch() }
+                }
+                ReviewInvitation()
             }
-
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "Wait — that's wrong",
-                color = Crimson,
-                fontFamily = PlexSans,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().clickableNoRipple { vm.undoLast() }.padding(8.dp),
-            )
-
-            Spacer(Modifier.height(12.dp))
-            PrimaryButton("Share the win") { WinCard.share(context, game) }
-            Spacer(Modifier.height(8.dp))
-            SecondaryButton("Save image") {
-                val ok = WinCard.save(context, game)
-                Toast.makeText(context, if (ok) "Saved to Photos" else "Couldn't save", Toast.LENGTH_SHORT).show()
-            }
-            Spacer(Modifier.height(8.dp))
-            SecondaryButton("Rematch", color = Felt) { vm.rematch() }
-            Spacer(Modifier.height(8.dp))
-            SecondaryButton("Done") { vm.finishGameOver() }
-            Spacer(Modifier.height(24.dp))
         }
     }
+    if (showShare) Sheet(onDismiss = { showShare = false }) { ShareWinSheet(game) { showShare = false } }
 }
 
-private val Arrangement_Center = androidx.compose.foundation.layout.Arrangement.Center
-
-private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier =
-    this.clickable(onClick = onClick)
+@Composable
+private fun WinCorrection(onUndo: () -> Unit) {
+    TextButton(onClick = onUndo, modifier = Modifier.fillMaxWidth()) {
+        Text("Wait — that's wrong", color = Crimson, fontFamily = PlexSans, fontSize = 14.uiSp)
+    }
+}
 
 @Composable
 private fun Confetti(modifier: Modifier = Modifier) {

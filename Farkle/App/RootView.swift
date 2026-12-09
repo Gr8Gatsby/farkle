@@ -17,6 +17,17 @@ struct RootView: View {
         allGames.filter { $0.endedAt == nil }
     }
 
+    private var canvasColor: Color {
+        if showScoreboard { return .felt }
+        if let game = allGames.first(where: { $0.persistentModelID == activeGameID }), game.isInFinalRound { return .felt }
+        return .paper
+    }
+
+    private var contentWidth: CGFloat {
+        if activeGameID != nil, allGames.contains(where: { $0.persistentModelID == activeGameID && $0.isInProgress }) { return 1280 }
+        return 840
+    }
+
     var body: some View {
         Group {
             if !hasSeenOnboarding {
@@ -40,15 +51,20 @@ struct RootView: View {
                 )
             }
         }
+        .frame(maxWidth: contentWidth)
+        .frame(maxWidth: .infinity)
+        .background(canvasColor.ignoresSafeArea())
         .animation(.easeInOut(duration: 0.25), value: hasSeenOnboarding)
         .animation(.easeInOut(duration: 0.25), value: activeGameID)
         .animation(.easeInOut(duration: 0.25), value: showScoreboard)
-        .sheet(isPresented: $showJoinSheet) {
+        .sheet(isPresented: $showJoinSheet, onDismiss: {
+            joinSession.finishJoining(keepingConnection: showScoreboard)
+        }) {
             JoinGameSheet(
                 session: joinSession,
                 onJoined: {
-                    showJoinSheet = false
                     showScoreboard = true
+                    showJoinSheet = false
                 },
                 onCancel: { showJoinSheet = false }
             )

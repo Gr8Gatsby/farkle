@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct InviteViewersSheet: View {
+    @InterfaceLayout private var layout
+
     @Bindable var session: FarkleNetSession
     var onDone: () -> Void
 
@@ -9,21 +11,6 @@ struct InviteViewersSheet: View {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(spacing: 24) {
-                        VStack(spacing: 6) {
-                            Text("LIVE SCOREBOARD")
-                                .font(.ui(11, weight: .bold))
-                                .tracking(2)
-                                .foregroundStyle(Color.gold)
-                            (
-                                Text("Share the ").font(.display(30))
-                                    .foregroundStyle(Color.ink) +
-                                Text("score sheet").font(.display(30, italic: true))
-                                    .foregroundStyle(Color.walnut)
-                            )
-                            .multilineTextAlignment(.center)
-                        }
-                        .padding(.top, 10)
-
                         roomCodeCard
                         instructions
                         connectedPanel
@@ -45,12 +32,12 @@ struct InviteViewersSheet: View {
                         session.stopHosting()
                         onDone()
                     }
-                    .font(.ui(14, weight: .semibold))
+                    .font(.ui(layout.text(14), weight: .semibold))
                     .foregroundStyle(Color.crimson)
                 }
                 ToolbarItem(placement: .principal) {
                     Text("INVITE VIEWERS")
-                        .font(.ui(11, weight: .semibold))
+                        .font(.ui(layout.text(11), weight: .semibold))
                         .tracking(1.4)
                         .foregroundStyle(Color.ink3)
                 }
@@ -63,30 +50,13 @@ struct InviteViewersSheet: View {
     private var roomCodeCard: some View {
         VStack(spacing: 8) {
             Text("ROOM CODE")
-                .font(.ui(11, weight: .semibold))
+                .font(.ui(layout.text(11), weight: .semibold))
                 .tracking(1.6)
                 .foregroundStyle(Color.ink3)
-            HStack(spacing: 8) {
-                ForEach(Array(session.roomCode), id: \.self) { ch in
-                    Text(String(ch))
-                        .font(.display(54))
-                        .foregroundStyle(Color.ink)
-                        .frame(width: 56, height: 76)
-                        .background(Color.paperSurface)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(Color.walnut.opacity(0.18), lineWidth: 0.5)
-                        )
-                        .shadow(color: Color.ink.opacity(0.08), radius: 6, x: 0, y: 3)
-                }
-            }
-            Text("Friends nearby see this game automatically. The code is a backup for tricky networks.")
-                .font(.ui(12))
-                .multilineTextAlignment(.center)
-                .foregroundStyle(Color.ink3)
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
+            Text(session.roomCode)
+                .font(.mono(layout.text(52), weight: .bold)).foregroundStyle(Color.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .accessibilityLabel("Room code \(session.roomCode.map(String.init).joined(separator: " "))")
         }
         .padding(20)
         .background(Color.paperSurface)
@@ -98,33 +68,31 @@ struct InviteViewersSheet: View {
     }
 
     private var instructions: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionLabel(text: "How to join").padding(.horizontal, 4)
-            VStack(alignment: .leading, spacing: 12) {
-                step(num: 1, text: "On the other phone, open Farkle.")
-                step(num: 2, text: "Tap **Join a game** on Home.")
-                step(num: 3, text: "Pick this game from the list, or enter the room code.")
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                viewerStep("1", symbol: "eye", title: "Watch nearby")
+                Image(systemName: "arrow.right").accessibilityHidden(true)
+                viewerStep("2", symbol: "list.bullet", title: "Choose this room")
             }
-            .padding(16)
-            .background(Color.paperSurface)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(Color.walnut.opacity(0.08), lineWidth: 0.5)
-            )
+            VStack(spacing: 12) {
+                viewerStep("1", symbol: "eye", title: "Watch nearby")
+                viewerStep("2", symbol: "list.bullet", title: "Choose this room")
+            }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("On the other device, open Farkle and choose Watch nearby. Select this room, or enter its code.")
     }
 
-    private func step(num: Int, text: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text("\(num)")
-                .font(.display(22, italic: true))
-                .foregroundStyle(Color.walnut)
-                .frame(width: 20, alignment: .leading)
-            Text((try? AttributedString(markdown: text)) ?? AttributedString(text))
-                .font(.ui(13))
-                .foregroundStyle(Color.ink)
+    private func viewerStep(_ number: String, symbol: String, title: String) -> some View {
+        VStack(spacing: 12) {
+            Text("Farkle").font(.display(layout.text(24)))
+            Image(systemName: symbol).font(.system(size: layout.icon(28))).foregroundStyle(Color.walnut)
+            Text(title).font(.ui(layout.text(13), weight: .semibold))
+            Text(number == "1" ? "On the other device" : "or enter its code").font(.ui(layout.text(11))).foregroundStyle(Color.ink3)
         }
+        .padding(16).background(Color.paperSurface)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.walnut.opacity(0.25)))
     }
 
     private var connectedPanel: some View {
@@ -145,10 +113,10 @@ struct InviteViewersSheet: View {
                 Text(connected
                      ? "\(session.connectedPeerCount) viewer\(session.connectedPeerCount == 1 ? "" : "s") connected"
                      : "Waiting for viewers…")
-                    .font(.ui(14, weight: .semibold))
+                    .font(.ui(layout.text(14), weight: .semibold))
                     .foregroundStyle(Color.ink)
                 Text("Keep this app open during the game.")
-                    .font(.ui(11))
+                    .font(.ui(layout.text(11)))
                     .foregroundStyle(Color.ink3)
             }
             Spacer()

@@ -5,6 +5,7 @@ import SwiftData
 struct GameEngine {
     let game: Game
     let context: ModelContext
+    var redoHistory: TurnRedoHistory? = nil
 
     func bank(hotDice: Bool = false) {
         guard let player = game.activePlayer else { return }
@@ -12,6 +13,7 @@ struct GameEngine {
         guard amount > 0 else { return }
         if let mustOpen = game.rules.mustOpenWith, player.bankedScore == 0, amount < mustOpen { return }
 
+        redoHistory?.clear()
         let entry = ActionLogEntry(playerID: player.id,
                                    kind: .bank,
                                    amount: amount,
@@ -47,6 +49,7 @@ struct GameEngine {
     func bust() {
         guard let player = game.activePlayer else { return }
         let snapshot = game.pendingTurnScore
+        redoHistory?.clear()
         let entry = ActionLogEntry(playerID: player.id,
                                    kind: .bust,
                                    amount: 0,
@@ -67,92 +70,59 @@ struct GameEngine {
 
     func addToPending(_ amount: Int) {
         guard amount > 0 else { return }
+        redoHistory?.clear()
         game.pendingTurnScore += amount
         game.pendingRollCount += 1
         save()
     }
 
     func setPending(_ amount: Int) {
+        redoHistory?.clear()
         game.pendingTurnScore = max(0, amount)
         save()
     }
 
     func clearPending() {
+        redoHistory?.clear()
         game.pendingTurnScore = 0
         game.pendingRollCount = 0
         save()
     }
 
-    /// Undo the most recent action. Returns true if something was undone.
+    /// Markers belong to their scoring turn; both undo entry points restore that player.
     @discardableResult
-    func undoLast() -> Bool {
-        guard let last = game.orderedActions.last else { return false }
-        return undo(through: last.orderIndex)
+    func undoLast(pendingHotDice: Bool = false) -> Bool {
+        guard let turn = game.orderedActions.last(where: { $0.kind == .bank || $0.kind == .bust }) else { return false }
+        return undoTurn(turn, pendingHotDice: pendingHotDice)
     }
 
-    /// Undo the specific action by id, plus everything after it.
+    /// Undo a turn and everything after it. Marker rows resolve to their owning turn.
     @discardableResult
-    func undo(actionID: UUID) -> Bool {
-        guard let target = game.actions.first(where: { $0.id == actionID }) else { return false }
-        return undo(through: target.orderIndex)
+    func undo(actionID: UUID, pendingHotDice: Bool = false) -> Bool {
+        guard let target = game.actions.first(where: { $0.id == actionID }),
+              let turn = game.orderedActions.last(where: {
+                  $0.orderIndex <= target.orderIndex && ($0.kind == .bank || $0.kind == .bust)
+              }) else { return false }
+        return undoTurn(turn, pendingHotDice: pendingHotDice)
     }
 
-    private func undo(through orderIndex: Int) -> Bool {
-        let toRemove = game.actions.filter { $0.orderIndex >= orderIndex }
-        guard !toRemove.isEmpty else { return false }
-        let removeIDs = Set(toRemove.map(\.id))
-        game.actions.removeAll { removeIDs.contains($0.id) }
-        for a in toRemove { context.delete(a) }
-        rebuildDerivedState()
+    @discardableResult
+    func redoLast() -> Bool { redoHistory?.restore(game, context: context) ?? false }
+
+    private func undoTurn(_ turn: ActionLogEntry, pendingHotDice: Bool) -> Bool {
+        redoHistory?.record(game, hotDice: pendingHotDice)
+        let playerID = turn.playerID
+        let pending = turn.kind == .bank ? turn.amount : turn.pendingTurnAtAction
+        let removed = game.actions.filter { $0.orderIndex >= turn.orderIndex }
+        let ids = Set(removed.map(\.id))
+        game.actions.removeAll { ids.contains($0.id) }
+        for entry in removed { context.delete(entry) }
+        GameHistoryRebuilder(game: game, context: context).rebuild()
+        game.activePlayerIndex = game.orderedPlayers.firstIndex { $0.id == playerID } ?? 0
+        game.pendingTurnScore = pending
+        game.pendingRollCount = pending > 0 ? 1 : 0
         save()
         return true
-    }
-
-    private func rebuildDerivedState() {
-        for p in game.players {
-            p.bankedScore = 0
-            p.hotDiceCount = 0
-            p.farkleCount = 0
-        }
-        game.activePlayerIndex = 0
-        game.pendingTurnScore = 0
-        game.pendingRollCount = 0
-        game.finalRoundTriggeredByPlayerID = nil
-        game.finalRoundTurnsRemaining = 0
-        game.finalRoundAnnouncementShown = true
-        game.winnerPlayerID = nil
-        game.endedAt = nil
-
-        let ordered = game.orderedActions
-        let players = game.orderedPlayers
-        var activeIdx = 0
-
-        for entry in ordered {
-            guard let player = players.first(where: { $0.id == entry.playerID }) else { continue }
-            switch entry.kind {
-            case .bank:
-                player.bankedScore += entry.amount
-                if entry.hotDice { player.hotDiceCount += 1 }
-                if game.finalRoundTriggeredByPlayerID != nil {
-                    game.finalRoundTurnsRemaining = max(0, game.finalRoundTurnsRemaining - 1)
-                }
-                activeIdx = (activeIdx + 1) % max(1, players.count)
-            case .bust:
-                player.farkleCount += 1
-                if game.finalRoundTriggeredByPlayerID != nil {
-                    game.finalRoundTurnsRemaining = max(0, game.finalRoundTurnsRemaining - 1)
-                }
-                activeIdx = (activeIdx + 1) % max(1, players.count)
-            case .startFinalRound:
-                game.finalRoundTriggeredByPlayerID = entry.playerID
-                game.finalRoundTurnsRemaining = max(0, players.count - 1)
-                game.finalRoundAnnouncementShown = false
-            case .endGame:
-                game.endedAt = entry.timestamp
-                game.winnerPlayerID = entry.playerID
-            }
-        }
-        game.activePlayerIndex = activeIdx
     }
 
     private func advancePlayerOrEndGame() {
@@ -161,7 +131,7 @@ struct GameEngine {
 
         if game.finalRoundTriggeredByPlayerID != nil, game.finalRoundTurnsRemaining <= 0 {
             // game over
-            let leader = players.max(by: { $0.bankedScore < $1.bankedScore })
+            let leader = game.rankedPlayers.first
             game.winnerPlayerID = leader?.id
             game.endedAt = Date()
             let endEntry = ActionLogEntry(playerID: leader?.id ?? UUID(),
@@ -189,9 +159,16 @@ struct GameEngine {
         guard let target = game.actions.first(where: { $0.id == actionID }),
               target.kind == .bank,
               newAmount > 0 else { return false }
+        redoHistory?.clear()
+        let wasEnded = !game.isInProgress
         target.amount = newAmount
         target.pendingTurnAtAction = newAmount
-        rebuildDerivedState()
+        GameHistoryRebuilder(game: game, context: context).rebuild()
+        if wasEnded, game.isInProgress,
+           let lastTurn = game.orderedActions.last(where: { $0.kind == .bank || $0.kind == .bust }),
+           let lastSeat = game.orderedPlayers.firstIndex(where: { $0.id == lastTurn.playerID }) {
+            game.activePlayerIndex = (lastSeat + 1) % game.players.count
+        }
         save()
         return true
     }
@@ -199,6 +176,7 @@ struct GameEngine {
     /// Re-assigns `orderIndex` so the players sort in the given order. The same
     /// physical player remains active even if their position changes.
     func reorderPlayers(by ids: [UUID]) {
+        redoHistory?.clear()
         let activeID = game.activePlayer?.id
         for (idx, id) in ids.enumerated() {
             if let p = game.players.first(where: { $0.id == id }) {
@@ -225,6 +203,7 @@ struct GameEngine {
         let player = Player(name: String(trimmed.prefix(20)),
                             avatarIndex: nextIndex,
                             orderIndex: nextIndex)
+        redoHistory?.clear()
         game.players.append(player)
         if let activeID,
            let newIdx = game.orderedPlayers.firstIndex(where: { $0.id == activeID }) {
@@ -235,6 +214,7 @@ struct GameEngine {
     }
 
     func renamePlayer(_ player: Player, to newName: String) {
+        redoHistory?.clear()
         let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         player.name = String(trimmed.prefix(20))

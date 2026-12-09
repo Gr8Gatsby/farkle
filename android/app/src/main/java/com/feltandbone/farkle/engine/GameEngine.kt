@@ -113,8 +113,9 @@ object GameEngine {
     fun clearPending(game: Game): Game = game.copy(pendingTurnScore = 0, pendingRollCount = 0)
 
     fun undoLast(game: Game): Game {
-        val last = game.orderedActions.lastOrNull() ?: return game
-        return undoThrough(game, last.orderIndex)
+        // Undo the whole turn, including final-round/end-game markers it created.
+        val turn = game.orderedActions.lastOrNull { it.kind == ActionKind.BANK || it.kind == ActionKind.BUST } ?: return game
+        return undoThrough(game, turn.orderIndex).copy(pendingTurnScore = if (turn.kind == ActionKind.BANK) turn.amount else turn.pendingTurnAtAction)
     }
 
     fun undo(game: Game, actionId: String): Game {
@@ -125,7 +126,10 @@ object GameEngine {
     private fun undoThrough(game: Game, orderIndex: Int): Game {
         val remaining = game.actions.filter { it.orderIndex < orderIndex }
         if (remaining.size == game.actions.size) return game
-        return rebuildDerivedState(game.copy(actions = remaining))
+        val rebuilt = rebuildDerivedState(game.copy(actions = remaining))
+        return if (rebuilt.finalRoundTriggeredByPlayerId == game.finalRoundTriggeredByPlayerId) {
+            rebuilt.copy(finalRoundAnnouncementShown = game.finalRoundAnnouncementShown)
+        } else rebuilt
     }
 
     /** Replace the amount on a past bank action. The action keeps its slot; totals are replayed. */

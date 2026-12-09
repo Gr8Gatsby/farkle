@@ -22,6 +22,8 @@ struct AnimatedScoreText: View, Animatable {
         Text(Int(value.rounded()), format: .number)
             .font(.mono(size, weight: .bold))
             .foregroundStyle(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
             .monospacedDigit()
             .contentTransition(.numericText(value: value))
     }

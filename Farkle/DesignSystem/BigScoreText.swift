@@ -9,6 +9,8 @@ struct BigScoreText: View {
         Text(value, format: .number)
             .font(.display(size))
             .foregroundStyle(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
             .monospacedDigit()
             .kerning(-1)
     }
@@ -24,5 +26,7 @@ struct MonoScoreText: View {
         Text(value, format: .number)
             .font(.mono(size, weight: weight))
             .foregroundStyle(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
     }
 }

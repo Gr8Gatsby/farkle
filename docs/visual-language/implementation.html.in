@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farkle · Native implementation</title>
+<style>
+__FONTS__
+:root { color-scheme:light; --paper:#f3eddf; --ink:#302b24; --walnut:#5b3a1f; --line:#d8cdbb; --muted:#6c6255; }
+* { box-sizing:border-box; } body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 Plex,system-ui,sans-serif; }
+main { max-width:1420px; margin:auto; padding:32px; } header { display:flex; align-items:center; justify-content:space-between; gap:20px; border-bottom:1px solid var(--line); padding-bottom:16px; }
+a { color:var(--walnut); text-underline-offset:4px; } h1 { font:56px/1.05 Instrument,Georgia,serif; margin:24px 0 12px; } p { max-width:800px; } .eyebrow { font-size:12px; letter-spacing:2px; color:var(--walnut); text-transform:uppercase; }
+.controls { display:flex; flex-wrap:wrap; gap:16px; align-items:center; padding:20px 0; border-top:1px solid var(--line); margin-top:24px; }
+select,button { font:inherit; border:1px solid var(--line); background:#fbf7eb; color:var(--ink); border-radius:8px; padding:10px 12px; }
+select:focus-visible,button:focus-visible { outline:2px solid #315d4a; outline-offset:3px; } label { display:flex; align-items:center; gap:8px; }
+#gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; align-items:start; } figure { margin:0; min-width:0; } figcaption { margin-bottom:12px; display:flex; flex-direction:column; gap:3px; } .meta { color:var(--muted); font-size:13px; }
+img { display:block; width:100%; max-width:430px; height:auto; margin:0 auto; border:1px solid var(--line); border-radius:12px; } .tablet img { max-width:100%; } .full { grid-template-columns:1fr!important; } .full img { max-width:100%; width:auto; }
+[hidden] { display:none!important; } details { margin-top:28px; border-top:1px solid var(--line); padding-top:16px; } table { border-collapse:collapse; width:100%; margin-top:12px; text-align:left; font-size:14px; } th,td { border-bottom:1px solid var(--line); padding:10px; vertical-align:top; } footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); margin-top:28px; padding-top:16px; }
+@media(max-width:700px) { main { padding:18px; } h1 { font-size:42px; } #gallery { grid-template-columns:1fr; } header { align-items:start; } }
+</style></head><body><main>
+<header><strong class="eyebrow">Farkle · Native implementation</strong><a href="visual-language-v2.html">Approved direction</a></header>
+<h1>The visual language,<br>in the apps.</h1>
+<p>Compact scoring, the dedicated 350 key, grouped dice, and a worked turn. Native iPad support includes portrait, landscape, and a narrow split-view fixture.</p>
+<div class="controls">
+<label>Screen <select id="surface">__SURFACES__</select></label>
+<label>Size <select id="size">__SIZES__</select></label>
+<label><input id="full" type="checkbox"> Full width</label>
+</div>
+<div id="gallery">__FIGURES__</div>
+<noscript><p>JavaScript is off. All captured views are shown.</p></noscript>
+<details><summary>Checks and scope</summary>
+<table><thead><tr><th>Platform</th><th>Verified</th></tr></thead><tbody>
+<tr><td>iPhone / iPad</td><td>43 functional tests passed on each simulator, plus native capture checks. Portrait, landscape, narrow, and 1.3× theme text fixtures. Native device family includes iPad.</td></tr>
+<tr><td>Android</td><td>33 unit tests passed. The Compose workflow passed at five phone/tablet sizes: 350, Bank, Undo, Farkle, guide selection, custom 125, viewers, winner actions, rematch, and the opening minimum.</td></tr>
+<tr><td>Preserved</td><td>Custom points and targets, every scoring combination, house rules, players, history, stats, settings, photos, export, recovery, and sharing. Android gallery saving is inside Share.</td></tr>
+</tbody></table>
+<p class="meta">iOS images are actual SwiftUI views hosted with in-memory sample games, rather than a full device walkthrough. Android images come from an instrumented Compose workflow with sample games on an API 35 emulator. Sizes and text enlargement are stated on each capture. These checks do not establish live peer networking, real-device accessibility, Photos/gallery delivery, or store-link behavior.</p>
+</details>
+<footer>Implemented locally; no release was published. The quiet iOS review invitation remains. Android’s review link awaits its published Play listing. Screenshots are embedded using lossless encoding.</footer>
+</main><script>
+(function(){
+ const surface=document.getElementById('surface'),size=document.getElementById('size'),full=document.getElementById('full'),gallery=document.getElementById('gallery');
+ function render(){
+  document.querySelectorAll('figure').forEach(figure=>{figure.hidden=figure.dataset.surface!==surface.value||figure.dataset.size!==size.value;});
+  gallery.classList.toggle('full',full.checked);
+ }
+ for(const field of [surface,size,full])field.addEventListener('change',render);
+ render();
+})();
+</script></body></html>

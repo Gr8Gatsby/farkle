@@ -8,6 +8,8 @@ struct NewGameDraftPlayer: Identifiable, Equatable {
 }
 
 struct NewGameView: View {
+    @InterfaceLayout private var layout
+
     var onStart: (Game) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -36,8 +38,8 @@ struct NewGameView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         (
-                            Text("Who's ").font(.display(38)).foregroundStyle(Color.ink) +
-                            Text("playing?").font(.display(38, italic: true)).foregroundStyle(Color.walnut)
+                            Text("Who's ").font(.display(layout.text(38))).foregroundStyle(Color.ink) +
+                            Text("playing?").font(.display(layout.text(38), italic: true)).foregroundStyle(Color.walnut)
                         )
 
                         playerList
@@ -57,12 +59,12 @@ struct NewGameView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { dismiss() }
-                        .font(.ui(14))
+                        .font(.ui(layout.text(14)))
                         .foregroundStyle(Color.ink2)
                 }
                 ToolbarItem(placement: .principal) {
                     Text("NEW GAME")
-                        .font(.ui(11, weight: .semibold))
+                        .font(.ui(layout.text(11), weight: .semibold))
                         .tracking(1.4)
                         .foregroundStyle(Color.ink3)
                 }
@@ -108,12 +110,12 @@ struct NewGameView: View {
                         ZStack {
                             Circle().fill(Color.walnut.opacity(0.08))
                             Image(systemName: "plus")
-                                .font(.system(size: 12, weight: .bold))
+                                .font(.system(size: layout.icon(12), weight: .bold))
                                 .foregroundStyle(Color.ink2)
                         }
-                        .frame(width: 36, height: 36)
+                        .frame(width: layout.value(36, 44), height: layout.value(36, 44))
                         Text("Add player")
-                            .font(.ui(14, weight: .medium))
+                            .font(.ui(layout.text(14), weight: .medium))
                             .foregroundStyle(Color.ink2)
                         Spacer()
                     }
@@ -131,17 +133,11 @@ struct NewGameView: View {
 
     private func playerRow(player: Binding<NewGameDraftPlayer>) -> some View {
         HStack(spacing: 12) {
-            VStack(spacing: 2) {
-                ForEach(0..<3) { _ in
-                    Rectangle().fill(Color.walnut.opacity(0.3))
-                        .frame(width: 16, height: 1)
-                }
-            }
             AvatarView(name: player.wrappedValue.name.isEmpty ? "?" : player.wrappedValue.name,
                        colorIndex: player.wrappedValue.avatarIndex,
-                       size: 36)
+                       size: layout.value(36, 44))
             TextField("Player name", text: player.name)
-                .font(.ui(17, weight: .medium))
+                .font(.ui(layout.text(17), weight: .medium))
                 .foregroundStyle(Color.ink)
                 .textInputAutocapitalization(.words)
             if players.count > 1 {
@@ -151,8 +147,8 @@ struct NewGameView: View {
                     if let idx { reassignAvatarIndexes(after: idx) }
                 } label: {
                     Image(systemName: "trash")
-                        .font(.system(size: 14))
-                        .frame(width: 36, height: 36)
+                        .font(.system(size: layout.icon(14)))
+                        .frame(width: layout.value(36, 44), height: layout.value(36, 44))
                         .foregroundStyle(Color.ink3)
                 }
                 .buttonStyle(.plain)
@@ -171,7 +167,7 @@ struct NewGameView: View {
 
     private var targetSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionLabel(text: "Target score")
+            SectionLabel(text: "Target")
             HStack(spacing: 8) {
                 ForEach([5000, 10000, 15000], id: \.self) { value in
                     targetChip(value: value)
@@ -181,9 +177,9 @@ struct NewGameView: View {
                     showCustomTarget = true
                 } label: {
                     Text(![5000, 10000, 15000].contains(targetScore) ? "\(targetScore.formatted())" : "Custom")
-                        .font(.mono(14, weight: .semibold))
+                        .font(.mono(layout.text(14), weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 44)
+                        .frame(height: layout.value(44, 56))
                         .background(![5000, 10000, 15000].contains(targetScore) ? Color.walnut : Color.paperSurface)
                         .foregroundStyle(![5000, 10000, 15000].contains(targetScore) ? Color.walnutInk : Color.ink2)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -203,9 +199,10 @@ struct NewGameView: View {
             targetScore = value
         } label: {
             Text(value.formatted())
-                .font(.mono(16, weight: .bold))
+                .font(.mono(layout.text(16), weight: .bold))
+                .lineLimit(1).minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
-                .frame(height: 44)
+                .frame(height: layout.value(44, 56))
                 .background(selected ? Color.walnut : Color.paperSurface)
                 .foregroundStyle(selected ? Color.walnutInk : Color.ink)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -222,15 +219,15 @@ struct NewGameView: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionLabel(text: "House rules")
             VStack(spacing: 0) {
-                ruleToggle("Three pairs = 1,500", isOn: $rules.threePair)
+                ruleToggle("Three pairs", groups: [[2,2],[4,4],[6,6]], points: 1500, isOn: $rules.threePair)
                 ruleSeparator
-                ruleToggle("Straight 1–6 = 1,500", isOn: $rules.straight)
+                ruleToggle("Straight 1–6", groups: [[1,2,3,4,5,6]], points: 1500, isOn: $rules.straight)
                 ruleSeparator
-                ruleToggle("Two triplets = 2,500", isOn: $rules.twoTriples)
+                ruleToggle("Two triplets", groups: [[3,3,3],[5,5,5]], points: 2500, isOn: $rules.twoTriples)
                 ruleSeparator
-                ruleToggle("4 of a kind w/ pair = 1,500", isOn: $rules.fourOfAKindWithPair)
+                ruleToggle("Four and a pair", groups: [[4,4,4,4],[6,6]], points: 1500, isOn: $rules.fourOfAKindWithPair)
                 ruleSeparator
-                ruleToggle("Must open with 500",
+                ruleToggle("First bank", groups: [], points: 500,
                            isOn: Binding(
                             get: { rules.mustOpenWith == 500 },
                             set: { rules.mustOpenWith = $0 ? 500 : nil }
@@ -245,13 +242,19 @@ struct NewGameView: View {
         }
     }
 
-    private func ruleToggle(_ label: String, isOn: Binding<Bool>) -> some View {
+    private func ruleToggle(_ label: String, groups: [[Int]], points: Int, isOn: Binding<Bool>) -> some View {
         HStack {
-            Text(label)
-                .font(.ui(15))
-                .foregroundStyle(Color.ink)
+            VStack(alignment: .leading, spacing: 5) {
+                if groups.isEmpty { Label("First bank", systemImage: "lock").font(.ui(layout.text(13))) }
+                else {
+                    ScoringDice(groups: groups, size: layout.value(19, 30))
+                    Text(label).font(.ui(layout.text(11))).foregroundStyle(Color.ink3)
+                }
+            }
             Spacer()
+            MonoScoreText(value: points, size: layout.value(13, 22), weight: .bold, color: .walnut)
             Toggle("", isOn: isOn)
+                .accessibilityLabel("\(label), \(points) points")
                 .labelsHidden()
                 .tint(Color.felt)
         }
@@ -268,7 +271,7 @@ struct NewGameView: View {
             Button {
                 startGame()
             } label: {
-                Text("Pass the dice →")
+                Text("Start game")
             }
             .buttonStyle(WalnutButtonStyle(size: .large, fullWidth: true))
             .disabled(!canStart)

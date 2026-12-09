@@ -1,5 +1,6 @@
 package com.feltandbone.farkle.ui.screens
 
+import com.feltandbone.farkle.ui.theme.uiSp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +34,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.feltandbone.farkle.data.AppSettings
 import com.feltandbone.farkle.ui.components.DisplayTitle
 import com.feltandbone.farkle.ui.components.Eyebrow
@@ -99,13 +99,13 @@ fun SettingsScreen(
                 color = Ink,
                 fontFamily = PlexSans,
                 fontWeight = FontWeight.Medium,
-                fontSize = 16.sp,
+                fontSize = 16.uiSp,
             )
             Text(
                 text = settings.defaultTargetScore.grouped(),
                 color = Ink3,
                 fontFamily = JetBrainsMono,
-                fontSize = 14.sp,
+                fontSize = 14.uiSp, maxLines = 1, softWrap = false,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(5000, 10000, 15000).forEach { value ->
@@ -190,7 +190,7 @@ fun SettingsScreen(
             text = "FARKLE · made with care · No ads. Not now, not ever.",
             color = Ink3,
             fontFamily = JetBrainsMono,
-            fontSize = 11.sp,
+            fontSize = 11.uiSp,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         )
@@ -249,7 +249,7 @@ private fun SettingRow(label: String, checked: Boolean, onToggle: () -> Unit) {
             text = label,
             color = Ink,
             fontFamily = PlexSans,
-            fontSize = 16.sp,
+            fontSize = 16.uiSp,
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(8.dp))
@@ -288,7 +288,7 @@ private fun TargetChip(
             color = fg,
             fontFamily = JetBrainsMono,
             fontWeight = FontWeight.Medium,
-            fontSize = 14.sp,
+            fontSize = 14.uiSp, maxLines = 1, softWrap = false,
         )
     }
 }

@@ -1,8 +1,9 @@
 import SwiftUI
 import UIKit
-import Photos
 
 struct GameOverView: View {
+    @InterfaceLayout private var layout
+
     @Bindable var game: Game
     var onUndo: () -> Void
     var onExit: () -> Void
@@ -11,15 +12,14 @@ struct GameOverView: View {
 
     @State private var shareImage: UIImage?
     @State private var showShareSheet = false
-    @State private var saveToast: SaveToast?
 
     private var winner: Player? {
         game.players.first(where: { $0.id == game.winnerPlayerID })
-            ?? game.orderedPlayers.max(by: { $0.bankedScore < $1.bankedScore })
+            ?? game.rankedPlayers.first
     }
 
     private var standings: [Player] {
-        game.orderedPlayers.sorted { $0.bankedScore > $1.bankedScore }
+        game.rankedPlayers
     }
 
     private var hasViewers: Bool { (session?.connectedPeerCount ?? 0) > 0 }
@@ -42,7 +42,6 @@ struct GameOverView: View {
 
             content
             chrome
-            if let toast = saveToast { saveToastView(toast).transition(.move(edge: .top).combined(with: .opacity)) }
         }
         .sheet(isPresented: $showShareSheet) {
             if let image = shareImage {
@@ -79,7 +78,7 @@ struct GameOverView: View {
             Text(hasViewers
                  ? "SYNCED · \(session?.connectedPeerCount ?? 0)"
                  : "SAVED LOCALLY")
-                .font(.mono(9, weight: .bold))
+                .font(.mono(layout.text(9), weight: .bold))
                 .tracking(1)
                 .foregroundStyle(hasViewers ? Color.felt : Color.walnut)
         }
@@ -100,9 +99,9 @@ struct GameOverView: View {
             onExit()
         } label: {
             Image(systemName: "xmark")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: layout.icon(13), weight: .semibold))
                 .foregroundStyle(Color.ink2)
-                .frame(width: 34, height: 34)
+                .frame(width: layout.value(34, 44), height: layout.value(34, 44))
                 .background(Color.paperSurface)
                 .clipShape(Circle())
                 .overlay(Circle().stroke(Color.walnut.opacity(0.18), lineWidth: 0.5))
@@ -115,26 +114,42 @@ struct GameOverView: View {
     // MARK: body content
 
     private var content: some View {
+        GeometryReader { geometry in
+            VStack(spacing: 0) {
+                ScrollView {
+                    winnerSummary(compact: geometry.size.height < 600)
+                }
+                .scrollIndicators(.hidden)
+
+                actionButtons
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .padding(.bottom, 16)
+            }
+        }
+    }
+
+    private func winnerSummary(compact: Bool) -> some View {
         VStack(spacing: 0) {
-            Spacer().frame(height: 60)
-            TrophyView(size: 170, ribbon: winnerRibbonText())
+            Color.clear.frame(height: 60)
+            TrophyView(size: compact ? 88 : 170, ribbon: winnerRibbonText())
                 .shadow(color: Color.walnut.opacity(0.20), radius: 24, x: 0, y: 12)
 
             // Eyebrow + name + score
             VStack(spacing: 4) {
                 Text(game.name.uppercased())
-                    .font(.ui(11, weight: .bold))
+                    .font(.ui(layout.text(11), weight: .bold))
                     .tracking(2)
                     .foregroundStyle(Color.ink3)
                 if let winner {
                     let firstName = winner.name.split(separator: " ").first.map(String.init) ?? winner.name
                     (
-                        Text(firstName).font(.display(44, italic: true))
+                        Text(firstName).font(.display(layout.text(44), italic: true))
                             .foregroundStyle(Color.walnut) +
-                        Text(" wins.").font(.display(44))
+                        Text(" wins.").font(.display(layout.text(44)))
                             .foregroundStyle(Color.ink)
                     )
-                    CountUpScore(value: winner.bankedScore, size: 32, color: .walnut)
+                    CountUpScore(value: winner.bankedScore, size: layout.text(32), color: .walnut)
                         .padding(.top, 2)
                 }
             }
@@ -150,17 +165,15 @@ struct GameOverView: View {
                 onUndo()
             } label: {
                 Text("Wait — that's wrong. Undo last bank.")
-                    .font(.ui(12, weight: .semibold))
+                    .font(.ui(layout.text(12), weight: .semibold))
                     .foregroundStyle(Color.ink3)
                     .underline()
             }
             .buttonStyle(.plain)
+            .frame(minHeight: 44)
             .padding(.top, 10)
 
-            Spacer()
-            actionButtons
-                .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+            Color.clear.frame(height: 16)
         }
     }
 
@@ -181,17 +194,17 @@ struct GameOverView: View {
                                photoData: session?.photoData(for: winner.id))
                     VStack(alignment: .leading, spacing: 1) {
                         Text("1ST PLACE")
-                            .font(.ui(10, weight: .bold))
+                            .font(.ui(layout.text(10), weight: .bold))
                             .tracking(1.4)
                             .foregroundStyle(Color.ink3)
                         Text(winner.name)
-                            .font(.display(22, italic: true))
+                            .font(.display(layout.text(22), italic: true))
                             .foregroundStyle(Color.ink)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
                     Spacer()
-                    MonoScoreText(value: winner.bankedScore, size: 18, weight: .bold, color: .walnut)
+                    MonoScoreText(value: winner.bankedScore, size: layout.text(18), weight: .bold, color: .walnut)
                 }
                 Rectangle()
                     .fill(Color.walnut.opacity(0.10))
@@ -201,18 +214,18 @@ struct GameOverView: View {
             ForEach(Array(standings.dropFirst().enumerated()), id: \.element.id) { idx, p in
                 HStack(spacing: 10) {
                     Text("\(idx + 2)")
-                        .font(.display(16, italic: true))
+                        .font(.display(layout.text(16), italic: true))
                         .foregroundStyle(Color.ink3)
                         .frame(width: 18, alignment: .leading)
                     AvatarView(name: p.name,
                                colorIndex: p.avatarIndex,
-                               size: 22,
+                               size: layout.value(22, 36),
                                photoData: session?.photoData(for: p.id))
                     Text(p.name)
-                        .font(.ui(13))
+                        .font(.ui(layout.value(13, 20)))
                         .foregroundStyle(Color.ink2)
                     Spacer()
-                    MonoScoreText(value: p.bankedScore, size: 13, color: .ink2)
+                    MonoScoreText(value: p.bankedScore, size: layout.text(13), color: .ink2)
                 }
                 .padding(.vertical, 4)
             }
@@ -234,13 +247,13 @@ struct GameOverView: View {
             } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 16, weight: .bold))
+                        .font(.system(size: layout.icon(16), weight: .bold))
                     Text("Share the win")
-                        .font(.ui(15, weight: .bold))
+                        .font(.ui(layout.text(15), weight: .bold))
                 }
                 .foregroundStyle(Color.walnutInk)
                 .frame(maxWidth: .infinity)
-                .frame(height: 56)
+                .frame(height: layout.value(56, 64))
                 .background(Color.walnut)
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .shadow(color: Color.walnutShadow, radius: 0, x: 0, y: 3)
@@ -248,33 +261,20 @@ struct GameOverView: View {
             }
             .buttonStyle(.plain)
 
-            HStack(spacing: 8) {
-                Button { saveImage() } label: {
-                    Text("Save image")
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 46)
-                        .background(Color.paperSurface)
-                        .foregroundStyle(Color.ink)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(Color.walnut.opacity(0.15), lineWidth: 0.5)
-                        )
-                        .font(.ui(13, weight: .semibold))
-                }
-                .buttonStyle(.plain)
-                Button { onRematch() } label: {
-                    Text("Rematch")
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 46)
-                        .background(Color.felt)
-                        .foregroundStyle(Color.paper)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .shadow(color: Color.feltDeep, radius: 0, x: 0, y: 2)
-                        .font(.ui(13, weight: .bold))
-                }
-                .buttonStyle(.plain)
+            Button { onRematch() } label: {
+                Text("Rematch")
+                    .frame(maxWidth: .infinity)
+                    .frame(height: layout.value(46, 56))
+                    .background(Color.felt)
+                    .foregroundStyle(Color.paper)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .shadow(color: Color.feltDeep, radius: 0, x: 0, y: 2)
+                    .font(.ui(layout.value(13, 20), weight: .bold))
             }
+            .buttonStyle(.plain)
+
+            ReviewInvitation()
+                .padding(.top, 4)
         }
     }
 
@@ -294,55 +294,5 @@ struct GameOverView: View {
             items.append("\(winner.name) won our Farkle game at \(winner.bankedScore.formatted()).")
         }
         return items
-    }
-
-    @MainActor
-    private func saveImage() {
-        let image: UIImage
-        if let cached = shareImage {
-            image = cached
-        } else if let rendered = WinImageRenderer.image(for: game, session: session) {
-            shareImage = rendered
-            image = rendered
-        } else {
-            return
-        }
-        PHPhotoLibrary.shared().performChanges {
-            PHAssetCreationRequest.creationRequestForAsset(from: image)
-        } completionHandler: { ok, _ in
-            Task { @MainActor in
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
-                    saveToast = ok
-                        ? SaveToast(text: "Saved to Photos", success: true)
-                        : SaveToast(text: "Couldn't save — check Photos permission in Settings.", success: false)
-                }
-                try? await Task.sleep(nanoseconds: 2_400_000_000)
-                withAnimation(.easeOut(duration: 0.3)) { saveToast = nil }
-            }
-        }
-    }
-
-    private func saveToastView(_ toast: SaveToast) -> some View {
-        VStack {
-            HStack(spacing: 8) {
-                Image(systemName: toast.success ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                    .foregroundStyle(toast.success ? Color.felt : Color.crimson)
-                Text(toast.text)
-                    .font(.ui(13, weight: .semibold))
-                    .foregroundStyle(Color.ink)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(Color.paperSurface)
-            .clipShape(Capsule())
-            .shadow(color: Color.ink.opacity(0.15), radius: 12, x: 0, y: 6)
-            .padding(.top, 70)
-            Spacer()
-        }
-    }
-
-    private struct SaveToast: Equatable {
-        let text: String
-        let success: Bool
     }
 }
