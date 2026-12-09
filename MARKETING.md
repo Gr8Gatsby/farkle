@@ -1,119 +1,91 @@
 # Farkle — App Store listing copy
 
-Drafts ready to paste into App Store Connect. Two name variants in case
-"Farkle" alone is unavailable (it's a common word — there are already
-several apps using it). Pick whichever the App Store will give you.
+Prepared in App Store Connect for iOS version **1.1.0**, build **5**, on December 9, 2026. The draft uses manual release; preparing it does not submit it to App Review.
 
----
+## App name
 
-## Field-by-field
+Farkle Score Sheet
 
-### App name  (30 char max)
+## Subtitle
 
-**Primary:** `Farkle Score Sheet` (18)
+Ad-free dice scorekeeper.
 
-**Alternates** (in case the primary is taken — App Store names are unique within a category):
-- `Farkle — Free Forever` (21)
-- `Farkle: Game Night Scorer` (25)
-- `Felt & Bone — Farkle` (20)
+## Promotional text
 
-### Subtitle  (30 char max)
+Keep your Farkle table together with clear scores, visual scoring help, Undo and Redo, and a roomy iPad layout. Free, with no ads or accounts.
 
-**Primary:** `Ad-free dice scorekeeper.` (24)
+## Description
 
-**Alternates:**
-- `Score keeper for game night.` (28)
-- `Pencil-and-paper, refined.` (26)
-- `Roll, hold, repeat.` (19)
+```text
+Keep score for a real game of Farkle on iPhone or iPad. Bring your own dice, gather your people, and leave the score sheet to us.
 
-### Promotional text  (170 char max — can be updated any time without re-review)
+No ads, accounts, subscriptions, or analytics.
 
-> Farkle the way game night intended: warm paper, walnut, gold. Quick-add scores, undo any mistake, share the win as a card. Free forever. No ads. Not now, not ever.
+AT THE TABLE
+• Score games for 2–8 players, with custom names, targets, and house rules.
+• Add common amounts in a tap, including the dedicated 350 shortcut, or enter a custom score.
+• Use the visual scoring guide to recognize singles, matching dice, straights, pairs, and other enabled combinations.
+• On iPad, see larger scores and keep the scoring reference beside the game.
 
-(160 chars)
+FIX A MISTAKE
+Edit an earlier bank from recent turns. Undo restores the previous player and their pending points. Session Redo lets you restore an undone turn until you start a new scoring branch.
 
-### Description  (~2,200 chars — Apple allows 4,000, but shorter reads better)
+FINISH THE GAME
+When someone reaches the target, everyone else gets one final turn. The final-round screen shows who is rolling, the score to beat, and who is still to play. If the trigger player ties for the highest total, they win the tie.
 
-```
-Farkle, the way your family already plays it — but on your phone, and without anyone yelling "wait, I had a hot dice three rolls ago."
+Celebrate with the final standings, share a winner card, or start a rematch with the same players. Completed games and player statistics stay in your local history.
 
-This is a score sheet. That's it. No ads. No accounts. No "Premium Plus Gold." No analytics quietly clocking how often you Farkle. We took the warm part of game night — pencil on a paper sheet, the slap of dice on the table, the friendly debate about whether three pairs really counts — and put it on a phone without losing any of that.
+WATCH NEARBY
+Friends running Farkle can watch a live, read-only scoreboard over nearby Wi-Fi or Bluetooth. Viewers can choose a seat and share an optional photo with the local session. No internet connection is needed for nearby play.
 
-THE SCORE-KEEPING BIT
-• 2 to 8 players. Your cousin showed up late? Add them mid-round-one and they slot right in.
-• Quick-add chips for the common scores (+50, +100, +300, +500, +1,000). Custom keypad for the weird ones.
-• Score Helper — every Farkle combo with its value, tap to add. We don't count your dice for you. You still get to feel smart.
-• Undo and edit anything. Banked when you meant Farkle? Tap the row in Recent Actions and fix it. No yelling required.
-• House rules per game: three pairs, straight 1–6, two triplets, four-of-a-kind with a pair, must-open-with-500. Your table, your rules.
+YOUR DATA
+Games and preferences stay on your device unless you choose to share or export them. Nearby viewers receive the scoreboard and any photos shared with that session. Farkle has no developer-operated servers or tracking. Read the full policy in Settings → Privacy Policy.
 
-THE FINAL ROUND
-The person who crossed 10,000 doesn't get another turn. Everyone else gets exactly one more. The screen tells each rolling player precisely what they need ("BEAT 10,250"), and the Bank preview lights up "WINS!" or "SHORT BY 350" the second you tap a chip. No more mental math at 11pm.
-
-THE CELEBRATION
-A real winner screen — trophy, ribbon, count-up score, the lot. Stays on screen until you dismiss it. Tap Share and out pops a portrait card you can drop into the family group chat. (They'll pretend to be tired of it. They'll actually love it.)
-
-THE LIVE SCOREBOARD
-Friends nearby with the app on the same Wi-Fi can watch the whole game on a read-only felt-green scoreboard, with animated score tickers and pop-up commentary ("Maya passed Theo!" "Tough break for Jules."). Joiners pick which seat is them and can attach a photo so nobody's just a colored letter anymore. Peer-to-peer. No internet needed. Nothing leaves your devices.
-
-THE FINE PRINT
-Free. Forever. No ads, no subscription, no upsell. If we ever change that, we'll change the app's name first.
+Farkle is a companion for a physical dice game. It keeps score; it does not roll dice or offer gambling.
 ```
 
-### Keywords  (100 char total, comma-separated, no spaces)
+## What's new in 1.1.0
 
+```text
+• A new iPad layout with larger scores, an expandable scoring guide, and controls that stay within reach.
+• A refreshed iPhone scoring pad with quick amounts, custom entry, and the dedicated 350 shortcut.
+• Undo restores the previous turn and its pending points; session Redo helps recover an accidental Undo.
+• More reliable score corrections, final-round turn queues, and tie winners.
+• Easier access to the privacy policy and safer recovery if saved games cannot open.
 ```
+
+## Keywords
+
+```text
 farkle,dice,score,scoring,scorekeeper,game,gamenight,family,party,boardgame,scoresheet,10000
 ```
 
-(99 chars)
+## URLs
 
-### What's New in This Version (release notes — v1.0)
+- Support: https://github.com/Gr8Gatsby/farkle/issues
+- Privacy policy: https://gr8gatsby.github.io/farkle/PRIVACY.html
+- App Store Connect: https://appstoreconnect.apple.com/apps/6770128907/distribution
 
+## Screenshots
+
+Five native SwiftUI captures per device family: scorebook, scoring guide, final round, winner, and setup. They use fictional, internally consistent game data. Reduced Motion is enabled for capture so score tickers show their settled values.
+
+- iPhone: 1320 × 2868, App Store API display set `APP_IPHONE_67`.
+- iPad: 2064 × 2752, display set `APP_IPAD_PRO_3GEN_129`.
+- Images are opaque RGB PNGs, generated by the opt-in `AppStoreCaptureTests`.
+
+## Review notes
+
+```text
+Farkle Score Sheet keeps score for a physical dice game. It does not simulate dice rolls or offer gambling. No account or sign-in is required.
+
+Start a new game with 2–8 players. You can set a custom target of 1,000 to reach the final round quickly. Add points with the scoring pad or visual scoring guide. The default first-bank minimum is 500. Tap recent turns to correct a bank; Undo restores the previous turn and pending points. Redo is available until a new scoring action.
+
+The iPad layout provides larger standings and an expandable scoring reference. Settings → Privacy Policy opens the policy offline.
+
+Optional nearby scoreboards require a second device running Farkle with nearby Wi-Fi/Bluetooth and Local Network access. The host advertises while a game is open; use Invite viewers to see the room code. On the other device choose Watch nearby, then select the room or enter its code. Viewer photos are optional and use system pickers. Core scorekeeping works if local networking is declined.
 ```
-First release.
 
-Score-keeping for 2–8 players, with the warmth of a paper sheet and the speed of a keypad.
+## Existing declarations
 
-• Quick-add chips, Score Helper, and a custom keypad for any value
-• House rules per game: three pairs, straight 1–6, two triplets, 4-of-a-kind w/ pair, must open with 500
-• Undo and edit any score — never get stuck on a mistype
-• Final-round screen that tells the rolling player exactly what they need
-• Winner celebration with a trophy and a shareable image — save to Photos or send anywhere
-• Live scoreboard for nearby friends over Wi-Fi or Bluetooth — no accounts, no internet
-• Free forever. No ads. No tracking.
-```
-
-### URLs
-
-- **Support URL:** your GitHub repo's Issues page (`https://github.com/<you>/farkle/issues`) is fine. If you don't want public issues, a `mailto:` link works too.
-- **Marketing URL:** leave blank for v1.
-- **Privacy Policy URL:** GitHub Pages will render `PRIVACY.md` — typically `https://<you>.github.io/farkle/PRIVACY.html`.
-
----
-
-## App Store Connect → App Privacy questionnaire
-
-This app collects **NO** data. Pick **"Data Not Collected"** as your top-level answer. You won't be asked any follow-ups.
-
-If they ask about each permission individually:
-
-- **Local Network** — "Used to discover other devices on the local network."
-  No data collected.
-- **Photos (Add Only)** — "Used to save the winning game image."
-  No data collected.
-- **Contacts** — "Used only via the system contact picker when the user chooses to attach a photo to a player slot."
-  No data collected.
-
-## App Store category
-
-- **Primary:** Games
-- **Secondary:** Family (or Board, if Family is too broad)
-- **Game subcategory:** Family (alternative: Board)
-
-## Age rating
-
-Likely **4+**. The questionnaire is "No" to everything — no simulated gambling (the app is a score-keeper for a physical dice game, not a gambling game), no violence, no objectionable content.
-
-## Content rights
-
-Tick "No" — the app doesn't include third-party content that you don't have rights to. The fonts ship under OFL (acknowledged in PRIVACY/credits) and the design is original.
+The existing listing declares Data Not Collected and a 4+ age rating. The app has no developer-operated collection, accounts, ads, analytics, or tracking. Optional nearby scoreboards and photos are explained in the privacy policy. Preserve existing content-rights and account declarations unless the app's behavior changes.
