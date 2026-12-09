@@ -15,11 +15,11 @@ struct GameOverView: View {
 
     private var winner: Player? {
         game.players.first(where: { $0.id == game.winnerPlayerID })
-            ?? game.orderedPlayers.max(by: { $0.bankedScore < $1.bankedScore })
+            ?? game.rankedPlayers.first
     }
 
     private var standings: [Player] {
-        game.orderedPlayers.sorted { $0.bankedScore > $1.bankedScore }
+        game.rankedPlayers
     }
 
     private var hasViewers: Bool { (session?.connectedPeerCount ?? 0) > 0 }

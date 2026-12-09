@@ -56,7 +56,7 @@ struct ActiveGameView: View {
                          onRematch: rematch,
                          session: netSession)
         } else if game.isInFinalRound {
-            FinalRoundView(game: game, onExit: { onExit(nil) }, session: netSession, redoHistory: redoHistory, scoringDiceVisible: $scoringDiceVisible)
+            FinalRoundView(game: game, onExit: { onExit(nil) }, session: netSession, redoHistory: redoHistory, markHotDice: $markHotDice, scoringDiceVisible: $scoringDiceVisible)
         } else {
             ZStack(alignment: .bottom) {
                 PaperBackground()
@@ -88,8 +88,9 @@ struct ActiveGameView: View {
             }
             .sheet(item: $editedAction, onDismiss: {
                 if let id = actionToUndo {
+                    let hotDice = game.actions.first { $0.id == id }?.hotDice ?? false
                     engine.undo(actionID: id, pendingHotDice: markHotDice)
-                    markHotDice = false
+                    markHotDice = hotDice
                     actionToUndo = nil
                 }
             }) { action in
@@ -392,10 +393,10 @@ struct ActiveGameView: View {
         onExit(next.persistentModelID)
     }
     private func undoLastTurn() {
-        let turn = game.orderedActions.last { $0.kind == .bank || $0.kind == .bust }
+        let hotDice = game.orderedActions.last { $0.kind == .bank || $0.kind == .bust }?.hotDice ?? false
         engine.undoLast(pendingHotDice: markHotDice)
         toast = nil
-        markHotDice = turn?.hotDice ?? false
+        markHotDice = hotDice
     }
 
     private func redoLastTurn() {

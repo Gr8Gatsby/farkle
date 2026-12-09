@@ -10,6 +10,7 @@ struct FinalRoundView: View {
     var onExit: () -> Void
     @Bindable var session: FarkleNetSession
     var redoHistory: TurnRedoHistory
+    @Binding var markHotDice: Bool
     @Binding var scoringDiceVisible: Bool
 
     @Environment(\.modelContext) private var context
@@ -19,7 +20,6 @@ struct FinalRoundView: View {
     @State private var showKeypad = false
     @State private var showExitConfirm = false
     @State private var showInvite = false
-    @State private var markHotDice = false
 
     private var engine: GameEngine { GameEngine(game: game, context: context, redoHistory: redoHistory) }
 
@@ -447,9 +447,9 @@ struct FinalRoundView: View {
         return "SHORT BY \((scoreToBeat - newTotal).formatted())"
     }
     private func undoLastTurn() {
-        let turn = game.orderedActions.last { $0.kind == .bank || $0.kind == .bust }
+        let hotDice = game.orderedActions.last { $0.kind == .bank || $0.kind == .bust }?.hotDice ?? false
         engine.undoLast(pendingHotDice: markHotDice)
-        markHotDice = turn?.hotDice ?? false
+        markHotDice = hotDice
     }
 
 }
