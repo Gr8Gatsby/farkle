@@ -14,6 +14,7 @@ struct SettingsView: View {
     @State private var showResetConfirm = false
     @State private var showExportSheet = false
     @State private var showRules = false
+    @State private var showPrivacyPolicy = false
     @State private var exportURL: URL?
 
     private var rules: HouseRules {
@@ -64,6 +65,20 @@ struct SettingsView: View {
                             }
                             .padding(.horizontal, 16)
                             .padding(.vertical, 14)
+                        }
+                        .buttonStyle(.plain)
+                        divider
+                        Button {
+                            showPrivacyPolicy = true
+                        } label: {
+                            HStack {
+                                Text("Privacy Policy").font(.ui(layout.text(15)))
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.system(size: layout.icon(12)))
+                            }
+                            .foregroundStyle(Color.ink)
+                            .padding(.horizontal, 16).padding(.vertical, 14)
+                            .frame(minHeight: 44)
                         }
                         .buttonStyle(.plain)
                     }
@@ -126,6 +141,7 @@ struct SettingsView: View {
                     }
             }
         }
+        .sheet(isPresented: $showPrivacyPolicy) { PrivacyPolicyView() }
     }
 
     private var header: some View {

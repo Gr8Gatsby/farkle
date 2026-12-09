@@ -19,11 +19,12 @@ targets:
     platform: iOS
     sources:
       - path: Farkle
-    resources:
-      - path: Farkle/Resources/Assets.xcassets
-        optional: true
-      - path: Farkle/Resources/Fonts
-        optional: true
+        excludes:
+          - Resources/PrivacyInfo.xcprivacy
+      - path: Farkle/Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: PRIVACY.md
+        buildPhase: resources
     info:
       path: Farkle/Resources/Info.plist
       properties:
@@ -31,7 +32,7 @@ targets:
           UIColorName: PaperBackground
           UIImageName: LaunchLogo
         ITSAppUsesNonExemptEncryption: false
-        NSLocalNetworkUsageDescription: "Farkle uses local networking so friends nearby can watch your score live. Nothing leaves your devices."
+        NSLocalNetworkUsageDescription: "Farkle shares scores and optional player photos with nearby viewers."
         NSPhotoLibraryAddUsageDescription: "Save the winner image to your Photos so you can keep or share it later."
         NSBonjourServices:
           - _farkle-game._tcp

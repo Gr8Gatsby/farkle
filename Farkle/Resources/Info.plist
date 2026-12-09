@@ -26,7 +26,7 @@
 		<string>_farkle-game._udp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Farkle uses local networking so friends nearby can watch your score live. Nothing leaves your devices.</string>
+	<string>Farkle shares scores and optional player photos with nearby viewers.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save the winner image to your Photos so you can keep or share it later.</string>
 	<key>UIAppFonts</key>

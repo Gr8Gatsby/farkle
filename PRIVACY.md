@@ -1,65 +1,41 @@
 # Privacy Policy — Farkle
 
-_Last updated: 2026-05-16_
+_Last updated: 2026-12-09_
 
-**TL;DR — Farkle collects nothing.** All scores stay on your device.
-There is no account, no server, no analytics, no tracking, no ads.
+Farkle has no accounts, advertising, analytics, tracking, or developer-operated servers. We do not collect your game data. Nearby sharing and exports send only the information described below.
 
-## What Farkle does
+## Saved on your device
 
-Farkle is a score-tracking app for the physical dice game of the same
-name. It records the scores you and your friends type in during a
-game, lets you keep a local history, and — if you choose — broadcasts
-a live read-only scoreboard to friends nearby running the same app.
+Player names, scores, turn history, and house rules are saved in the app’s private game store. App preferences are saved on your device. iOS backups may include this data according to your device’s backup settings.
 
-## What Farkle stores
+Games remain until you delete them or remove the app. Settings → Reset all data deletes saved games and their statistics. It does not change your app preferences or delete copies you previously exported.
 
-- **On your device only:** the games you create (player names, scores,
-  per-turn history), your house-rules preferences, and any photo you
-  voluntarily attach to a player slot (Photos / Contacts picker). All
-  of this lives in the app's private SwiftData store and is not sent
-  anywhere.
-- **Nowhere else.** Farkle has no servers, no cloud sync, and makes
-  no network requests to anyone we operate.
+## Nearby scoreboards and player photos
 
-## Permissions Farkle may ask for
+While hosting a game, Farkle advertises its room code, game name, player count, and host device name to nearby devices using Apple’s MultipeerConnectivity framework. Nearby people running Farkle can discover and join the scoreboard; the room code is a way to find a room, not a password.
 
-- **Local Network** — to discover other phones on the same Wi-Fi that
-  are running Farkle and want to watch the live scoreboard. Connections
-  are peer-to-peer via Apple's MultipeerConnectivity framework. No data
-  leaves the local network.
-- **Photos (Add only)** — _only_ when you tap "Save image" on the
-  winner screen, so Farkle can write the brag image to your photo
-  library. Farkle never reads your existing photos.
-- **Contacts** — _only_ if you tap "Pick from Contacts" while choosing
-  a player avatar. The picker is supplied by iOS and runs out of
-  process; Farkle only receives the image data for the contact you
-  explicitly tap. Farkle never enumerates or reads your contacts.
+Connected viewers receive player names, scores, recent turns, and game results. If a viewer chooses a player seat and attaches a photo, that photo and the player’s game identifier are sent to the host and other connected viewers. These identifiers distinguish games and seats; they are not advertising or account identifiers.
 
-You can deny any of these in iOS Settings without breaking the app.
+Scoreboard snapshots and player photos are held in memory for the session. Photos are not saved in game history. Leaving or stopping the session clears that device’s session data. A participant can still keep an image or other copy they choose to share or save.
 
-## What Farkle does NOT do
+Farkle does not send nearby session data to servers we operate. Stop sharing by leaving the game or choosing Stop in Invite viewers.
 
-- No accounts, sign-ins, or unique identifiers
-- No analytics (no Firebase, Mixpanel, Amplitude, anything)
-- No advertising, no ad networks, no SDKs that collect
-- No crash reporting that includes user data
-- No location access
-- No microphone or camera access
-- No data sold or shared with third parties
+## Photos and Contacts
 
-## Children
+The system Photos and Contacts pickers let you explicitly choose an optional avatar. Farkle receives the selected image, resizes it, and shares it with the nearby session when you confirm. It does not enumerate your photo library or contacts, and does not request full Photos or Contacts access.
 
-The app is appropriate for all ages. We do not knowingly collect any
-information from anyone, including children.
+Local Network permission is used for nearby discovery and sharing. You can decline or revoke it in iOS Settings and continue scoring games locally.
 
-## Changes
+## Exports and external links
 
-If we ever change this, the updated policy will live at the same URL
-and the "Last updated" date above will change. Material changes will
-ship with a release note.
+Share the win creates an image and caption for the destinations you select in the system share sheet. Settings → Export game history creates a file containing completed games, including player names and scores. Those destinations handle your exported copies under their own policies. Deleting data in Farkle does not delete exported copies.
+
+The review link opens Apple’s App Store. Online policy and support links open GitHub. Those services handle requests under their own privacy policies. Farkle includes no third-party advertising or analytics SDKs and does not sell your data.
+
+## Children and changes
+
+We do not knowingly collect personal information from anyone, including children. Optional nearby sharing is controlled by the people using the devices. Material changes to this policy will be included with an app update.
 
 ## Contact
 
-Questions? Open an issue at the project's GitHub repo (see the App
-Store listing's Support URL).
+For questions or help, visit [Farkle support](https://github.com/Gr8Gatsby/farkle/issues). Avoid including private player information in a public support request.
